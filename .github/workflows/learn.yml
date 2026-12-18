@@ -15,7 +15,6 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-save jsdom@24
-      - run: node diag.mjs
       - run: node learn.mjs
       - name: Save what it learned
         run: |

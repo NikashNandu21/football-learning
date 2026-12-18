@@ -4574,11 +4574,12 @@ function btRate(e, lg, hist, lgAvg) {
       const pT = c.p, K = 10, Wn = tests.reduce((a, t) => a + t.w * t.wn, 0), Wh = tests.reduce((a, t) => a + t.w * t.wh, 0);
       let p = goldClamp((K * pT + Wh) / (K + Wn), pT - 0.08, pT + 0.08);
       tests.forEach(t => { t.ok = t.wh / t.wn >= Math.max(0.5, pT - 0.1); t.bad = t.wh / t.wn <= pT - 0.25; });
+      const pRaw = p; // before our own correction – what the replay learns from (so the correction doesn't feed on itself)
       p = calP(c.sp, p);
       const sup = tests.filter(t => t.ok).length, against = tests.filter(t => t.bad).length;
       const hs = +home.score?.value || scoreNum(home), as = +away.score?.value || scoreNum(away);
       const won = fl ? f(as, hs) : f(hs, as);
-      return { pr, c, p, tests, sup, against, odds: +accaOdds(pr, c.sp, p).v.toFixed(2), booked: !!dk, won,
+      return { pr, c, p, pRaw, tests, sup, against, odds: +accaOdds(pr, c.sp, p).v.toFixed(2), booked: !!dk, won,
         proven: tests.length >= 2 && !against && sup >= Math.max(2, Math.ceil(0.6 * tests.length)), allAgree: tests.length >= 3 && sup === tests.length && !against };
     });
 }
@@ -4602,7 +4603,7 @@ async function runBacktest() {
     for (const { e, lg } of evs) {
       let cs = null; try { cs = btRate(e, lg, hist, lgAvg[lg]); } catch {}
       if (!cs) continue;
-      for (const x of cs) if (x.won != null) train.push({ k: calKey(x.c.sp), p: +x.p.toFixed(3), w: x.won ? 1 : 0, f: mlFeat({ ...x, drift: 0 }), bt: 1 });
+      for (const x of cs) if (x.won != null) train.push({ k: calKey(x.c.sp), p: +x.pRaw.toFixed(3), w: x.won ? 1 : 0, f: mlFeat({ ...x, p: x.pRaw, drift: 0 }), bt: 1 });
       // the single, chosen exactly like the live Singles
       const ok = cs.filter(x => x.won != null && x.proven && x.odds >= 1.2 && (x.p >= HIGH_P || (x.c.sp.k === 'btts' && x.c.sp.y && x.p >= 0.65 && x.allAgree)));
       ok.forEach(x => { x.ev = x.p * x.odds; x.book = ['res', 'dc'].includes(x.c.sp.k) && !!x.pr.odds; });
@@ -5980,10 +5981,16 @@ function calRecord(l) {
   CAL.log = CAL.log.slice(-600); lsPut('calLog', CAL.log);
 }
 function calFactor(sp) {
-  const k = calKey(sp), xs = CAL.log.filter(x => x.k === k);
-  if (xs.length < 10) return 1;
-  const mp = mean(xs.map(x => x.p)), K = 25, rate = (xs.reduce((a, x) => a + x.w, 0) + K * mp) / (xs.length + K);
-  return Math.min(1.12, Math.max(0.88, rate / mp));
+  // our own settled picks plus every replayed match (so a bet type that keeps under-delivering, like BTTS did in the
+  // first real replay, gets marked down automatically)
+  const k = calKey(sp), bl = typeof BT === 'object' ? BT.log : [], ck = k + '|' + CAL.log.length + '|' + bl.length + '|' + (bl[0]?.p ?? '');
+  const C = calFactor.cache || (calFactor.cache = new Map());
+  if (C.has(ck)) return C.get(ck);
+  const xs = CAL.log.concat(bl).filter(x => x.k === k);
+  let f = 1;
+  if (xs.length >= 10) { const mp = mean(xs.map(x => x.p)), K = 25, rate = (xs.reduce((a, x) => a + x.w, 0) + K * mp) / (xs.length + K); f = Math.min(1.12, Math.max(0.88, rate / mp)); }
+  C.set(ck, f);
+  return f;
 }
 const calP = (sp, p) => Math.min(0.97, Math.max(0.02, p * calFactor(sp)));
 // 🧠 the learning model: a small logistic regression trained, in this browser, on every settled pick (Singles, Accas, Gold).
