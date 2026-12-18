@@ -4502,14 +4502,15 @@ async function renderPreds(silent) {
 const BT = { log: lsJSON('btLog', []), last: lsJSON('btLast', null), running: false, msg: '' };
 const BT_LEAGUES = ['eng.1', 'esp.1', 'ger.1', 'ita.1', 'fra.1', 'eng.2'], BT_DAYS = 28;
 async function btEvents(lg, days) {
-  const end = todayStr(), out = [], seen = new Set();
-  for (let d = shiftDate(end, -days); d < end; d = shiftDate(d, 7)) {
-    let to = shiftDate(d, 6); if (to >= end) to = shiftDate(end, -1);
+  // one request per day (ESPN's scoreboard doesn't accept date ranges)
+  const end = todayStr(), out = [], seen = new Set(), list = [];
+  for (let d = shiftDate(end, -days); d < end; d = shiftDate(d, 1)) list.push(d);
+  await poolMap(list, 4, async d => {
     let evs = [];
-    try { evs = (await getJSON(`${BASE}/site/v2/sports/soccer/${lg}/scoreboard?dates=${d.replace(/-/g, '')}-${to.replace(/-/g, '')}`)).events || []; } catch {}
+    try { evs = (await getJSON(`${BASE}/site/v2/sports/soccer/${lg}/scoreboard?dates=${d.replace(/-/g, '')}`)).events || []; } catch {}
     for (const e of evs) if (e.status?.type?.completed && !seen.has(e.id)) { seen.add(e.id); out.push(e); }
-    await sleep(150);
-  }
+    await sleep(60);
+  });
   return out;
 }
 // every finished game this season for one team (all competitions), with the opponent – for the "before kick-off" view
