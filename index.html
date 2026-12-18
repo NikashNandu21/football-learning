@@ -227,7 +227,7 @@
   @media (max-width: 760px) {
     /* app-style bottom navigation on phones (blur on the header would trap the fixed bar inside it) */
     header { backdrop-filter: none; background: var(--bg); }
-    .bar nav#views { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 30; border-radius: 0; border-width: 1px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: rgba(23,27,34,.98); }
+    .bar nav#views { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 30; border-radius: 0; border-width: 1px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: rgba(23,27,34,.98); }
     #views button { flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; }
     #views button .vi { font-size: 19px; }
     #views button.active { background: rgba(59,140,255,.15); color: var(--accent); }
@@ -492,7 +492,7 @@
   .toast.bad { background: #5a2626; color: #fff; }
   body.v-about .sub, body.v-about .datec, body.v-accas .sub, body.v-accas .datec { display: none; } /* Acca Lab covers every league */
   @media (max-width: 760px) {
-    .bar nav#views { grid-template-columns: repeat(5, 1fr) !important; } /* five tabs, spread evenly across the phone */
+    .bar nav#views { grid-template-columns: repeat(4, 1fr) !important; } /* four tabs (Scores, Upcoming, Bets, About), spread evenly across the phone */
     #views button { font-size: 11px; width: 100%; justify-content: center; }
     .quick { grid-template-columns: 1fr; }
   }
@@ -4396,8 +4396,8 @@ function chooseSingles(all) {
   for (const x of all) {
     const sp = x.c.sp;
     const allAgree = x.proven && x.sup === x.tests.length && x.tests.length >= 3;
-    // both teams to score rarely reaches 70%, so it gets in from 65% – but only when every recent-results check agrees
-    const bttsOk = sp.k === 'btts' && sp.y && x.p >= 0.65 && allAgree;
+    // (tried from 65%, but in the first real replay BTTS picks landed only 54% – so it now needs 70% and every check agreeing)
+    const bttsOk = sp.k === 'btts' && sp.y && x.p >= 0.7 && allAgree;
     // yellow cards only when the season numbers make it 85%+ (both teams with 8+ games), and under 3.5 goals only at 80%+
     // with every recent check agreeing
     const cardOk = sp.k === 'card' && sp.o && x.p >= 0.85 && x.pr.sh?.gp >= 8 && x.pr.sa?.gp >= 8;
@@ -4476,7 +4476,7 @@ async function renderPreds(silent) {
   if (!shown.length) { el.innerHTML = accaBlock(safeA, '🔒 Safest acca') + `<div class="empty">${state.tab === 'fav' ? 'None of your favourite matches has a bet we rate 70%+ right now.' : 'No bet we rate 70%+ in the next 3 days yet – check back as more odds come out.'}</div>`; return; }
   const top = [...shown].sort((a, b) => picks[b.e.id].pick.p - picks[a.e.id].pick.p).slice(0, 5);
   const hidden = prs.length - shown.length;
-  let html = `<div id="btbanner">${BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : ''}</div><div class="note">🎯 Only our most confident bets: 70%+ (both teams to score from 65% when every check agrees; under 3.5 goals 80%+; yellow cards 85%+), backed by recent form and meetings from the last 2½ years, nothing against them. Each match gets the bet type that fits it best, not the same one every time.${hidden > 0 ? ` ${hidden} match${hidden === 1 ? '' : 'es'} had nothing that strong.` : ''}</div>
+  let html = `<div id="btbanner">${BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : ''}</div><div class="note">🎯 Only our most confident bets: 70%+ (both teams to score only when every check agrees too; under 3.5 goals 80%+; yellow cards 85%+), backed by recent form and meetings from the last 2½ years, nothing against them. Each match gets the bet type that fits it best, not the same one every time.${hidden > 0 ? ` ${hidden} match${hidden === 1 ? '' : 'es'} had nothing that strong.` : ''}</div>
     ${accaBlock(safeA, '🔒 Safest acca – lands most often')}
     <div class="sect">⭐ Strongest bets</div>
     <div class="toppicks">${top.map(pr => { const x = picks[pr.e.id].pick; return `<div class="tp" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')"><b>${pct(x.p)}</b><span>${esc(betName(x.c.label, pr.hn, pr.an))}</span><small>${esc(pr.hn)} v ${esc(pr.an)} · ${esc(dayLabel(todayStr(new Date(pr.e.date))))}</small></div>`; }).join('')}</div>`;
@@ -4605,7 +4605,7 @@ async function runBacktest() {
       if (!cs) continue;
       for (const x of cs) if (x.won != null) train.push({ k: calKey(x.c.sp), p: +x.pRaw.toFixed(3), w: x.won ? 1 : 0, f: mlFeat({ ...x, p: x.pRaw, drift: 0 }), bt: 1 });
       // the single, chosen exactly like the live Singles
-      const ok = cs.filter(x => x.won != null && x.proven && x.odds >= 1.2 && (x.p >= HIGH_P || (x.c.sp.k === 'btts' && x.c.sp.y && x.p >= 0.65 && x.allAgree)));
+      const ok = cs.filter(x => x.won != null && x.proven && x.odds >= 1.2 && x.p >= HIGH_P && (!(x.c.sp.k === 'btts' && x.c.sp.y) || x.allAgree));
       ok.forEach(x => { x.ev = x.p * x.odds; x.book = ['res', 'dc'].includes(x.c.sp.k) && !!x.pr.odds; });
       if (ok.length) cands.push(ok);
       // safest-acca legs: 82%+, every check agreeing
@@ -4634,6 +4634,7 @@ async function runBacktest() {
     for (const x of state.study?.all || []) if (x.p0 != null) { x.p = mlP({ ...x, p: x.p0 }); x.ev = x.p * x.odds; }
     if (state.view === 'preds' && state.study) setTimeout(() => renderPreds(true), 50);
   } catch (err) {
+    BT.failAt = Date.now();
     BT.msg = err.message === 'none' ? 'Couldn\'t load past results just now – try again in a minute.' : err.message === 'nopicks' ? 'No past match had a bet strong enough to pick.' : 'The test stopped part-way (connection) – try again.';
   } finally { BT.running = false; btPaint(); btBanner(); }
 }
@@ -4645,7 +4646,7 @@ function btBanner() {
 function btHtml() {
   const L = BT.last?.n && BT.last.safe ? BT.last : null;
   const btn = '';
-  if (!L) return `<div class="ac-cal bt"><b>🧪 Test on recent matches</b> – ${BT.running ? esc(BT.msg) + ' (runs by itself in the background, takes a minute or two)' : BT.msg ? esc(BT.msg) + ' It retries by itself within the hour.' : 'starts by itself in a moment: it replays the last 4 weeks of finished games, using only what was known before each kick-off, and shows how often our picks would have landed.'}</div>`;
+  if (!L) return `<div class="ac-cal bt"><b>🧪 Test on recent matches</b> – ${BT.running ? esc(BT.msg) + ' (runs by itself in the background, takes a minute or two)' : BT.msg ? esc(BT.msg) + ' It tries again later by itself.' : 'starts by itself in a moment: it replays the last 4 weeks of finished games, using only what was known before each kick-off, and shows how often our picks would have landed.'}</div>`;
   const row = (k, g) => `<tr><td>${esc(k)}</td><td>${pct(g.p / g.n)}</td><td class="${g.w / g.n >= g.p / g.n - 0.05 ? 'c-hi' : 'c-lo'}">${pct(g.w / g.n)}</td><td>${g.w}/${g.n}</td></tr>`;
   const tbl = o => `<table class="cal"><tr><th></th><th>we said</th><th>landed</th><th>won</th></tr>${Object.entries(o).sort((a, b) => b[1].n - a[1].n).map(([k, g]) => row(k, g)).join('')}</table>`;
   return `<div class="ac-cal bt"><b>🧪 Test on recent matches</b> <small>(last ${L.days} days · ${L.matches} matches · run ${esc(new Date(L.at).toLocaleDateString([], { day: 'numeric', month: 'short' }))})</small>
@@ -4672,7 +4673,14 @@ async function btRemote() {
   } catch { return false; }
 }
 // runs on its own (no button): when the site opens and once a day, so it keeps learning from every new result
-function btAuto() { if (!BT.running && !document.hidden && (!BT.last || Date.now() - Date.parse(BT.last.at) > 20 * 3600e3)) runBacktest(); }
+// skips entirely when it's already up to date: the nightly file (or this browser's own run) is less than 20 hours old,
+// so there are no new finished matches worth relearning from. After a failed attempt it waits 6 hours before trying again.
+function btAuto() {
+  if (BT.running || document.hidden) return;
+  if (BT.last && Date.now() - Date.parse(BT.last.at) < 20 * 3600e3) return; // up to date
+  if (BT.failAt && Date.now() - BT.failAt < 6 * 3600e3) return;
+  runBacktest();
+}
 // coming back to a tab left open for days: catch up as soon as it's visible again
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(btAuto, 1000); });
 function btPaint() { const el = $('btbox'); if (el) el.innerHTML = btHtml(); }
