@@ -1,0 +1,2 @@
+const urls = ['https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard', 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201-20261207', 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206'];
+for (const u of urls) { try { const r = await fetch(u); const t = await r.text(); let n = '?'; try { n = (JSON.parse(t).events || []).length; } catch {} console.log(r.status, 'events:', n, u, t.slice(0, 120).replace(/\s+/g, ' ')); } catch (e) { console.log('ERR', u, e.message); } }
