@@ -1807,7 +1807,16 @@ async function refresh() {
     (e.status?.type?.state === 'pre' && Math.abs(new Date(e.date) - now) < 20 * 60000));
   state.lgAt = state.lgAt || {};
   const busy = l => !document.hidden && (state.data[l.id]?.events || []).length && now - (state.lgAt[l.id] || 0) > 55000;
-  const todo = full ? LEAGUES : LEAGUES.filter(l => active(l) || busy(l));
+  // with a fresh GitHub snapshot, a league with no match in it around today (off-season, winter break) is only
+  // re-checked every 30 minutes instead of every 5
+  if (!state.allCov) await snapReady();
+  state.quietAt = state.quietAt || {};
+  const quiet = l => state.date === todayStr() && SNAP && snapAge() < 6 * 3600e3 && !(SNAP.covered || []).includes(l.id) &&
+    !(SNAP.fixtures?.[l.id] || []).some(e => Math.abs(Date.parse(e.date) - now) < 36 * 3600e3) &&
+    !(state.data[l.id]?.events || []).length && now - (state.quietAt[l.id] || now) < 30 * 60000;
+  const todo = full ? LEAGUES.filter(l => { if (!quiet(l)) return true; state.quietAt[l.id] = state.quietAt[l.id] || now;
+    if (!state.data[l.id]) state.data[l.id] = { league: { ...l, ...(SNAP.logos?.[l.id] || {}) }, events: [] }; return false; }) : LEAGUES.filter(l => active(l) || busy(l));
+  todo.forEach(l => delete state.quietAt[l.id]);
   todo.forEach(l => state.lgAt[l.id] = now);
   if (full) state.lastFull = now;
   // Leagues that ESPN's all-competitions list carries come from that one list (2 requests for every such league);
