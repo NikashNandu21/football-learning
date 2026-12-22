@@ -1258,6 +1258,8 @@
   .lgtag, .league h2 { letter-spacing: .06em; }
   .fx-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; background: rgba(46,230,166,.08); border: 1px solid rgba(46,230,166,.25); font-size: 13.5px; color: #c9d1dd; }
   .fx-pick b { color: #fff; } .fx-pick button { margin-left: auto; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: inherit; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .logo-fb { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; font-weight: 700; letter-spacing: .02em; line-height: 1; color: #fff; object-fit: initial;
+    background: linear-gradient(135deg, hsl(var(--lh) 55% 42%), hsl(calc(var(--lh) + 40) 60% 30%)); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); font-family: Inter, system-ui, sans-serif; }
 </style>
 </head>
 <body>
@@ -1448,6 +1450,34 @@ async function getJSON(url) {
     } finally { netFree(); }
   }
 }
+
+// ---------------- missing team logos ----------------
+// Some teams (often in smaller leagues) have no logo at the data source, or the file fails to load. Instead of a
+// broken-image icon they get a neat round badge with their initials, in a colour that's always the same for that team.
+function logoName(img) {
+  if (img.alt) return img.alt;
+  const host = img.closest('.team, td.tm, .ts-it, .tcard, .lu-t, .h2h-t, .mh-team, .tn-team, .pc-t, .tk-team, .sg-t, .lp-t, li, tr, .match') || img.parentElement;
+  return (host?.textContent || '').replace(/[^\p{L}\p{N}\s.'-]/gu, ' ').replace(/\b\d+(st|nd|rd|th)?\b/g, ' ').trim();
+}
+function logoFallback(img) {
+  if (!img.isConnected || img.dataset.fb) return; img.dataset.fb = '1';
+  const nm = logoName(img), words = nm.split(/\s+/).filter(w => /\p{L}/u.test(w) && !/^(fc|sc|cf|ac|afc|cd|ud|club|the|de|of)$/i.test(w));
+  const ini = ((words[0]?.[0] || '') + (words[1]?.[0] || words[0]?.[1] || '')).toUpperCase() || '•';
+  let h = 0; for (const c of nm) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const r = img.getBoundingClientRect(), cs = getComputedStyle(img);
+  const size = Math.round(Math.max(r.width, r.height, parseFloat(cs.width) || 0, parseFloat(cs.height) || 0)) || 24;
+  const sp = document.createElement('span');
+  sp.className = 'logo-fb ' + img.className; sp.textContent = ini; sp.title = nm;
+  sp.style.cssText = `width:${size}px;height:${size}px;font-size:${Math.max(8, Math.round(size * 0.38))}px;--lh:${h % 360}`;
+  if (img.getAttribute('onclick')) sp.setAttribute('onclick', img.getAttribute('onclick'));
+  img.replaceWith(sp);
+}
+const isLogoImg = img => !img.closest('.lp-l, .vid, .news') && (!img.getAttribute('src') || /teamlogos|\/logos?\/|logo/i.test(img.getAttribute('src')));
+document.addEventListener('error', e => { const t = e.target; if (t?.tagName === 'IMG' && isLogoImg(t)) logoFallback(t); }, true);
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {
+  const list = n.tagName === 'IMG' ? [n] : n.querySelectorAll ? n.querySelectorAll('img') : [];
+  for (const img of list) if (!img.getAttribute('src') || /default-team-logo/.test(img.getAttribute('src'))) { if (isLogoImg(img) || /default-team-logo/.test(img.getAttribute('src'))) requestAnimationFrame(() => logoFallback(img)); }
+} }).observe(document.documentElement, { childList: true, subtree: true });
 
 // ---------------- header controls ----------------
 // League choice: no sideways-scrolling strip. Three buttons – All, ⭐ Favourites and a league picker – and the picker
