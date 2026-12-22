@@ -1,0 +1,22 @@
+{
+ "v": 1,
+ "on": false,
+ "why": "Waiting for enough matches: 0 of 1000 finished with odds saved before kick-off.",
+ "checked": "2026-12-22T21:58:39.639Z",
+ "decided": null,
+ "saved": 134,
+ "matches": 0,
+ "needed": 1000,
+ "tested": 0,
+ "gain": 0,
+ "recentGain": 0,
+ "shift": {},
+ "history": [
+  {
+   "at": "2026-12-22T21:58:39.639Z",
+   "on": false,
+   "matches": 0,
+   "why": "Waiting for enough matches: 0 of 1000 finished with odds saved before kick-off."
+  }
+ ]
+}
