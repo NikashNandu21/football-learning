@@ -204,6 +204,11 @@
   .sub { max-width: 1280px; margin: 0 auto; padding: 0 16px 6px; display: flex; gap: 10px; align-items: center; }
   .sub nav#tabs { padding: 0; margin: 0; flex: 1; min-width: 0; }
   .sub nav#tabs button { padding: 5px 12px; font-size: 13px; }
+  /* All / Favourites / Leagues: bigger, easy to tap on a phone and comfortable on a computer */
+  .sub nav#tabs { gap: 8px; }
+  .sub nav#tabs button { padding: 9px 16px; font-size: 14.5px; min-height: 40px; font-weight: 500; }
+  #tabs .lgbtn img { width: 20px; height: 20px; }
+  @media (max-width: 600px) { .sub nav#tabs { gap: 6px; } .sub nav#tabs button { padding: 8px 11px; font-size: 14px; min-height: 40px; } #tabs .lgbtn { gap: 5px; } }
   .datec { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
   .datec button, .datec input { padding: 5px 8px; font-size: 12px; }
   body.v-news .datec, body.v-preds .datec, body.v-top .datec { display: none; }
@@ -904,6 +909,22 @@
   .ts-it:hover, .ts-it.k { background: rgba(122,162,255,.14); }
   .ts-it img { width: 22px; height: 22px; object-fit: contain; }
   .ts-h { font-size: 12px; padding: 7px 12px 4px; opacity: .75; }
+  .ts-bi { width: 22px; text-align: center; flex-shrink: 0; }
+  .ts-ans { background: rgba(46,230,166,.08); } .ts-ans b { font-weight: 500; white-space: normal; line-height: 1.35; }
+  .bs-head h2 { margin: 4px 0 2px; font-size: 20px; font-weight: 600; } .bs-head p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .bs-days { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .bs-days button { border-radius: 999px; padding: 7px 14px; font-size: 13.5px; }
+  .bs-days button.active { background: rgba(46,230,166,.14); border-color: rgba(46,230,166,.5); color: #b8ffe5; }
+  .bs-note { margin-bottom: 8px; }
+  .bs-row { cursor: pointer; }
+  .bs-row.weak { opacity: .55; }
+  .bs-syn { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .bs-m { display: flex; align-items: center; gap: 12px; }
+  .bs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .bs-t b { font-weight: 600; font-size: 14.5px; } .bs-t span { font-size: 13px; color: var(--muted); }
+  .bs-ours { font-style: normal; font-size: 12px; color: #7ff0bf; }
+  .bs-p { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; }
+  .bs-p b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; } .bs-p small { font-size: 11px; color: var(--muted); }
   .ts-v { opacity: .6; font-weight: 400; margin: 0 2px; }
   .h2-head { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 6px 8px; text-align: center; }
   .h2-t { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex: 1; min-width: 0; }
@@ -1331,7 +1352,7 @@
 <header>
   <div class="bar">
     <h1 id="home"><span class="brand-mk" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z" fill="currentColor"/><path d="M12 2.5v4.7M15.6 9.8l4.4-1.6M14.2 14l2.8 3.9M9.8 14 7 17.9M8.4 9.8 4 8.2" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="brand-t">Live Football<small><span class="dot"></span>scores · bets · stats</small></span></h1>
-    <div class="tsearch"><input id="tsq" type="search" placeholder="Search a team, or two: Liverpool v Man United" autocomplete="off" aria-label="Search for a team"
+    <div class="tsearch"><input id="tsq" type="search" placeholder="Search or ask – a team, bet, league or question" autocomplete="off" aria-label="Search for a team or a bet type"
       oninput="teamSearch(this.value)" onfocus="teamSearch(this.value)" onkeydown="teamSearchKey(event)" onblur="setTimeout(() => $('tsres').classList.remove('on'), 250)"><div id="tsres"></div></div>
     <nav id="views"></nav>
     <button id="alerts" class="iconbtn" title="Goal alerts">🔕</button>
@@ -1460,6 +1481,115 @@ function tsRank(idx, raw) {
   const lgi = t => Math.min(...t.lgs.map(l => LEAGUES.findIndex(x => x.id === l)).filter(i => i >= 0), 999);
   return idx.map(t => [Math.min(...qs.map(q => one(t, q))), t]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || lgi(a[1]) - lgi(b[1]) || a[1].nm.localeCompare(b[1].nm)).map(x => x[1]);
 }
+// ---------- 🧭 smart search: leagues, places on the site, and plain questions answered from the site's own data ----------
+// Everything here is worked out in the page from data the site already has (the GitHub snapshot and today's scores) –
+// no AI service, no extra requests while typing.
+const SQ_LG = (() => {
+  const x = { 'epl': 'eng.1', 'premier league': 'eng.1', 'english premier league': 'eng.1', 'prem': 'eng.1', 'pl': 'eng.1', 'la liga': 'esp.1', 'laliga': 'esp.1', 'spanish league': 'esp.1',
+    'bundesliga': 'ger.1', 'german league': 'ger.1', 'serie a': 'ita.1', 'italian league': 'ita.1', 'ligue 1': 'fra.1', 'french league': 'fra.1', 'ucl': 'uefa.champions',
+    'champions league': 'uefa.champions', 'europa league': 'uefa.europa', 'europa': 'uefa.europa', 'conference league': 'uefa.europa.conf', 'mls': 'usa.1', 'saudi': 'ksa.1',
+    'saudi league': 'ksa.1', 'eredivisie': 'ned.1', 'dutch league': 'ned.1', 'fa cup': 'eng.fa', 'carabao cup': 'eng.league_cup', 'league cup': 'eng.league_cup', 'efl cup': 'eng.league_cup',
+    'championship': 'eng.2', 'efl championship': 'eng.2', 'league one': 'eng.3', 'league two': 'eng.4', 'spfl': 'sco.1', 'scottish league': 'sco.1', 'psl': 'rsa.1', 'south african league': 'rsa.1',
+    'portuguese league': 'por.1', 'turkish league': 'tur.1', 'super lig': 'tur.1', 'liga mx': 'mex.1', 'brazilian league': 'bra.1', 'serie b': 'ita.2', 'segunda': 'esp.2', 'ligue 2': 'fra.2', 'a league': 'aus.1', 'j league': 'jpn.1' };
+  for (const l of LEAGUES) x[tsNorm(l.name)] = l.id;
+  return Object.entries(x).sort((a, b) => b[0].length - a[0].length);
+})();
+// the leagues named in a sentence ("only Premier League and Bundesliga or La Liga")
+function sqLeagues(q) {
+  let t = ' ' + tsNorm(q) + ' '; const out = [];
+  for (const [ph, id] of SQ_LG) { const i = t.indexOf(' ' + ph + ' '); if (i >= 0 && LG[id]) { if (!out.includes(id)) out.push(id); t = t.slice(0, i) + ' ' + ' '.repeat(ph.length) + t.slice(i + ph.length + 1); } }
+  return out;
+}
+// teams named in a sentence ("is liverpool playing today", "when do man utd play next")
+function sqTeams(q, idx) {
+  const t = ' ' + tsNorm(q).replace(/\b(man utd|man u|man united)\b/g, 'manchester united').replace(/\bman city\b/g, 'manchester city').replace(/\bspurs\b/g, 'tottenham') + ' ';
+  const hits = [];
+  for (const tm of idx) {
+    const names = [tm.nm, tm.sh].map(tsNorm).filter(n => n.length >= 4 || n === tsNorm(tm.nm));
+    const n = names.find(n => t.includes(' ' + n + ' '));
+    if (n) hits.push([n.length + (tm.lgs.some(l => LEAGUES.findIndex(x => x.id === l) < 8) ? 0.5 : 0), tm]);
+  }
+  hits.sort((a, b) => b[0] - a[0]);
+  const out = []; for (const [, tm] of hits) if (!out.some(o => tsNorm(o.nm).includes(tsNorm(tm.sh)) || tsNorm(tm.nm).includes(tsNorm(o.sh)))) out.push(tm);
+  return out.slice(0, 2);
+}
+const sqStat = (e, n) => e.stats?.find(x => x.name === n)?.value;
+const sqWhen = t => { const d = new Date(t); return (todayStr(d) === todayStr() ? 'today' : todayStr(d) === shiftDate(todayStr(), 1) ? 'tomorrow' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })) + ' at ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+// every match the site knows about for a team: today's list (live / finished) + upcoming fixtures
+async function sqTeamGames(tid) {
+  const out = new Map();
+  const add = (lg, e) => { if (e?.competitions?.[0]?.competitors?.some(c => c.team?.id === tid)) out.set(e.id, { lg, e }); };
+  if (state.date === todayStr()) for (const [lg, d] of Object.entries(state.data)) for (const e of d?.events || []) add(lg, e);
+  try { for (const [lg, evs] of Object.entries(await fixturesAll())) for (const e of evs) add(lg, e); } catch {}
+  return [...out.values()].sort((a, b) => Date.parse(a.e.date) - Date.parse(b.e.date));
+}
+// answers + places to go, best first. Each item: { ic, t, sub, act }
+async function smartSearch(q, idx) {
+  const n = tsNorm(q), out = [], day = bsDay(bsNorm(q));
+  const dayDate = day === 'today' ? todayStr() : day === 'tomorrow' ? shiftDate(todayStr(), 1) : day;
+  const lgs = sqLeagues(q), tms = /\s(v|vs|versus)\s/.test(' ' + n + ' ') ? [] : sqTeams(q, idx);
+  const has = re => re.test(n);
+  const goFix = d => () => { go('#fixtures'); if (d && d !== todayStr()) setDate(d); else if (state.date !== todayStr()) setDate(todayStr()); };
+  const goScores = () => { go('#scores'); if (state.date !== todayStr()) setDate(todayStr()); };
+  const tableQ = has(/\b(table|standings?|log|ladder|position|positions|top|leader|leading|first|bottom|last place|relegat\w*|points)\b/);
+  // 🏆 leagues: tables, leaders, "only these leagues"
+  if (lgs.length) {
+    if (tableQ) for (const lg of lgs.slice(0, 3)) {
+      const nm = LG[lg].name;
+      let ans = '';
+      try {
+        const g = (await getTable(lg))?.[0]; const es = (g?.entries || []).slice().sort((a, b) => (sqStat(a, 'rank') || 99) - (sqStat(b, 'rank') || 99));
+        if (es.length) { const top = es[0], bot = es[es.length - 1];
+          ans = has(/\b(bottom|last|relegat\w*)\b/) ? `${bot.team.displayName} are bottom of the ${nm} with ${sqStat(bot, 'points') ?? '?'} points.` : `${top.team.displayName} top the ${nm} with ${sqStat(top, 'points') ?? '?'} points from ${sqStat(top, 'gamesPlayed') ?? '?'} games${es[1] ? ` – ${es[1].team.displayName} are 2nd on ${sqStat(es[1], 'points') ?? '?'}` : ''}.`; }
+      } catch {}
+      out.push({ ic: '📊', t: ans || `${nm} table`, sub: ans ? `Open the full ${nm} table` : 'Open the table', act: () => go(`#table/${lg}`), ans: !!ans });
+    }
+    const names = lgs.map(l => LG[l].name), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+    const upc = has(/\b(upcoming|fixtures?|next|coming|schedule|tomorrow|weekend|saturday|sunday|monday|tuesday|wednesday|thursday|friday)\b/) || (dayDate && dayDate !== todayStr());
+    out.push({ ic: '🏆', t: `Show only ${list} matches`, sub: upc ? `Upcoming${dayDate ? ' · ' + bsDayTxt(day) : ''}` : (state.date === todayStr() && lgs.some(l => (state.data[l]?.events || []).length)) ? 'Today\'s matches' : 'Upcoming matches', act: () => { setPicks(lgs); const today = state.date === todayStr() && lgs.some(l => (state.data[l]?.events || []).length); (upc || !today ? goFix(dayDate) : goScores)(); } });
+    if (!tableQ) for (const lg of lgs.slice(0, 2)) out.push({ ic: '📊', t: `${LG[lg].name} table`, sub: 'Standings', act: () => go(`#table/${lg}`) });
+  }
+  // 👕 a team in a question: playing today? next match? score? position?
+  for (const tm of tms.slice(0, 1)) {
+    const games = await sqTeamGames(tm.id), nm = tm.sh || tm.nm;
+    const opp = g => { const cs = g.e.competitions[0].competitors, me = cs.find(c => c.team.id === tm.id), op = cs.find(c => c.team.id !== tm.id); return { me, op, home: me?.homeAway === 'home' }; };
+    const line = g => { const { op, home } = opp(g); return `${home ? 'v' : 'away to'} ${op?.team?.shortDisplayName || op?.team?.displayName || '?'} ${sqWhen(g.e.date)} (${LG[g.lg]?.name || ''})`; };
+    const live = games.find(g => g.e.status?.type?.state === 'in'), fin = games.filter(g => g.e.status?.type?.state === 'post').pop();
+    const next = games.find(g => g.e.status?.type?.state === 'pre' && Date.parse(g.e.date) > Date.now());
+    const onDay = dayDate ? games.find(g => todayStr(new Date(g.e.date)) === dayDate) : null;
+    const sc = g => { const { me, op } = opp(g); return `${nm} ${scoreNum(me)}–${scoreNum(op)} ${op?.team?.shortDisplayName || ''}`; };
+    let ans = null, g0 = null;
+    if (has(/\b(position|table|standing|where are|where is|points|rank)\b/)) {
+      const lg = tsLeague(tm);
+      try { const es = (await getTable(lg))?.[0]?.entries || []; const e = es.find(x => x.team?.id === tm.id); if (e) { const r = sqStat(e, 'rank'); ans = `${tm.nm} are ${r}${['th', 'st', 'nd', 'rd'][(r % 100 > 10 && r % 100 < 14) ? 0 : Math.min(r % 10, 4) % 4] || 'th'} in the ${LG[lg].name} with ${sqStat(e, 'points')} points.`; } } catch {}
+      if (ans) out.push({ ic: '📊', t: ans, sub: `Open the ${LG[lg].name} table`, act: () => go(`#table/${lg}`), ans: true });
+      ans = null;
+    }
+    if (live) { ans = `Live now: ${sc(live)} (${live.e.status.type.shortDetail || live.e.status.displayClock || ''})`; g0 = live; }
+    else if (dayDate) { if (onDay) { ans = onDay.e.status?.type?.state === 'post' ? `Yes – they played: ${sc(onDay)} (full time).` : `Yes – ${nm} play ${line(onDay)}.`; g0 = onDay; } else { ans = `No – ${nm} don't play ${bsDayTxt(day)}.${next ? ` Next: ${line(next)}.` : ''}`; g0 = next; } }
+    else if (has(/\b(score|result|won|win|lose|lost|draw|did)\b/) && fin) { ans = `Latest result: ${sc(fin)} (full time).`; g0 = fin; }
+    else if (next) { ans = `${nm} play next ${line(next)}.`; g0 = next; }
+    if (ans) out.push({ ic: '💬', t: ans, sub: g0 ? 'Open the match' : '', act: g0 ? () => openMatch(g0.lg, g0.e.id, g0.e.status?.type?.state === 'pre' ? 'pred' : undefined) : () => openTeam(tsLeague(tm), tm.id), ans: true });
+    out.push({ ic: '👕', t: `All ${tm.nm} fixtures and results`, sub: tm.lgs.map(l => LG[l]?.name).join(' · '), act: () => openTeam(tsLeague(tm), tm.id) });
+    if (tms[1]) out.push({ ic: '🤝', t: `${tm.sh || tm.nm} v ${tms[1].sh || tms[1].nm} – head to head`, sub: 'Past and upcoming meetings', act: () => go(`#team/${tsLeague(tm)}/${tm.id}/vs/${tms[1].id}`) });
+  }
+  // 📅 "who plays tomorrow", "matches on saturday", "what's on today"
+  if (!lgs.length && !tms.length && dayDate && has(/\b(who|what|which|match|matches|games?|fixtures?|playing|plays|play|on|football|soccer)\b/))
+    out.push({ ic: '📅', t: `Matches ${bsDayTxt(day)}`, sub: dayDate === todayStr() ? 'Scores – live and still to come' : 'Upcoming, every league, soonest first', act: dayDate === todayStr() ? goScores : goFix(dayDate) });
+  // 🎯 best bet questions
+  if (has(/\b(best|safest|strongest|top|surest|banker|good) (bet|bets|tip|tips|pick|picks|acca|accas)\b|\bacca\b/)) {
+    let ans = '';
+    try { if (state.study?.all) { const pk = Object.values(chooseSingles(state.study.all)).map(v => v.pick).filter(x => Date.parse(x.pr.e.date) > Date.now()).sort((a, b) => b.p - a.p)[0]; if (pk) ans = `Strongest bet right now: ${betName(pk.c.label, pk.pr.hn, pk.pr.an)} in ${pk.pr.hn} v ${pk.pr.an} – we rate it ${pct(pk.p)}.`; } } catch {}
+    out.push({ ic: '🎯', t: ans || 'Today\'s best bets and accas', sub: 'Open Bets', act: () => go('#preds'), ans: !!ans });
+  }
+  // 🧭 places on the site
+  const NAV = [[/\b(live|scores?|results?|now)\b/, '⚽', 'Scores – live and today', goScores], [/\b(upcoming|fixtures?|schedule|coming up|next matches)\b/, '📅', 'Upcoming matches', () => go('#fixtures')],
+    [/\b(bets?|betting|predictions?|tips|picks|accas?)\b/, '🎯', 'Bets – our strongest picks and accas', () => go('#preds')], [/\b(about|who made|creator|contact)\b/, '💫', 'About this site', () => go('#about')],
+    [/\b(favou?rites?|my teams|my matches|starred|saved)\b/, '⭐', 'Your favourites', () => { selectTab('fav'); go('#scores'); }], [lgs.length ? /^$/ : /\b(leagues?|competitions?|all leagues)\b/, '🌍', 'Choose leagues', () => { go('#scores'); setTimeout(() => openLgPanel(), 50); }],
+    [/\b(tables?|standings|log)\b/, '📊', 'League tables', () => go(`#table/${state.tableLg || 'eng.1'}`)]];
+  for (const [re, ic, t, act] of NAV) if (re.test(n) && !out.some(o => o.t === t || (o.ic === ic && ic === '🎯'))) out.push({ ic, t, sub: 'Go there', act });
+  return out.slice(0, 6);
+}
 async function teamSearch(q) {
   const box = $('tsres'), n = tsNorm(q);
   if (!n) { box.classList.remove('on'); box.innerHTML = ''; return; }
@@ -1469,6 +1599,18 @@ async function teamSearch(q) {
   if (tsNorm($('tsq').value) !== n) return; // typed on since
   const parts = String(q).split(TS_VS).map(x => x.trim()).filter(Boolean);
   const logo = t => `<img src="${esc(t.logo || '')}" alt="${esc(t.nm)}">`; // no logo → initials badge
+  // 🔎 a bet type typed in ("over 2.5", "btts", "home win today"…): those options come first
+  const lgsQ = sqLeagues(q);
+  const bets = parts.length >= 2 ? [] : betSearch(q).map(b => ({ ...b, lgs: lgsQ }));
+  const smart = parts.length >= 2 ? [] : await smartSearch(q, idx);
+  if (tsNorm($('tsq').value) !== n) return; // typed on since
+  const ans = smart.filter(x => x.ans), nav = smart.filter(x => !x.ans);
+  const lgTxt = b => b.lgs.length ? ' · ' + b.lgs.map(l => LG[l].name).join(', ') : '';
+  const row = (i, ic, t, sub, cls = '') => `<div class="ts-it${cls}${i === 0 ? ' k' : ''}" onmousedown="event.preventDefault(); teamSearchGo(${i})"><span class="ts-bi">${ic}</span><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  let k0 = 0;
+  const ansHtml = ans.map(a => row(k0++, a.ic, a.t, a.sub, ' ts-ans')).join('');
+  const betHtml = bets.length ? `<div class="ts-msg ts-h">Predictions – ${esc(bsDayTxt(bets[0].day))}, soonest first</div>` + bets.map(b => row(k0++, '🎯', BS_CAT[b.k].t, bsDayTxt(b.day) + lgTxt(b), ' ts-bet')).join('') : '';
+  const navHtml = nav.length ? `<div class="ts-msg ts-h">Go to</div>` + nav.map(a => row(k0++, a.ic, a.t, a.sub)).join('') : '';
   if (parts.length >= 2) {
     // two teams → their meetings: best few matches for each side, paired up
     const A = tsRank(idx, parts[0]).slice(0, 3), B = tsRank(idx, parts[1]).slice(0, 3);
@@ -1479,15 +1621,19 @@ async function teamSearch(q) {
       : `<div class="ts-msg">${!A.length ? `No team called “${esc(parts[0])}” in the leagues we cover.` : `No team called “${esc(parts[1])}” in the leagues we cover.`}</div>`;
     return;
   }
-  TS.hits = tsRank(idx, q).slice(0, 12);
+  const teams = smart.length || bets.length ? tsRank(idx, q).filter(t => !smart.some(x => x.t.includes(t.nm))).slice(0, 4) : tsRank(idx, q).slice(0, 12);
+  TS.hits = [...ans.map(a => ({ act: a.act })), ...bets.map(b => ({ bet: b })), ...nav.map(a => ({ act: a.act })), ...teams];
   TS.sel = 0;
-  box.innerHTML = TS.hits.length ? `<div class="ts-msg ts-h">Tip: type two teams (e.g. Liverpool v Man United) to see their meetings</div>` + TS.hits.map((t, i) => `<div class="ts-it${i === 0 ? ' k' : ''}" onmousedown="event.preventDefault(); teamSearchGo(${i})">${logo(t)}<b>${esc(t.nm)}</b><small>${esc(t.lgs.map(l => LG[l]?.name).join(' · '))}</small></div>`).join('')
-    : `<div class="ts-msg">${idx.length ? 'No team found in the leagues we cover.' : 'Couldn\'t load the team list – check your connection and try again.'}</div>`;
+  const nb = k0;
+  box.innerHTML = TS.hits.length ? ansHtml + betHtml + navHtml + (teams.length ? `<div class="ts-msg ts-h">${nb ? 'Teams' : 'Tip: type two teams (Liverpool v Man United) or a bet (over 2.5, BTTS)'}</div>` : '') + teams.map((t, i) => `<div class="ts-it${i + nb === 0 ? ' k' : ''}" onmousedown="event.preventDefault(); teamSearchGo(${i + nb})">${logo(t)}<b>${esc(t.nm)}</b><small>${esc(t.lgs.map(l => LG[l]?.name).join(' · '))}</small></div>`).join('')
+    : `<div class="ts-msg">${idx.length ? 'I couldn\'t work that one out. Try a team (Arsenal), two teams (Liverpool v Man United), a league (La Liga table), a bet (over 2.5, BTTS) or a question like “is Liverpool playing today?”' : 'Couldn\'t load the team list – check your connection and try again.'}</div>`;
 }
 function teamSearchGo(i) {
   const t = TS.hits[i]; if (!t) return;
   $('tsq').value = ''; $('tsq').blur(); $('tsres').classList.remove('on');
   if (t.pair) { const [a, b] = t.pair; go(`#team/${tsLeague(a)}/${a.id}/vs/${b.id}`); return; }
+  if (t.bet) { go(`#find/${t.bet.k}/${t.bet.day}${t.bet.lgs?.length ? '/' + t.bet.lgs.join('+') : ''}`); return; }
+  if (t.act) { t.act(); return; }
   openTeam(tsLeague(t), t.id);
 }
 function teamSearchKey(ev) {
@@ -1498,6 +1644,165 @@ function teamSearchKey(ev) {
   ev.preventDefault();
   TS.sel = (TS.sel + (ev.key === 'ArrowDown' ? 1 : its.length - 1)) % its.length;
   its.forEach((x, i) => x.classList.toggle('k', i === TS.sel)); its[TS.sel].scrollIntoView({ block: 'nearest' });
+}
+// ---------- 🔎 smart bet search: type a bet ("over 2.5", "ova 1.5", "BTTS", "home win"…) → every prediction of that type ----------
+// Uses the same research as the Bets page (no extra requests once that's loaded): every match from now to 3 days ahead,
+// one line per match with how likely we rate that bet, soonest kick-off first.
+const BS_LINES = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5];
+const BS_CAT = (() => {
+  const c = {};
+  const add = (k, t, f, words) => { c[k] = { k, t, f, words }; };
+  for (const l of BS_LINES) {
+    add(`over-${l}`, `Over ${l} goals`, sp => sp.k === 'tot' && sp.o && sp.l === l, [`over ${l}`, `over ${l} goals`]);
+    add(`under-${l}`, `Under ${l} goals`, sp => sp.k === 'tot' && !sp.o && sp.l === l, [`under ${l}`, `under ${l} goals`]);
+  }
+  for (const l of [0.5, 1.5, 2.5]) {
+    add(`fh-over-${l}`, `Over ${l} first-half goals`, sp => sp.k === 'fh' && sp.o && sp.l === l, [`first half over ${l}`, `over ${l} first half`, `ht over ${l}`]);
+    add(`fh-under-${l}`, `Under ${l} first-half goals`, sp => sp.k === 'fh' && !sp.o && sp.l === l, [`first half under ${l}`, `under ${l} first half`, `ht under ${l}`]);
+  }
+  for (const l of [7.5, 8.5, 9.5, 10.5, 11.5]) { add(`corn-over-${l}`, `Over ${l} corners`, sp => sp.k === 'corn' && sp.o && sp.l === l, [`over ${l} corners`, `corners over ${l}`]); add(`corn-under-${l}`, `Under ${l} corners`, sp => sp.k === 'corn' && !sp.o && sp.l === l, [`under ${l} corners`, `corners under ${l}`]); }
+  for (const l of [2.5, 3.5, 4.5, 5.5]) { add(`card-over-${l}`, `Over ${l} yellow cards`, sp => sp.k === 'card' && sp.o && sp.l === l, [`over ${l} cards`, `cards over ${l}`, `over ${l} bookings`]); add(`card-under-${l}`, `Under ${l} yellow cards`, sp => sp.k === 'card' && !sp.o && sp.l === l, [`under ${l} cards`, `cards under ${l}`]); }
+  add('btts', 'Both teams to score – Yes', sp => sp.k === 'btts' && sp.y, ['btts', 'both teams to score', 'both teams score', 'both score', 'gg', 'bts', 'btts yes', 'goal goal']);
+  add('btts-no', 'Both teams to score – No', sp => sp.k === 'btts' && !sp.y, ['btts no', 'no btts', 'not both teams to score', 'ng', 'no goal', 'both teams not to score']);
+  add('btts-over', 'Both teams score & over 2.5 goals', sp => sp.k === 'bttsover', ['btts over 2.5', 'btts and over 2.5', 'both teams score and over', 'btts over']);
+  add('home', 'Home win', sp => sp.k === 'res' && sp.s === 'H', ['home win', 'home', '1', 'home team to win', 'home wins']);
+  add('away', 'Away win', sp => sp.k === 'res' && sp.s === 'A', ['away win', 'away', '2', 'away team to win', 'away wins']);
+  add('draw', 'Draw', sp => sp.k === 'res' && sp.s === 'D', ['draw', 'x', 'draws', 'tie']);
+  add('win', 'Either team to win (match result)', sp => sp.k === 'res' && sp.s !== 'D', ['win', 'to win', 'match result', 'winner', '1x2', 'result']);
+  add('dc', 'Double chance (win or draw)', sp => sp.k === 'dc', ['double chance', 'dc', '1x', 'x2', '12', 'win or draw']);
+  add('dnb', 'Draw no bet', sp => sp.k === 'dnb', ['draw no bet', 'dnb']);
+  add('tg', 'Team to score (1+ goal)', sp => sp.k === 'tg' && sp.n === 1, ['team to score', 'to score', 'team goals', 'over 0.5 team goals']);
+  add('tg2', 'Team over 1.5 goals', sp => sp.k === 'tg' && sp.n === 2, ['team over 1.5', 'team goals over 1.5', 'over 1.5 team goals']);
+  add('tgr', 'Team to score 1–3 goals', sp => sp.k === 'tgr', ['team to score 1-3', '1-3 goals', 'team 1 3 goals']);
+  add('cs', 'Clean sheet', sp => sp.k === 'cs', ['clean sheet', 'cleansheet', 'shutout', 'keep a clean sheet']);
+  add('wtn', 'Win to nil', sp => sp.k === 'wtn', ['win to nil', 'to nil', 'wtn']);
+  add('wbtts', 'Win & both teams score', sp => sp.k === 'wbtts', ['win and btts', 'win btts', 'win both teams score']);
+  add('wover', 'Win & over 2.5 goals', sp => sp.k === 'wover', ['win and over 2.5', 'win over 2.5', 'win and over']);
+  add('margin', 'Win by 2+ goals', sp => sp.k === 'margin', ['win by 2', 'win by 2 goals', 'margin', 'win by two']);
+  add('hcap', 'Handicap (+1.5)', sp => sp.k === 'hcap', ['handicap', '+1.5 handicap', 'hcap']);
+  add('ah', 'Asian handicap', sp => sp.k === 'ah', ['asian handicap', 'ah', 'asian']);
+  add('up', '1 Up / 2 Up (early payout)', sp => sp.k === 'up', ['1 up', '2 up', 'early payout', 'one up', 'two up']);
+  add('dcup', 'Double chance 1 Up', sp => sp.k === 'dcup', ['double chance 1 up', 'dc 1 up']);
+  add('redc', 'Red card in the match', sp => sp.k === 'redc', ['red card', 'red cards', 'sending off']);
+  add('cscore', 'Correct score', sp => sp.k === 'cscore', ['correct score', 'exact score', 'cs score']);
+  add('all', 'Every prediction', () => true, ['all predictions', 'predictions', 'all bets', 'bets', 'tips', 'picks']);
+  return c;
+})();
+// how people actually type: ova / ovr / o2.5 → over, un / u2.5 → under, 2,5 → 2.5, "goals" optional
+const BS_NUM = { zero: 0, nil: 0, none: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+function bsWords(t) {
+  const N = '(zero|nil|none|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+)', v = w => w in BS_NUM ? BS_NUM[w] : +w;
+  return t.replace(new RegExp(`\\b${N} (?:and a half|point five|point 5|\\.5|half)\\b`, 'g'), (_, a) => `${v(a)}.5`)
+    .replace(/\b(?:a half|half a|point five|point 5)\b/g, '0.5').replace(new RegExp(`\\b${N}\\b`, 'g'), (_, a) => String(v(a)))
+    .replace(/\b(\d+) point (\d)\b/g, '$1.$2').replace(/(\d)\s*\.\s*5\b/g, '$1.5').replace(/(^|\s)\.5\b/g, '$10.5')
+    // "at least 2 goals" = over 1.5, "more than 2" = over 2.5, "fewer than 3" = under 2.5, "no more than 2" / "2 or fewer" = under 2.5
+    .replace(/\b(?:no more than|not more than|at most|max(?:imum)?) (\d+)(?!\.)/g, (_, n) => `under ${+n + 0.5}`)
+    .replace(/\b(\d+) or (?:fewer|less|under)\b/g, (_, n) => `under ${+n + 0.5}`)
+    .replace(/\b(\d+) or more\b|\b(\d+)\s*\+(?=\s|$)/g, (_, a, b) => `over ${+(a || b) - 0.5}`)
+    .replace(/\b(?:at least|minimum|min|atleast) (\d+)(?!\.)/g, (_, n) => `over ${+n - 0.5}`)
+    .replace(/\b(?:more than|above|greater than|over) (\d+)(?![.\d])/g, (_, n) => `over ${+n}.5`)
+    .replace(/\b(?:fewer than|less than|below|under) (\d+)(?![.\d])/g, (_, n) => `under ${Math.max(0.5, +n - 0.5)}`)
+    .replace(/\bany goals?\b|\ba goal\b|\bat least a goal\b/g, 'over 0.5');
+}
+function bsNorm(q) {
+  let t = String(q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.+& ]/g, ' ').replace(/\s+/g, ' ');
+  // the bookmaker shorthand first (ova / o2.5 / un), then words and phrasings ("two and a half", "at least 2")
+  t = t.replace(/\b(ova|ovr|ove|ovah|oevr|ov|overr|ovver|ovre|oer)\b/g, 'over').replace(/\b(ova|ovr|ovah|overr|ov)(?=\d)/g, 'over ').replace(/\b(unda|undr|und)\b/g, 'under').replace(/\bo(?=\d)/g, 'over ').replace(/\bu(?=\d)/g, 'under ');
+  t = bsWords(t).replace(/&|\band\b|\+(?!\d)/g, ' and ');
+  t = t.replace(/\b(ova|ovr|ove|ov|oevr|over|o)\s*(?=\d)/g, 'over ').replace(/\b(ovah?|ovr|ova|ove|oevr)\b/g, 'over')
+    .replace(/\b(unda|undr|und|un|u)\s*(?=\d)/g, 'under ').replace(/\b(unda|undr|und)\b/g, 'under')
+    .replace(/\bgoals?\b|\bgls?\b/g, ' ').replace(/\bboth (?:teams? |sides? )?(?:to )?scor\w*/g, 'btts').replace(/\b(?:bots|btt|bttss)\b/g, 'btts')
+    .replace(/\b(1st|first) half\b|\bfh\b|\bhalf time\b/g, 'first half').replace(/\bcorner\b/g, 'corners').replace(/\b(card|booking|bookings)\b/g, 'cards');
+  return t.replace(/\s+/g, ' ').trim();
+}
+const BS_DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+function bsDay(t) {
+  if (/\b(today|tonight|2day)\b/.test(t)) return 'today';
+  if (/\b(tomorrow|tmrw|tmr|tomoro|tommorow|tomorow)\b/.test(t)) return 'tomorrow';
+  const i = BS_DAYS.findIndex(d => new RegExp(`\\b${d.slice(0, 3)}[a-z]*\\b`).test(t)); if (i < 0) return null;
+  for (let k = 0; k <= 3; k++) { const d = shiftDate(todayStr(), k); if (new Date(d + 'T12:00:00').getDay() === i) return d; }
+  return null;
+}
+// the bet types that fit what was typed, best first (at most 6)
+function betSearch(q) {
+  let t = bsNorm(q); if (!t) return [];
+  const day = bsDay(t);
+  t = t.replace(/\b(today|tonight|2day|tomorrow|tmrw|tmr|tomoro|tommorow|tomorow|sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const out = [], seen = new Set(), push = k => { if (BS_CAT[k] && !seen.has(k)) { seen.add(k); out.push(k); } };
+  const num = t.match(/(\d+(?:\.5)?)/)?.[1];
+  const isO = /\bover\b/.test(t), isU = /\bunder\b/.test(t), fam = /corners/.test(t) ? 'corn' : /cards/.test(t) ? 'card' : /first half/.test(t) ? 'fh' : '';
+  if ((isO || isU) && /btts/.test(t)) push('btts-over');
+  if (isO && /\bwin\b/.test(t)) push('wover');
+  // just a line ("2.5", "two and a half goals"): both sides of it
+  if (!isO && !isU && num != null && /\.5$/.test(num) && !/\b(up|handicap|corners|cards)\b/.test(t)) { const f2 = fam ? fam + '-' : ''; push(`${f2}over-${num}`); push(`${f2}under-${num}`); }
+  if (isO || isU) {
+    const lines = num == null ? (fam === 'corn' ? [8.5, 9.5, 10.5] : fam === 'card' ? [3.5, 4.5] : fam === 'fh' ? [0.5, 1.5] : [1.5, 2.5, 3.5, 0.5]) : /\.5$/.test(num) ? [+num] : [+num - 0.5, +num + 0.5];
+    for (const l of lines) for (const side of isO && isU ? ['over', 'under'] : [isO ? 'over' : 'under']) push(fam ? `${fam}-${side}-${l}` : `${side}-${l}`);
+    if (/team/.test(t) && isO) push(num === '1.5' ? 'tg2' : 'tg');
+  }
+  if (!out.length && t === '' && day) push('all');
+  // any bet type whose wording starts with / contains what was typed
+  if (t && !((isO || isU) && out.length)) {
+    const words = Object.values(BS_CAT).flatMap(c => c.words.map(w => [bsNorm(w), c.k]));
+    for (const [w, k] of words) if (w === t) push(k);
+    if (t.length >= 2) for (const [w, k] of words) if (w.startsWith(t) || (t.length >= 4 && w.includes(t)) || (t.length >= 4 && t.includes(w) && w.length >= 3)) push(k);
+  }
+  return out.slice(0, 6).map(k => ({ k, day: day || 'all' }));
+}
+const bsDayTxt = d => d === 'all' ? 'today to 3 days ahead' : d === 'today' ? 'today' : d === 'tomorrow' ? 'tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+const bsDayOf = d => d === 'today' ? todayStr() : d === 'tomorrow' ? shiftDate(todayStr(), 1) : /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+async function renderFind() {
+  const el = $('list'), f = state.find || { k: 'all', d: 'all' }, cat = BS_CAT[f.k] || BS_CAT.all;
+  const lgF = (f.l || []).filter(x => LG[x]), lgPart = lgF.length ? ` in ${lgF.map(x => LG[x].name).join(', ')}` : '', lgSeg = lgF.length ? '/' + lgF.join('+') : '';
+  const head = `<div class="bs-head"><h2>🔎 ${esc(cat.t)}</h2><p>Our predictions${esc(lgPart)} for ${esc(bsDayTxt(f.d))}, soonest kick-off first.${lgF.length ? ` <a href="#find/${f.k}/${f.d}">Show every league</a>` : ''}</p></div>`;
+  if (!state.study) el.innerHTML = head + '<div class="spin">🔬 Researching every match – the same checks as the Bets page…</div>';
+  let all = null;
+  try { all = await studyAll(); } catch {}
+  if (state.view !== 'find' || state.find !== f) return;
+  if (!all) { el.innerHTML = head + '<div class="empty">Couldn\'t load the match data just now.<br><button onclick="renderFind()" style="margin-top:12px">Try again</button></div>'; return; }
+  const now = Date.now(), until = now + 72 * 3600e3, want = bsDayOf(f.d);
+  const best = new Map();
+  for (const x of all) {
+    const t = Date.parse(x.pr.e.date); if (t <= now || t > until) continue;
+    if (want && todayStr(new Date(t)) !== want) continue;
+    if (lgF.length && !lgF.includes(x.pr.lg)) continue;
+    if (!x.c?.sp || !cat.f(x.c.sp)) continue;
+    const o = best.get(x.pr.e.id); if (!o || x.p > o.p) best.set(x.pr.e.id, x);
+  }
+  // a goals line the research doesn't price for a match (e.g. over 0.5): worked out from the same expected-goals model
+  const gm = f.k.match(/^(over|under)-(\d+\.5)$/), bt = f.k === 'btts' || f.k === 'btts-no';
+  if (gm || bt) {
+    const prs = new Map(all.map(x => [x.pr.e.id, x.pr]));
+    for (const [id, pr] of prs) {
+      if (best.has(id) || !pr.xg) continue;
+      const t = Date.parse(pr.e.date); if (t <= now || t > until || (want && todayStr(new Date(t)) !== want) || (lgF.length && !lgF.includes(pr.lg))) continue;
+      const g = goalMarkets(pr.xg[0], pr.xg[1]);
+      const p = gm ? (gm[1] === 'over' ? g.over(+gm[2]) : 1 - g.over(+gm[2])) : f.k === 'btts' ? g.btts : 1 - g.btts;
+      const label = gm ? `${gm[1] === 'over' ? 'Over' : 'Under'} ${gm[2]} goals` : f.k === 'btts' ? 'Both teams to score' : 'Not both teams to score';
+      best.set(id, { pr, c: { label, sp: specFromLabel(label, pr.hn, pr.an) }, p: Math.min(0.97, Math.max(0.03, p)), odds: 1 / Math.max(0.03, p), book: false, synth: true });
+    }
+  }
+  const rows = [...best.values()].sort((a, b) => Date.parse(a.pr.e.date) - Date.parse(b.pr.e.date) || b.p - a.p);
+  // day chips: all three days, or one of them
+  const days = [...new Set(all.map(x => todayStr(new Date(x.pr.e.date))).filter(d => { const t = Date.parse(d + 'T23:59:59'); return t > now && Date.parse(d + 'T00:00:00') < until; }))].sort();
+  const chip = (d, label) => `<button class="${f.d === d || (want && want === d) ? 'active' : ''}" onclick="go('#find/${f.k}/${d}${lgSeg}', true)">${esc(label)}</button>`;
+  const chips = `<div class="bs-days">${chip('all', 'All 3 days')}${days.map(d => chip(d, d === todayStr() ? 'Today' : d === shiftDate(todayStr(), 1) ? 'Tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }))).join('')}</div>`;
+  const strong = rows.filter(x => x.p >= HIGH_P).length;
+  let html = head + chips + (rows.length ? `<div class="note bs-note">${rows.length} match${rows.length > 1 ? 'es' : ''} · <b>${strong}</b> rated ${pct(HIGH_P)}+ (strong enough to bet). Lower ones are shown faded so they don't look like tips.</div>` : '');
+  let day = '';
+  for (const x of rows) {
+    const pr = x.pr, d = todayStr(new Date(pr.e.date));
+    if (d !== day) { day = d; html += `<div class="day">${esc(dayLabel(d))}</div>`; }
+    const [cl, cc] = conf(x.p), ours = state.singlePick?.[pr.e.id]?.c?.label === x.c.label;
+    const t = new Date(pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    html += `<div class="pcard bs-row${x.p < HIGH_P ? ' weak' : ''}" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
+      <div class="pc-top"><span>${esc(t)} · ${esc(LG[pr.lg]?.name || '')}</span><span class="pc-tr">${stampHtml(pr.e.id + ':bs:' + x.c.label, x.c.label, state.study?.at)}</span></div>
+      <div class="bs-m"><div class="bs-t"><b>${esc(pr.hn)} v ${esc(pr.an)}</b><span>${esc(betName(x.c.label, pr.hn, pr.an))}</span>${ours ? '<i class="bs-ours">✅ Our pick for this match</i>' : ''}</div>
+        <div class="bs-p"><b>${pct(x.p)}</b><small class="${cc}">${x.p >= HIGH_P ? cl : x.p >= 0.6 ? 'Under our bar' : 'Unlikely'}</small><small>${x.synth ? 'fair odds' : x.book ? 'odds' : 'about'} ${(+x.odds).toFixed(2)}</small></div></div>${x.synth ? '<div class="bs-syn">From our expected-goals numbers (this line isn\'t in the full research)</div>' : ''}</div>`;
+  }
+  if (!rows.length) html += `<div class="empty">No ${esc(cat.t.toLowerCase())} predictions for ${esc(bsDayTxt(f.d))}.<br>Try another day above, or another bet in the search bar.</div>`;
+  el.innerHTML = html;
 }
 const BASE = 'https://site.api.espn.com/apis';
 // refresh speeds: live scores every 3 s (only leagues with a match on), an open live match page every 5 s
@@ -1745,7 +2050,7 @@ function orderTabs() {
   const label = pk ? `🏆 <span class="lb-n">${state.picks.length ? `${state.picks.length} leagues` : 'No leagues'}</span>`
     : cur
     ? `${lgLogo(cur.id) ? `<img src="${esc(lgLogo(cur.id))}" alt="">` : '🏆'}<span class="lb-n">${esc(cur.name)}</span>${lgBadge(info[cur.id])}`
-    : `🏆 <span class="lb-n">Leagues</span>${Object.keys(state.data).length ? `<span class="tb-c${liveN ? ' live' : ''}">${liveN ? `● ${liveN} live` : `${playing}<span class="lb-long"> playing</span>${isToday ? ' today' : ''}`}</span>` : ''}`;
+    : `🏆 <span class="lb-n">Leagues</span>${Object.keys(state.data).length ? `<span class="tb-c${liveN ? ' live' : ''}">${liveN ? `● ${liveN}<span class="lb-long"> live</span>` : `${playing}<span class="lb-long"> playing</span>${isToday ? ' today' : ''}`}</span>` : ''}`;
   const lt = $('lgbtn-t'); if (lt.innerHTML !== label) lt.innerHTML = label;
   $('lgbtn').classList.toggle('active', !!cur || pk);
   const picked = curPicks();
@@ -2168,13 +2473,14 @@ function statusText(st, e) {
 function renderList() {
   state.listFor = state.view;
   orderTabs();
-  viewsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.id === state.view || (b.dataset.id === 'bets' && BET_VIEWS.includes(state.view))));
+  viewsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.id === state.view || (b.dataset.id === 'bets' && (BET_VIEWS.includes(state.view) || state.view === 'find'))));
   if (BET_VIEWS.includes(state.view)) localStorage.setItem('betView', state.view);
-  document.body.classList.remove('v-scores', 'v-fixtures', 'v-news', 'v-preds', 'v-top', 'v-accas', 'v-about');
+  document.body.classList.remove('v-scores', 'v-fixtures', 'v-news', 'v-preds', 'v-top', 'v-accas', 'v-about', 'v-find');
   document.body.classList.add('v-' + state.view);
   if (state.view === 'about') return renderAbout();
   if (state.view === 'accas') return renderAccas();
   if (state.view === 'fixtures') return renderFixtures();
+  if (state.view === 'find') return renderFind();
   if (state.view === 'preds') return renderPreds();
   if (state.view === 'top') return renderTop();
   if (state.view === 'news') return renderNews();
@@ -2664,6 +2970,7 @@ function parseRoute(h = location.hash) {
   if ((m = h.match(/^#match\/([\w.]+)\/(\d+)(?:\/(\w+))?$/)) && LG[m[1]]) return { type: 'match', lg: m[1], id: m[2], tab: m[3] };
   if ((m = h.match(/^#table\/([\w.]+)$/)) && LG[m[1]]) return { type: 'table', lg: m[1] };
   if ((m = h.match(/^#team\/([\w.]+)\/(\d+)(?:\/vs\/(\d+))?$/)) && LG[m[1]]) return { type: 'team', lg: m[1], tid: m[2], vs: m[3] && m[3] !== m[2] ? m[3] : null };
+  if ((m = h.match(/^#find\/([\w.\-]+)(?:\/([\w\-]+))?(?:\/([\w.+]+))?$/)) && BS_CAT[m[1]]) return { type: 'view', view: 'find', fk: m[1], fd: m[2] || 'all', fl: (m[3] || '').split('+').filter(x => LG[x]) };
   if ((m = h.match(/^#(\w+)$/)) && VIEWS.includes(m[1])) return { type: 'view', view: ['top', 'accas'].includes(m[1]) ? 'preds' : m[1] }; // singles and accas share one Bets page
   return { type: 'view', view: state.view };
 }
@@ -2692,8 +2999,10 @@ function applyRoute() {
   // the team page opens on the competition you came from, and stays on whatever you pick until you leave the team
   if (r.type === 'team' && (state.teamComp?.tid !== r.tid || state.teamComp?.from !== r.lg)) state.teamComp = { tid: r.tid, from: r.lg, comp: r.lg };
   if (r.type === 'table' || r.type === 'team') { doShowTable(r.lg); return; }
-  const changed = r.view !== state.view;
-  state.view = r.view; localStorage.setItem('view', r.view);
+  const findChanged = r.view === 'find' && (state.find?.k !== r.fk || state.find?.d !== r.fd || (state.find?.l || []).join() !== r.fl.join());
+  if (r.view === 'find') state.find = { k: r.fk, d: r.fd, l: r.fl };
+  const changed = r.view !== state.view || findChanged;
+  state.view = r.view; if (r.view !== 'find') localStorage.setItem('view', r.view);
   document.body.classList.remove('show-detail');
   // coming back to the same list: keep it as it was (instant, same scroll spot); scores always refresh
   if (changed || state.view === 'scores' || state.listFor !== state.view || !$('list').children.length) renderList();
@@ -2869,7 +3178,7 @@ function renderDetail(keepScroll) {
   const hasStats = (s.boxscore?.teams || []).some(t => t.statistics?.length);
   const T = pre
     ? [['details', 'Summary'], ['pred', '🎯 Prediction'], ['h2h', 'H2H'], ['lineups', hasLineups ? 'Lineups ✅' : 'Lineups (predicted)'], ['table', 'Table']]
-    : [['details', 'Summary'], ['pred', '🎯 Prediction'], ['highlights', '🎬 Highlights'], ['tracker', live ? '🔴 Live' : 'Pitch'], ['lineups', 'Lineups'], ['stats', 'Stats'], ['h2h', 'H2H'], ['table', 'Table']];
+    : [['details', 'Summary'], ['pred', '🎯 Prediction'], ['tracker', live ? '🔴 Live' : 'Pitch'], ['lineups', 'Lineups'], ['stats', 'Stats'], ['h2h', 'H2H'], ['table', 'Table']];
   if (!T.some(([k]) => k === state.dtab)) state.dtab = 'details';
   const lgM = state.sel.lg;
   el.innerHTML = `<button class="back" onclick="closeMatch()">‹ Back</button>
@@ -7598,7 +7907,7 @@ function aboutMotion() {
   // start on whatever screen the address points to (or the last-used tab)
   importMyBets(); // opened from a "Send to my phone" link
   const r = parseRoute();
-  history.replaceState({ app: 1, d: 0 }, '', r.type === 'view' ? '#' + r.view : location.hash);
+  history.replaceState({ app: 1, d: 0 }, '', r.type === 'view' && r.view !== 'find' ? '#' + r.view : location.hash);
   navDepth = 0;
   refresh();
   applyRoute();
