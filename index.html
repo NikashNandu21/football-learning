@@ -1646,7 +1646,8 @@ function teamSearchKey(ev) {
   its.forEach((x, i) => x.classList.toggle('k', i === TS.sel)); its[TS.sel].scrollIntoView({ block: 'nearest' });
 }
 // ---------- 🔎 smart bet search: type a bet ("over 2.5", "ova 1.5", "BTTS", "home win"…) → every prediction of that type ----------
-// Uses the same research as the Bets page (no extra requests once that's loaded): every match from now to 3 days ahead,
+// Uses the same research as the Bets page (no extra requests once that's loaded) for the next 3 days, and for days 4–7
+// the same model on the bookmaker odds + table from the GitHub snapshot (no extra requests either): every match up to 7 days ahead,
 // one line per match with how likely we rate that bet, soonest kick-off first.
 const BS_LINES = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5];
 const BS_CAT = (() => {
@@ -1721,7 +1722,7 @@ function bsDay(t) {
   if (/\b(today|tonight|2day)\b/.test(t)) return 'today';
   if (/\b(tomorrow|tmrw|tmr|tomoro|tommorow|tomorow)\b/.test(t)) return 'tomorrow';
   const i = BS_DAYS.findIndex(d => new RegExp(`\\b${d.slice(0, 3)}[a-z]*\\b`).test(t)); if (i < 0) return null;
-  for (let k = 0; k <= 3; k++) { const d = shiftDate(todayStr(), k); if (new Date(d + 'T12:00:00').getDay() === i) return d; }
+  for (let k = 0; k <= 6; k++) { const d = shiftDate(todayStr(), k); if (new Date(d + 'T12:00:00').getDay() === i) return d; }
   return null;
 }
 // the bet types that fit what was typed, best first (at most 6)
@@ -1750,7 +1751,7 @@ function betSearch(q) {
   }
   return out.slice(0, 6).map(k => ({ k, day: day || 'all' }));
 }
-const bsDayTxt = d => d === 'all' ? 'today to 3 days ahead' : d === 'today' ? 'today' : d === 'tomorrow' ? 'tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+const bsDayTxt = d => d === 'all' ? 'today to 7 days ahead' : d === 'today' ? 'today' : d === 'tomorrow' ? 'tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
 const bsDayOf = d => d === 'today' ? todayStr() : d === 'tomorrow' ? shiftDate(todayStr(), 1) : /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
 async function renderFind() {
   const el = $('list'), f = state.find || { k: 'all', d: 'all' }, cat = BS_CAT[f.k] || BS_CAT.all;
@@ -1761,7 +1762,8 @@ async function renderFind() {
   try { all = await studyAll(); } catch {}
   if (state.view !== 'find' || state.find !== f) return;
   if (!all) { el.innerHTML = head + '<div class="empty">Couldn\'t load the match data just now.<br><button onclick="renderFind()" style="margin-top:12px">Try again</button></div>'; return; }
-  const now = Date.now(), until = now + 72 * 3600e3, want = bsDayOf(f.d);
+  all = all.slice(); // our own copy: the Bets page's research is never changed from here
+  const now = Date.now(), until = now + 7 * 864e5, want = bsDayOf(f.d);
   const best = new Map();
   for (const x of all) {
     const t = Date.parse(x.pr.e.date); if (t <= now || t > until) continue;
@@ -1770,6 +1772,29 @@ async function renderFind() {
     if (!x.c?.sp || !cat.f(x.c.sp)) continue;
     const o = best.get(x.pr.e.id); if (!o || x.p > o.p) best.set(x.pr.e.id, x);
   }
+  // days 4–7 (and any match the research didn't cover): the same model on the bookmaker odds + table, marked as early numbers
+  const studiedIds = new Set(all.map(x => x.pr.e.id));
+  try {
+    const fx = await fixturesAll(), strCache = {};
+    for (const [lg, evs] of Object.entries(fx)) {
+      if (lgF.length && !lgF.includes(lg)) continue;
+      const far = evs.filter(e => { const t = Date.parse(e.date); return !studiedIds.has(e.id) && t > now && t <= until && (!want || todayStr(new Date(t)) === want); });
+      if (!far.length) continue;
+      if (!(lg in strCache)) { const g = await getTable(lg).catch(() => null); strCache[lg] = g ? teamStrengths(g) : null; }
+      for (const e of far) {
+        let pr = null; try { pr = predictMatch(e, lg, strCache[lg], null); } catch {}
+        if (!pr) continue;
+        let cs = []; try { cs = candidatesFor(pr, { fh: null, fa: null, h2h: null, rk: {}, sh: null, sa: null }).concat(extraCands(pr)); } catch {}
+        for (const c of cs) {
+          const sp = c.sp || specFromLabel(c.label, pr.hn, pr.an); if (!sp || !cat.f(sp)) continue;
+          const p = calP(sp, c.p, lg), o = best.get(e.id);
+          if (!o || p > o.p) best.set(e.id, { pr, c: { ...c, sp }, p, odds: 1 / Math.max(0.03, p), book: false, early: true });
+        }
+        all.push({ pr, c: { label: '', sp: null }, p: 0, early: true }); // so the goal-line fallback below and the day chips see it
+      }
+    }
+  } catch {}
+  if (state.view !== 'find' || state.find !== f) return;
   // a goals line the research doesn't price for a match (e.g. over 0.5): worked out from the same expected-goals model
   const gm = f.k.match(/^(over|under)-(\d+\.5)$/), bt = f.k === 'btts' || f.k === 'btts-no';
   if (gm || bt) {
@@ -1780,26 +1805,26 @@ async function renderFind() {
       const g = goalMarkets(pr.xg[0], pr.xg[1]);
       const p = gm ? (gm[1] === 'over' ? g.over(+gm[2]) : 1 - g.over(+gm[2])) : f.k === 'btts' ? g.btts : 1 - g.btts;
       const label = gm ? `${gm[1] === 'over' ? 'Over' : 'Under'} ${gm[2]} goals` : f.k === 'btts' ? 'Both teams to score' : 'Not both teams to score';
-      best.set(id, { pr, c: { label, sp: specFromLabel(label, pr.hn, pr.an) }, p: Math.min(0.97, Math.max(0.03, p)), odds: 1 / Math.max(0.03, p), book: false, synth: true });
+      best.set(id, { pr, c: { label, sp: specFromLabel(label, pr.hn, pr.an) }, p: Math.min(0.97, Math.max(0.03, p)), odds: 1 / Math.max(0.03, p), book: false, synth: true, early: !studiedIds.has(id) });
     }
   }
   const rows = [...best.values()].sort((a, b) => Date.parse(a.pr.e.date) - Date.parse(b.pr.e.date) || b.p - a.p);
   // day chips: all three days, or one of them
   const days = [...new Set(all.map(x => todayStr(new Date(x.pr.e.date))).filter(d => { const t = Date.parse(d + 'T23:59:59'); return t > now && Date.parse(d + 'T00:00:00') < until; }))].sort();
   const chip = (d, label) => `<button class="${f.d === d || (want && want === d) ? 'active' : ''}" onclick="go('#find/${f.k}/${d}${lgSeg}', true)">${esc(label)}</button>`;
-  const chips = `<div class="bs-days">${chip('all', 'All 3 days')}${days.map(d => chip(d, d === todayStr() ? 'Today' : d === shiftDate(todayStr(), 1) ? 'Tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }))).join('')}</div>`;
-  const strong = rows.filter(x => x.p >= HIGH_P).length;
-  let html = head + chips + (rows.length ? `<div class="note bs-note">${rows.length} match${rows.length > 1 ? 'es' : ''} · <b>${strong}</b> rated ${pct(HIGH_P)}+ (strong enough to bet). Lower ones are shown faded so they don't look like tips.</div>` : '');
+  const chips = `<div class="bs-days">${chip('all', 'All 7 days')}${days.map(d => chip(d, d === todayStr() ? 'Today' : d === shiftDate(todayStr(), 1) ? 'Tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }))).join('')}</div>`;
+  const strong = rows.filter(x => x.p >= HIGH_P && !x.early).length, early = rows.filter(x => x.early).length;
+  let html = head + chips + (rows.length ? `<div class="note bs-note">${rows.length} match${rows.length > 1 ? 'es' : ''} · <b>${strong}</b> rated ${pct(HIGH_P)}+ after the full research (strong enough to bet). Lower ones are faded so they don't look like tips.${early ? ` ${early} further out ${early > 1 ? 'are' : 'is'} marked ⏳ early numbers.` : ''}</div>` : '');
   let day = '';
   for (const x of rows) {
     const pr = x.pr, d = todayStr(new Date(pr.e.date));
     if (d !== day) { day = d; html += `<div class="day">${esc(dayLabel(d))}</div>`; }
     const [cl, cc] = conf(x.p), ours = state.singlePick?.[pr.e.id]?.c?.label === x.c.label;
     const t = new Date(pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    html += `<div class="pcard bs-row${x.p < HIGH_P ? ' weak' : ''}" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
+    html += `<div class="pcard bs-row${x.p < HIGH_P ? ' weak' : ''}${x.early ? ' early' : ''}" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
       <div class="pc-top"><span>${esc(t)} · ${esc(LG[pr.lg]?.name || '')}</span><span class="pc-tr">${stampHtml(pr.e.id + ':bs:' + x.c.label, x.c.label, state.study?.at)}</span></div>
       <div class="bs-m"><div class="bs-t"><b>${esc(pr.hn)} v ${esc(pr.an)}</b><span>${esc(betName(x.c.label, pr.hn, pr.an))}</span>${ours ? '<i class="bs-ours">✅ Our pick for this match</i>' : ''}</div>
-        <div class="bs-p"><b>${pct(x.p)}</b><small class="${cc}">${x.p >= HIGH_P ? cl : x.p >= 0.6 ? 'Under our bar' : 'Unlikely'}</small><small>${x.synth ? 'fair odds' : x.book ? 'odds' : 'about'} ${(+x.odds).toFixed(2)}</small></div></div>${x.synth ? '<div class="bs-syn">From our expected-goals numbers (this line isn\'t in the full research)</div>' : ''}</div>`;
+        <div class="bs-p"><b>${pct(x.p)}</b><small class="${cc}">${x.early ? (x.p >= HIGH_P ? 'Early – looks strong' : 'Early estimate') : x.p >= HIGH_P ? cl : x.p >= 0.6 ? 'Under our bar' : 'Unlikely'}</small><small>${x.synth || x.early ? 'fair odds' : x.book ? 'odds' : 'about'} ${(+x.odds).toFixed(2)}</small></div></div>${x.early ? `<div class="bs-syn">⏳ Early numbers – ${x.pr.odds ? 'bookmaker odds' : 'no bookmaker odds yet, table only'}${x.pr.odds ? ' and the table' : ''}. The full research (form, team news, past results) runs within 3 days of kick-off.</div>` : x.synth ? '<div class="bs-syn">From our expected-goals numbers (this line isn\'t in the full research)</div>' : ''}</div>`;
   }
   if (!rows.length) html += `<div class="empty">No ${esc(cat.t.toLowerCase())} predictions for ${esc(bsDayTxt(f.d))}.<br>Try another day above, or another bet in the search bar.</div>`;
   el.innerHTML = html;
