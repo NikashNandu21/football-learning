@@ -1,0 +1,36 @@
+name: Save odds before kick-off
+on:
+  workflow_run:   # straight after each fixtures snapshot, reading that file (no requests to ESPN)
+    workflows: ['Fixtures and tables snapshot']
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: odds, cancel-in-progress: false }
+jobs:
+  odds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Add the latest odds to the "odds" branch
+        run: |
+          set -e
+          cp save-odds.mjs /tmp/save-odds.mjs
+          git config user.name "odds"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch -q --depth 1 origin data
+          git show FETCH_HEAD:snapshot.json > /tmp/snapshot.json
+          if git ls-remote --exit-code --heads origin odds > /dev/null; then
+            git fetch -q --depth 1 origin odds
+            git checkout -q -B odds FETCH_HEAD
+          else
+            git checkout -q --orphan odds
+            git rm -rfq .
+          fi
+          node /tmp/save-odds.mjs /tmp/snapshot.json odds
+          git add odds
+          git diff --cached --quiet || { git commit -qm "Odds $(date -u +%FT%RZ)"; git push -q origin HEAD:odds; }
