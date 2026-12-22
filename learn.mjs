@@ -36,6 +36,22 @@ while (Date.parse(w.eval('BT.last && BT.last.at') || 0) < start) {
 const last = w.eval('BT.last'), log = w.eval('BT.log'), weights = w.eval('mlWeights()');
 if (!last?.n || !log?.length) { console.error('no result:', w.eval('BT.msg')); process.exit(1); }
 const out = { v: 1, at: last.at, last, w: weights, log };
+// every other league learns from its own results too (each row is tagged with its league and only teaches that league).
+// A failure here never loses the main learning: last night's per-league data is kept instead.
+try {
+  w.eval('window.__lgDone = null; runBacktestLeagues().then(r => window.__lgDone = r, e => window.__lgDone = { err: String(e) })');
+  const t0 = Date.now();
+  while (!w.eval('window.__lgDone') && Date.now() - t0 < 18 * 60000) await sleep(3000);
+  const r = w.eval('window.__lgDone');
+  if (r && !r.err && r.matches) {
+    out.lastNew = w.eval('BT.lastNew'); out.logNew = w.eval('BT.logNew');
+    const v = Object.values(out.lastNew.by), n = v.reduce((x, b) => x + b.n, 0), won = v.reduce((x, b) => x + b.w, 0);
+    console.log(`Other leagues: ${out.lastNew.matches} matches in ${Object.keys(out.lastNew.by).length} leagues, strongest pick landed ${won} of ${n}. Rows: ${out.logNew.length}.`);
+  } else throw new Error(r?.err || 'timed out or no matches');
+} catch (e) {
+  console.error('other leagues skipped:', e.message);
+  if (prev?.logNew) { out.logNew = prev.logNew; out.lastNew = prev.lastNew; }
+}
 fs.writeFileSync('learned.json', JSON.stringify(out));
 console.log(`Learned from ${last.matches} matches: our singles landed ${last.w} of ${last.n}. Training rows: ${log.length}.`);
 process.exit(0);

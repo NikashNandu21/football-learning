@@ -2235,12 +2235,15 @@ function renderScores() {
     if (!evs.length) { if (LG[state.tab]) html += `<div class="empty">No ${esc(l.name)} matches on this day.<br><button onclick="showTable('${l.id}')" style="margin-top:12px">View ${esc(l.name)} table</button></div>`; continue; }
     for (const e of evs) rows.push({ l, e, logo: d.league.logo });
   }
-  rows.sort((a, b) => (order[a.e.status.type.state] ?? 1) - (order[b.e.status.type.state] ?? 1) || new Date(a.e.date) - new Date(b.e.date) || li[a.l.id] - li[b.l.id]);
-  const GRP = { in: '● Live now', pre: 'Still to come', post: 'Finished' };
+  // postponed / cancelled / abandoned games go in their own group at the bottom, not under "Finished"
+  const grpOf = e => /POSTPONED|CANCEL|ABANDON|SUSPEND|FORFEIT/i.test(e.status?.type?.name || '') ? 'off' : ['in', 'pre', 'post'].includes(e.status?.type?.state) ? e.status.type.state : 'pre';
+  const GO = { in: 0, pre: 1, post: 2, off: 3 };
+  rows.sort((a, b) => GO[grpOf(a.e)] - GO[grpOf(b.e)] || new Date(a.e.date) - new Date(b.e.date) || li[a.l.id] - li[b.l.id]);
+  const GRP = { in: '● Live now', pre: 'Still to come', post: 'Finished', off: 'Postponed or called off' };
   let grp = null, cur = '';
   for (const { l, e, logo } of rows) {
-    const g = e.status.type.state in GRP ? e.status.type.state : 'pre';
-    if (g !== grp) { if (grp) html += `</section>`; grp = g; cur = ''; html += `<section class="league sc-grp sc-${g}"><h2>${GRP[g]}<span class="sc-n">${rows.filter(r => (r.e.status.type.state in GRP ? r.e.status.type.state : 'pre') === g).length}</span></h2>`; }
+    const g = grpOf(e);
+    if (g !== grp) { if (grp) html += `</section>`; grp = g; cur = ''; html += `<section class="league sc-grp sc-${g}"><h2>${GRP[g]}<span class="sc-n">${rows.filter(r => grpOf(r.e) === g).length}</span></h2>`; }
     if (l.id !== cur) { cur = l.id; html += `<div class="sc-lg">${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(l.name)}</span><button class="tbl" onclick="showTable('${l.id}')">Table</button></div>`; }
     html += matchRow(l.id, e);
   }
@@ -4931,7 +4934,7 @@ async function enrichPreds(preds) {
   state.predPicks = state.predPicks || {};
   for (const pr of preds) {
     const cands = candidatesFor(pr, { fh: null, fa: null, h2h: null, rk: {}, sh: pr.sh, sa: pr.sa }).concat(extraCands(pr))
-      .map(c => ({ ...c, p: calP(specFromLabel(c.label, pr.hn, pr.an), c.p) }));
+      .map(c => ({ ...c, p: calP(specFromLabel(c.label, pr.hn, pr.an), c.p, pr.lg) }));
     const picks = choosePicks(pr, cands, usage);
     if (picks.length) pr.picks = picks;
     pr.risks = riskPicks(pr, usage);
@@ -5117,7 +5120,7 @@ async function renderPreds(silent) {
 // score. The results also train the learning model, so it has real evidence from day one.
 // Not included because it isn't stored for past games: team news, weather and price moves.
 // =====================================================================================================
-const BT = { log: lsJSON('btLog', []), last: lsJSON('btLast', null), running: false, msg: '' };
+const BT = { log: lsJSON('btLog', []), last: lsJSON('btLast', null), logNew: lsJSON('btLogNew', []), lastNew: lsJSON('btLastNew', null), running: false, msg: '' };
 const BT_LEAGUES = ['eng.1', 'esp.1', 'ger.1', 'ita.1', 'fra.1', 'eng.2'], BT_DAYS = 28;
 async function btEvents(lg, days) {
   // one request per day (ESPN's scoreboard doesn't accept date ranges)
@@ -5193,7 +5196,7 @@ function btRate(e, lg, hist, lgAvg) {
       let p = goldClamp((K * pT + Wh) / (K + Wn), pT - 0.08, pT + 0.08);
       tests.forEach(t => { t.ok = t.wh / t.wn >= Math.max(0.5, pT - 0.1); t.bad = t.wh / t.wn <= pT - 0.25; });
       const pRaw = p; // before our own correction – what the replay learns from (so the correction doesn't feed on itself)
-      p = calP(c.sp, p);
+      p = calP(c.sp, p, lg);
       const sup = tests.filter(t => t.ok).length, against = tests.filter(t => t.bad).length;
       const hs = +home.score?.value || scoreNum(home), as = +away.score?.value || scoreNum(away);
       const won = fl ? f(as, hs) : f(hs, as);
@@ -5256,6 +5259,38 @@ async function runBacktest() {
     BT.msg = err.message === 'none' ? 'Couldn\'t load past results just now – try again in a minute.' : err.message === 'nopicks' ? 'No past match had a bet strong enough to pick.' : 'The test stopped part-way (connection) – try again.';
   } finally { BT.running = false; btPaint(); btBanner(); }
 }
+// 🌍 the replay for every other league (run by the nightly GitHub job, never from the visitor's connection): the same
+// before-kick-off rating as above, one ESPN all-competitions list per day (plus Nigeria/Indonesia, which aren't in it),
+// each row tagged with its league so it only teaches that league
+async function runBacktestLeagues(days = BT_DAYS) {
+  const want = new Set(LEAGUES.map(l => l.id).filter(ownLearn)), evs = [], seen = new Set(), list = [], end = todayStr();
+  for (let d = shiftDate(end, -days); d < end; d = shiftDate(d, 1)) list.push(d);
+  await poolMap(list, 3, async d => {
+    let j = null; try { j = await getJSON(`${BASE}/site/v2/sports/soccer/all/scoreboard?dates=${d.replace(/-/g, '')}&limit=500`); } catch {}
+    for (const e of j?.events || []) { const lg = LG_BY_NUM[(e.uid || '').match(/l:(\d+)/)?.[1]]; if (lg && want.has(lg) && e.status?.type?.completed && !seen.has(e.id)) { seen.add(e.id); evs.push({ e, lg }); } }
+    await sleep(150);
+  });
+  for (const lg of want) if (!LG_NUM[lg]) (await btEvents(lg, days)).forEach(e => { if (!seen.has(e.id)) { seen.add(e.id); evs.push({ e, lg }); } });
+  const teams = [...new Map(evs.flatMap(({ e, lg }) => { const { home, away } = sides(e); return [[home.team.id, lg], [away.team.id, lg]]; })).entries()];
+  const hist = {};
+  await poolMap(teams, 3, async ([tid, lg]) => { hist[tid] = await btGames(tid, lg).catch(() => []); await sleep(150); });
+  const lgAvg = {};
+  for (const lg of want) { const gs = new Map(); for (const id in hist) for (const g of hist[id]) if (g.lg === lg) gs.set(g.id + id, g); const xs = [...gs.values()]; lgAvg[lg] = xs.length > 40 ? xs.reduce((a, g) => a + g.gf, 0) / xs.length : 1.35; }
+  const train = [], by = {};
+  for (const { e, lg } of evs) {
+    let cs = null; try { cs = btRate(e, lg, hist, lgAvg[lg]); } catch {}
+    const b = by[lg] = by[lg] || { m: 0, n: 0, w: 0, p: 0 }; b.m++;
+    if (!cs) continue;
+    for (const x of cs) if (x.won != null) train.push({ lg, k: calKey(x.c.sp), p: +x.pRaw.toFixed(3), w: x.won ? 1 : 0, f: mlFeat({ ...x, p: x.pRaw, drift: 0 }), bt: 1 });
+    // how a single-strength pick (70%+, backed by recent results) did in this league
+    const top = cs.filter(x => x.won != null && x.proven && x.odds >= 1.2 && x.p >= HIGH_P).sort((a, c) => c.p - a.p)[0];
+    if (top) { b.n++; b.w += top.won ? 1 : 0; b.p += top.p; }
+  }
+  BT.logNew = train.slice(-6000); BT.lastNew = { at: new Date().toISOString(), days, matches: evs.length, by };
+  lsPut('btLogNew', BT.logNew); lsPut('btLastNew', BT.lastNew);
+  ML.lg = {}; calFactor.lgc && calFactor.lgc.clear();
+  return BT.lastNew;
+}
 // a small line at the top of the Bets page while it catches up, so it's clear the picks are being refreshed
 function btBanner() {
   const el = $('btbanner');
@@ -5271,6 +5306,8 @@ function btHtml() {
     <div class="bt-big"><b>${pct(L.w / L.n)}</b><span>of our singles landed – <b>${L.w} of ${L.n}</b> (we rated them ${pct(L.p)} on average)</span></div>
     ${L.safe.n ? `<div class="bt-msg">🔒 Safest acca: landed <b>${L.safe.w} of ${L.safe.n}</b> days.</div>` : ''}
     ${tbl(L.byBand)}${tbl(L.byType)}
+    ${(() => { const N = BT.lastNew; if (!N?.by) return ''; const v = Object.values(N.by), n = v.reduce((x, b) => x + b.n, 0), w = v.reduce((x, b) => x + b.w, 0), lgs = Object.entries(N.by).filter(([, b]) => b.m > 0).length;
+      return `<div class="bt-msg">🌍 Every other league learns from its own results too: ${N.matches} matches in ${lgs} leagues replayed${n ? ` – the strongest pick in each landed <b>${w} of ${n}</b> (${pct(w / n)})` : ''}.</div>`; })()}
     <div class="bt-msg">Uses only information from before each kick-off. Team news and weather aren't stored for past games, so they're left out here. ${L.nightly ? '🌙 From last night\'s automatic learning run. ' : ''}Re-runs by itself every night (even with the site closed) and whenever you open it, and the learning model learns from every result.${BT.running ? ' · updating now…' : ''}</div>${btn}</div>`;
 }
 // 🌙 the nightly learning: a GitHub job replays every day's matches even when nobody has the site open and saves what the
@@ -5281,6 +5318,10 @@ async function btRemote() {
     const r = await withTimeout(fetch(BT_REMOTE + '?_=' + Date.now(), { cache: 'no-store' }), 8000);
     if (!r?.ok) return false;
     const j = await r.json();
+    if (Array.isArray(j?.logNew) && j.lastNew?.at && (!BT.lastNew || Date.parse(BT.lastNew.at) < Date.parse(j.lastNew.at))) {
+      BT.logNew = j.logNew.slice(-6000); BT.lastNew = j.lastNew; lsPut('btLogNew', BT.logNew); lsPut('btLastNew', BT.lastNew);
+      ML.lg = {}; calFactor.lgc && calFactor.lgc.clear();
+    }
     if (!j?.last?.n || !Array.isArray(j.log) || (BT.last && Date.parse(BT.last.at) >= Date.parse(j.last.at))) return false;
     BT.last = { ...j.last, nightly: true }; BT.log = j.log.slice(-1500);
     lsPut('btLast', BT.last); lsPut('btLog', BT.log); ML.n = -1; // the learning model retrains on it straight away
@@ -6232,7 +6273,7 @@ async function renderTop(silent) {
     const r = redWatch(pr, ctx); if (r) reds.push(r);
   });
   if (state.view !== 'top') return;
-  cands.forEach(c => { c.p = calP(specFromLabel(c.label, c.pr.hn, c.pr.an), c.p); });
+  cands.forEach(c => { c.p = calP(specFromLabel(c.label, c.pr.hn, c.pr.an), c.p, c.pr.lg); });
   const simple = cands.filter(c => simpleOk(c.label, c.pr.hn, c.pr.an, c.p));
   cands.length = 0; cands.push(...simple);
   cands.sort((a, b) => b.p - a.p);
@@ -6614,7 +6655,7 @@ function bestBet(pr) {
   if (!pr?.xg) return null;
   let pool = [];
   try { pool = accaPool(pr).filter(c => AK.common(c.sp)); } catch { return null; }
-  const rated = pool.map(c => { const o = accaOdds(pr, c.sp, c.p); return { c, p: calP(c.sp, c.p), odds: +o.v.toFixed(2), book: o.book }; })
+  const rated = pool.map(c => { const o = accaOdds(pr, c.sp, c.p); return { c, p: calP(c.sp, c.p, pr.lg), odds: +o.v.toFixed(2), book: o.book }; })
     .filter(x => x.odds >= 1.2 && x.p >= HIGH_P);
   if (!rated.length) return null;
   // same "best fit for this match" scoring as the Singles (not just the highest chance, which is nearly always home win or draw)
@@ -6695,19 +6736,38 @@ const ACCA_STYLES = [
 // Every settled Acca Lab leg and Gold selection is logged (in this browser). Once a bet type has 10+ results, its
 // chances are nudged towards how often it really landed (at most ±12%), across the Predictions tab, Top 10 and Acca Lab.
 const CAL = { log: lsJSON('calLog', []) };
+const NEWL = { log: lsJSON('calLogNew', []) };
+const lgPool = lg => NEWL.log.concat(typeof BT === 'object' ? BT.logNew || [] : []).filter(r => r.lg === lg);
+// every league except the 6 big ones in the main nightly replay also has its own pool (its own replay + its own picks)
+const ownLearn = lg => !!lg && typeof BT_LEAGUES === 'object' && !BT_LEAGUES.includes(lg);
 const calKey = sp => sp ? sp.k + (sp.o === true ? 'o' : sp.o === false ? 'u' : '') + (sp.y === false ? 'n' : '') : '';
-// Only results from the leagues the learning was built on count: picks in the newer leagues (League One, Saudi Pro League,
-// Nigeria…) use exactly the same model and learning, but their results don't feed back into it, so adding leagues can't
-// shift the predictions for the original ones.
+// 🧠 every league learns, without one league's results shifting another's: the shared learning stays exactly as it was
+// (settled picks in the original leagues + the nightly replay of the 6 big leagues). On top of that every other league
+// (Liga Portugal, Süper Lig, League One, Saudi Pro League…) learns from its OWN nightly replay, and each newer league also
+// from its own settled picks. Until a league has enough of its own results for a bet type (10+, or 60+ for the learning
+// model) it uses the shared learning, exactly like before.
 const LEARN_LGS = new Set(['eng.1', 'uefa.champions', 'uefa.europa', 'esp.1', 'ger.1', 'ita.1', 'fra.1', 'por.1', 'ned.1', 'bel.1', 'tur.1', 'gre.1', 'eng.2', 'eng.fa', 'eng.league_cup', 'sco.1', 'aut.1', 'den.1', 'nor.1', 'rus.1']);
 function calRecord(l) {
   if (!l?.sp || !['won', 'lost'].includes(l.res?.st) || l.calDone) return;
   l.calDone = true;
-  if (l.lg && !LEARN_LGS.has(l.lg)) return;
+  if (l.lg && !LEARN_LGS.has(l.lg)) { // a newer league: kept in its own pool, learned from by that league only
+    NEWL.log.push({ lg: l.lg, k: calKey(l.sp), p: +(+l.p).toFixed(3), w: l.res.st === 'won' ? 1 : 0, ...(l.f ? { f: l.f } : {}) });
+    NEWL.log = NEWL.log.slice(-3000); lsPut('calLogNew', NEWL.log); return;
+  }
   CAL.log.push({ k: calKey(l.sp), p: +(+l.p).toFixed(3), w: l.res.st === 'won' ? 1 : 0, ...(l.f ? { f: l.f } : {}) });
   CAL.log = CAL.log.slice(-600); lsPut('calLog', CAL.log);
 }
-function calFactor(sp) {
+function calFactor(sp, lg) {
+  if (typeof ownLearn === 'function' && ownLearn(lg)) {
+    const k = calKey(sp), C = calFactor.lgc || (calFactor.lgc = new Map()), pool = lgPool(lg), ck = lg + '|' + k + '|' + pool.length;
+    if (!C.has(ck)) {
+      const xs = pool.filter(x => x.k === k);
+      let f = null;
+      if (xs.length >= 10) { const mp = mean(xs.map(x => x.p)), K = 25, rate = (xs.reduce((a, x) => a + x.w, 0) + K * mp) / (xs.length + K); f = Math.min(1.12, Math.max(0.88, rate / mp)); }
+      C.set(ck, f);
+    }
+    if (C.get(ck) != null) return C.get(ck);
+  }
   // our own settled picks plus every replayed match (so a bet type that keeps under-delivering, like BTTS did in the
   // first real replay, gets marked down automatically)
   const k = calKey(sp), bl = typeof BT === 'object' ? BT.log : [], ck = k + '|' + CAL.log.length + '|' + bl.length + '|' + (bl[0]?.p ?? '');
@@ -6719,7 +6779,7 @@ function calFactor(sp) {
   C.set(ck, f);
   return f;
 }
-const calP = (sp, p) => Math.min(0.97, Math.max(0.02, p * calFactor(sp)));
+const calP = (sp, p, lg) => Math.min(0.97, Math.max(0.02, p * calFactor(sp, lg)));
 // 🧠 the learning model: a small logistic regression trained, in this browser, on every settled pick (Singles, Accas, Gold).
 // It looks at what we said the chance was plus the evidence behind it (how many past-results checks agreed, anything
 // against it, the price moving, recent meetings, recent form) and learns how much each really matters. It starts out
@@ -6737,21 +6797,28 @@ function mlFeat(x) {
     x.keyOwn ? 1 : 0, x.keyOpp ? 1 : 0].map(v => +v.toFixed(3));
 }
 const ML = { n: -1, w: null };
-function mlWeights() {
+function mlWeights(lg) {
+  if (typeof ownLearn === 'function' && ownLearn(lg)) { // a newer league with enough of its own results gets its own model
+    const xs = lgPool(lg).filter(r => Array.isArray(r.f) && r.f.length === 10), c = (ML.lg = ML.lg || {})[lg];
+    if (xs.length >= 60) { if (c?.n === xs.length) return c.w; const w = mlTrain(xs); ML.lg[lg] = { n: xs.length, w }; return w; }
+  }
   const xs = CAL.log.concat(typeof BT === 'object' ? BT.log : []).filter(r => Array.isArray(r.f) && r.f.length === 10);
   if (ML.n === xs.length) return ML.w;
   ML.n = xs.length;
   if (xs.length < 25) return (ML.w = null);
+  return (ML.w = mlTrain(xs));
+}
+function mlTrain(xs) {
   const w0 = [0, 1, 0, 0, 0, 0, 0, 0, 0, 0], w = [...w0], lam = 15, lr = 0.08;
   for (let it = 0; it < 400; it++) {
     const g = w.map((wi, j) => lam * (wi - w0[j]));
     for (const r of xs) { const e = sigm(r.f.reduce((a, v, j) => a + v * w[j], 0)) - r.w; r.f.forEach((v, j) => g[j] += e * v); }
     for (let j = 0; j < w.length; j++) w[j] -= lr * g[j] / (xs.length + lam);
   }
-  return (ML.w = w);
+  return w;
 }
 function mlP(x) {
-  const w = mlWeights();
+  const w = mlWeights(x.pr?.lg || x.lg);
   if (!w) return x.p;
   const q = sigm(mlFeat(x).reduce((a, v, j) => a + v * w[j], 0));
   return Math.min(0.97, Math.max(0.02, Math.min(x.p + 0.1, Math.max(x.p - 0.1, q))));
@@ -6809,7 +6876,7 @@ async function accaStudy(preds) {
     const cx = ctx[pr.e.id] || { mom: 0, coach: {} };
     for (const c of pool) {
       const r = studied[pr.e.id + '|' + c.label], side = legSide(c.sp);
-      let p = calP(c.sp, r ? r.p : c.p); // learned from our own past results
+      let p = calP(c.sp, r ? r.p : c.p, pr.lg); // learned from our own past results
       const tags = [];
       // hunch: a side on a run (or a slump) the season numbers haven't caught up with – ±3% at most
       if (side && Math.abs(cx.mom) >= 0.34) { const d = 0.03 * cx.mom * (side === 'H' ? 1 : -1); p += d; tags.push(d > 0 ? '📈 in form' : '📉 out of form'); }
