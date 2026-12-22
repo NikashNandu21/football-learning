@@ -247,6 +247,10 @@
   .pcard { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
   .pcard:hover { border-color: #3a4250; }
   .pc-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .pc-tr { display: inline-flex; align-items: center; gap: 8px; }
+  .pstamp { font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .betthis > .pstamp { float: right; margin: 1px 0 4px 10px; }
+  .pstamp-row { text-align: right; margin: -2px 0 6px; }
   .pc-teams { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); font-weight: 700; font-size: 15px; margin-bottom: 8px; gap: 10px; }
   .pc-teams > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .pc-teams > span.pc-aw { justify-content: flex-end; }
@@ -512,6 +516,12 @@
   .mom-box { background: var(--panel2); border-radius: 12px; padding: 10px 12px 8px; margin-bottom: 6px; }
   .mom-box svg { width: 100%; height: auto; display: block; margin: 4px 0; }
   /* live count on league headers */
+  .sc-grp h2 { gap: 8px; } .sc-in h2 { color: var(--live); }
+  .sc-n { font-size: 11px; font-weight: 500; opacity: .7; letter-spacing: 0; }
+  .sc-lg { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 2px 6px; }
+  .sc-lg:first-of-type { margin-top: 2px; }
+  .sc-lg img { width: 16px; height: 16px; object-fit: contain; }
+  .sc-lg .tbl { margin-left: auto; font-size: 11px; padding: 2px 8px; text-transform: none; letter-spacing: 0; }
   .lg-live { font-size: 11px; font-weight: 700; color: var(--live); margin-left: 8px; }
   /* Acca Lab */
   .ac-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; }
@@ -893,6 +903,21 @@
   .ts-it { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; }
   .ts-it:hover, .ts-it.k { background: rgba(122,162,255,.14); }
   .ts-it img { width: 22px; height: 22px; object-fit: contain; }
+  .ts-h { font-size: 12px; padding: 7px 12px 4px; opacity: .75; }
+  .ts-v { opacity: .6; font-weight: 400; margin: 0 2px; }
+  .h2-head { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 6px 8px; text-align: center; }
+  .h2-t { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex: 1; min-width: 0; }
+  .h2-t img { width: 54px; height: 54px; object-fit: contain; }
+  .h2-t b { font-size: 16px; font-weight: 600; }
+  .h2-vs { opacity: .55; font-size: 15px; }
+  .h2-row .tp-d { display: flex; flex-direction: column; }
+  .h2-row .tp-d small { opacity: .6; font-size: 11px; }
+  .h2-m { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; min-width: 0; }
+  .h2-m b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .h2-m b:first-child { text-align: right; }
+  .h2-m b.h2-a { font-weight: 700; }
+  .h2-s { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 34px; text-align: center; }
+  .h2-src { margin-top: 14px; font-size: 12px; opacity: .7; }
   .ts-it small { margin-left: auto; opacity: .6; font-size: 11.5px; }
   .ts-msg { padding: 10px 12px; opacity: .7; font-size: 13px; }
   /* clickable team names */
@@ -1117,7 +1142,7 @@
   .m-live i { width: 7px; height: 7px; border-radius: 50%; background: #ff4d5e; animation: mlive 1.4s ease-in-out infinite; }
   @keyframes mlive { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
   .m-ft { display: inline-block; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.06); color: #9aa4b5; font-weight: 700; font-size: 11.5px; }
-  .m-ko { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 13.5px; color: #e9eef5; }
+  .m-ko { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 13.5px; color: #e9eef5;  white-space: nowrap; }
   .m-odds { grid-column: 1 / -1; display: flex; height: 4px; border-radius: 4px; overflow: hidden; margin: 2px 8px -2px; background: rgba(255,255,255,.05); }
   .m-odds i { display: block; height: 100%; background: #5b6577; opacity: .85; }
   .m-odds i + i { margin-left: 2px; }
@@ -1306,7 +1331,7 @@
 <header>
   <div class="bar">
     <h1 id="home"><span class="brand-mk" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z" fill="currentColor"/><path d="M12 2.5v4.7M15.6 9.8l4.4-1.6M14.2 14l2.8 3.9M9.8 14 7 17.9M8.4 9.8 4 8.2" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="brand-t">Live Football<small><span class="dot"></span>scores · bets · stats</small></span></h1>
-    <div class="tsearch"><input id="tsq" type="search" placeholder="Search any team – Arsenal, Barcelona…" autocomplete="off" aria-label="Search for a team"
+    <div class="tsearch"><input id="tsq" type="search" placeholder="Search a team, or two: Liverpool v Man United" autocomplete="off" aria-label="Search for a team"
       oninput="teamSearch(this.value)" onfocus="teamSearch(this.value)" onkeydown="teamSearchKey(event)" onblur="setTimeout(() => $('tsres').classList.remove('on'), 250)"><div id="tsres"></div></div>
     <nav id="views"></nav>
     <button id="alerts" class="iconbtn" title="Goal alerts">🔕</button>
@@ -1422,22 +1447,46 @@ function teamIndex() {
 const tsNorm = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 // the league to open a team in: the one you're looking at if they play in it, otherwise their home league (not a European cup)
 const tsLeague = t => [state.tab, state.sel?.lg, state.teamView?.lg].find(l => l && t.lgs.includes(l)) || t.lgs.find(l => !/^uefa\./.test(l)) || t.lgs[0];
+// nicknames people type → the name ESPN uses
+const TS_ALIAS = { 'man utd': 'manchester united', 'man u': 'manchester united', 'man united': 'manchester united', 'utd': 'manchester united', 'man city': 'manchester city', 'city': 'manchester city', 'spurs': 'tottenham', 'barca': 'barcelona', 'psg': 'paris saint germain', 'atleti': 'atletico madrid', 'juve': 'juventus', 'bayern': 'bayern munich', 'gladbach': 'monchengladbach', 'wolves': 'wolverhampton', 'villa': 'aston villa', 'forest': 'nottingham forest', 'boro': 'middlesbrough', 'pool': 'liverpool', 'inter': 'internazionale', 'inter milan': 'internazionale', 'ac milan': 'milan', 'dortmund': 'borussia dortmund', 'bvb': 'borussia dortmund', 'leverkusen': 'bayer leverkusen', 'sporting': 'sporting cp', 'real': 'real madrid', 'atletico': 'atletico madrid', 'newcastle utd': 'newcastle united', 'west ham utd': 'west ham united', 'leeds utd': 'leeds united', 'sheff utd': 'sheffield united', 'sheff wed': 'sheffield wednesday' };
+// "Liverpool v Man United", "Arsenal vs Chelsea", "Real Madrid versus Barca", "Celtic - Rangers" → two teams
+const TS_VS = /\s+(?:v|vs|versus|against|x|-)\s+|\s*\b(?:v|vs)\.\s*/i;
+function tsRank(idx, raw) {
+  const n = tsNorm(raw); if (!n) return [];
+  const qs = [...new Set([n, TS_ALIAS[n]].filter(Boolean))];
+  const one = (t, q) => { const a = [t.nm, t.sh, t.ab].map(tsNorm); if (a.some(x => x === q)) return 0; if (a.some(x => x.startsWith(q))) return 1; if (a.some(x => x.split(' ').some(w => w.startsWith(q)))) return 2; if (q.length > 2 && a.some(x => x.includes(q))) return 3; if (q.includes(' ') && q.split(' ').every(w => a.some(x => x.split(' ').some(y => y.startsWith(w))))) return 4; return 9; };
+  // big leagues first when two names score the same (typing "Liverpool" means the English one)
+  const lgi = t => Math.min(...t.lgs.map(l => LEAGUES.findIndex(x => x.id === l)).filter(i => i >= 0), 999);
+  return idx.map(t => [Math.min(...qs.map(q => one(t, q))), t]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || lgi(a[1]) - lgi(b[1]) || a[1].nm.localeCompare(b[1].nm)).map(x => x[1]);
+}
 async function teamSearch(q) {
   const box = $('tsres'), n = tsNorm(q);
   if (!n) { box.classList.remove('on'); box.innerHTML = ''; return; }
   box.classList.add('on');
   if (!TS.idx) box.innerHTML = '<div class="ts-msg">Loading teams…</div>';
-  const idx = await teamIndex();
+  const idx = await teamIndex(); // the team list is read once (from tables already saved), so typing sends nothing to ESPN
   if (tsNorm($('tsq').value) !== n) return; // typed on since
-  const score = t => { const a = [t.nm, t.sh, t.ab].map(tsNorm); if (a.some(x => x === n)) return 0; if (a.some(x => x.startsWith(n))) return 1; if (a.some(x => x.split(' ').some(w => w.startsWith(n)))) return 2; if (a.some(x => x.includes(n))) return 3; return 9; };
-  TS.hits = idx.map(t => [score(t), t]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].nm.localeCompare(b[1].nm)).slice(0, 12).map(x => x[1]);
+  const parts = String(q).split(TS_VS).map(x => x.trim()).filter(Boolean);
+  const logo = t => `<img src="${esc(t.logo || '')}" alt="${esc(t.nm)}">`; // no logo → initials badge
+  if (parts.length >= 2) {
+    // two teams → their meetings: best few matches for each side, paired up
+    const A = tsRank(idx, parts[0]).slice(0, 3), B = tsRank(idx, parts[1]).slice(0, 3);
+    TS.hits = [];
+    for (const a of A) for (const b of B) if (a.id !== b.id && TS.hits.length < 6) TS.hits.push({ pair: [a, b] });
+    TS.sel = 0;
+    box.innerHTML = TS.hits.length ? `<div class="ts-msg ts-h">Head to head – past and upcoming meetings</div>` + TS.hits.map(({ pair: [a, b] }, i) => `<div class="ts-it${i === 0 ? ' k' : ''}" onmousedown="event.preventDefault(); teamSearchGo(${i})">${logo(a)}<b>${esc(a.sh || a.nm)} <span class="ts-v">v</span> ${esc(b.sh || b.nm)}</b>${logo(b)}</div>`).join('')
+      : `<div class="ts-msg">${!A.length ? `No team called “${esc(parts[0])}” in the leagues we cover.` : `No team called “${esc(parts[1])}” in the leagues we cover.`}</div>`;
+    return;
+  }
+  TS.hits = tsRank(idx, q).slice(0, 12);
   TS.sel = 0;
-  box.innerHTML = TS.hits.length ? TS.hits.map((t, i) => `<div class="ts-it${i === 0 ? ' k' : ''}" onmousedown="event.preventDefault(); teamSearchGo(${i})">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<b>${esc(t.nm)}</b><small>${esc(t.lgs.map(l => LG[l]?.name).join(' · '))}</small></div>`).join('')
+  box.innerHTML = TS.hits.length ? `<div class="ts-msg ts-h">Tip: type two teams (e.g. Liverpool v Man United) to see their meetings</div>` + TS.hits.map((t, i) => `<div class="ts-it${i === 0 ? ' k' : ''}" onmousedown="event.preventDefault(); teamSearchGo(${i})">${logo(t)}<b>${esc(t.nm)}</b><small>${esc(t.lgs.map(l => LG[l]?.name).join(' · '))}</small></div>`).join('')
     : `<div class="ts-msg">${idx.length ? 'No team found in the leagues we cover.' : 'Couldn\'t load the team list – check your connection and try again.'}</div>`;
 }
 function teamSearchGo(i) {
   const t = TS.hits[i]; if (!t) return;
   $('tsq').value = ''; $('tsq').blur(); $('tsres').classList.remove('on');
+  if (t.pair) { const [a, b] = t.pair; go(`#team/${tsLeague(a)}/${a.id}/vs/${b.id}`); return; }
   openTeam(tsLeague(t), t.id);
 }
 function teamSearchKey(ev) {
@@ -2168,8 +2217,6 @@ function renderScores() {
   // leagues with live matches first, then ones with matches still to come, then finished-only; favourites first within each
   const rank = id => { const evs = state.data[id]?.events || []; return evs.some(e => e.status.type.state === 'in') ? 0 : evs.some(e => e.status.type.state === 'pre') ? 1 : 2; };
   const list = tabLeagues().map((l, i) => ({ l, i, r: rank(l.id), f: isFavLeague(l.id) })).sort((a, b) => (a.r - b.r) || (b.f - a.f) || (a.i - b.i)).map(x => x.l);
-  const liveCount = id => (state.data[id]?.events || []).filter(e => e.status.type.state === 'in').length;
-  const sortEv = evs => [...evs].sort((a, b) => (order[a.status.type.state] - order[b.status.type.state]) || (new Date(a.date) - new Date(b.date)));
   let html = '';
   // "My matches": the starred matches on this day, pinned to the top
   if (state.tab === 'all' && hasFavs()) {
@@ -2177,15 +2224,27 @@ function renderScores() {
     for (const l of LEAGUES) for (const e of state.data[l.id]?.events || []) if (isFavMatch(e.id)) mine.push([l.id, e]);
     if (mine.length) html += `<section class="league fav-sec"><h2>⭐ My matches</h2>${mine.sort((a, b) => order[a[1].status.type.state] - order[b[1].status.type.state] || new Date(a[1].date) - new Date(b[1].date)).map(([lg, e]) => matchRow(lg, e)).join('')}</section>`;
   }
+  // one running order for the day, across every league: live now on top, then the matches still to come with the soonest
+  // kick-off first, then the finished ones (in the order they kicked off). The league is named whenever it changes.
+  const rows = [], li = Object.fromEntries(LEAGUES.map((x, i) => [x.id, i]));
   for (const l of list) {
     const d = state.data[l.id];
     if (!d) continue;
     let evs = d.events;
     if (favOnly) evs = evs.filter(e => isFavEvent(l.id, e));
     if (!evs.length) { if (LG[state.tab]) html += `<div class="empty">No ${esc(l.name)} matches on this day.<br><button onclick="showTable('${l.id}')" style="margin-top:12px">View ${esc(l.name)} table</button></div>`; continue; }
-    html += `<section class="league"><h2>${d.league.logo ? `<img src="${esc(d.league.logo)}" alt="">` : ''}${esc(l.name)}${liveCount(l.id) ? `<span class="lg-live">● ${liveCount(l.id)} live</span>` : ''}<button class="tbl" onclick="showTable('${l.id}')">Table</button></h2>`;
-    html += sortEv(evs).map(e => matchRow(l.id, e)).join('') + `</section>`;
+    for (const e of evs) rows.push({ l, e, logo: d.league.logo });
   }
+  rows.sort((a, b) => (order[a.e.status.type.state] ?? 1) - (order[b.e.status.type.state] ?? 1) || new Date(a.e.date) - new Date(b.e.date) || li[a.l.id] - li[b.l.id]);
+  const GRP = { in: '● Live now', pre: 'Still to come', post: 'Finished' };
+  let grp = null, cur = '';
+  for (const { l, e, logo } of rows) {
+    const g = e.status.type.state in GRP ? e.status.type.state : 'pre';
+    if (g !== grp) { if (grp) html += `</section>`; grp = g; cur = ''; html += `<section class="league sc-grp sc-${g}"><h2>${GRP[g]}<span class="sc-n">${rows.filter(r => (r.e.status.type.state in GRP ? r.e.status.type.state : 'pre') === g).length}</span></h2>`; }
+    if (l.id !== cur) { cur = l.id; html += `<div class="sc-lg">${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(l.name)}</span><button class="tbl" onclick="showTable('${l.id}')">Table</button></div>`; }
+    html += matchRow(l.id, e);
+  }
+  if (grp) html += `</section>`;
   if (!html && state.tab === 'pick' && !state.picks.length) html = `<div class="empty">No leagues picked.<br>Tap <b>🏆 Leagues</b> above and tick the ones you want to see.</div>`;
   if (!html) html = favOnly ? favEmpty('matches on this day') : `<div class="empty">No matches in these leagues on this day.<br>Use the arrows above to try another date.</div>`;
   const bf = betFocus();
@@ -2600,7 +2659,7 @@ function parseRoute(h = location.hash) {
   let m;
   if ((m = h.match(/^#match\/([\w.]+)\/(\d+)(?:\/(\w+))?$/)) && LG[m[1]]) return { type: 'match', lg: m[1], id: m[2], tab: m[3] };
   if ((m = h.match(/^#table\/([\w.]+)$/)) && LG[m[1]]) return { type: 'table', lg: m[1] };
-  if ((m = h.match(/^#team\/([\w.]+)\/(\d+)$/)) && LG[m[1]]) return { type: 'team', lg: m[1], tid: m[2] };
+  if ((m = h.match(/^#team\/([\w.]+)\/(\d+)(?:\/vs\/(\d+))?$/)) && LG[m[1]]) return { type: 'team', lg: m[1], tid: m[2], vs: m[3] && m[3] !== m[2] ? m[3] : null };
   if ((m = h.match(/^#(\w+)$/)) && VIEWS.includes(m[1])) return { type: 'view', view: ['top', 'accas'].includes(m[1]) ? 'preds' : m[1] }; // singles and accas share one Bets page
   return { type: 'view', view: state.view };
 }
@@ -2625,7 +2684,7 @@ function applyRoute() {
   }
   const wasDetail = document.body.classList.contains('show-detail');
   if (state.sel) doCloseMatch();
-  state.teamView = r.type === 'team' ? { lg: r.lg, tid: r.tid } : null;
+  state.teamView = r.type === 'team' ? { lg: r.lg, tid: r.tid, vs: r.vs } : null;
   // the team page opens on the competition you came from, and stays on whatever you pick until you leave the team
   if (r.type === 'team' && (state.teamComp?.tid !== r.tid || state.teamComp?.from !== r.lg)) state.teamComp = { tid: r.tid, from: r.lg, comp: r.lg };
   if (r.type === 'table' || r.type === 'team') { doShowTable(r.lg); return; }
@@ -2776,7 +2835,7 @@ function renderDetail(keepScroll) {
   const selKey = state.sel && state.sel.lg + '/' + state.sel.id;
   const oldPane = keepScroll && state.dtab === 'tracker' && selKey ? document.querySelector(`#pane .trk[data-key="${selKey}"]`)?.parentElement : null;
   const oldHl = keepScroll && state.dtab === 'highlights' && selKey ? document.querySelector(`#pane[data-hl="${selKey}"]`) : null; // don't stop a playing video
-  if (!state.sel && state.teamView) { teamPage(state.teamView.lg, state.teamView.tid); return; }
+  if (!state.sel && state.teamView) { if (state.teamView.vs) h2hPage(state.teamView.lg, state.teamView.tid, state.teamView.vs); else teamPage(state.teamView.lg, state.teamView.tid); return; }
   if (!state.sel) {
     // No match open: show a standings table
     // a real league only (the "All" / "Favourites" buttons aren't tables); favourites → first followed league
@@ -3190,6 +3249,81 @@ function teamPaint(lg, tid) {
     ${done.length ? `<div class="sect">Results</div>${done.map(row).join('')}` : ''}
     ${!rows.length ? '<div class="empty">No fixtures or results found for this team.</div>' : !shown.length ? '<div class="empty">No matches in this competition.</div>' : ''}</div></div>`;
 }
+// ---------- 🤝 head to head: "Liverpool v Man United" from the search bar ----------
+// Every meeting ESPN has for the two teams: this season's and next fixtures from team A's schedules, last season's
+// schedule, and the match centre's head-to-head list (ESPN keeps roughly the last two to three seasons there).
+// About 4 requests, saved for 10 minutes.
+const H2H = {};
+async function h2hLoad(lg, a, b) {
+  const key = a + 'v' + b, c = H2H[key];
+  if (c && Date.now() - c.at < 10 * 60000) return c;
+  const sch = u => getJSON(u).catch(() => ({ events: [] }));
+  const [cur, next] = await Promise.all([teamSchedule(a).catch(() => ({ events: [] })), sch(`${BASE}/site/v2/sports/soccer/all/teams/${a}/schedule?fixture=true`)]);
+  const yr = +(cur.requestedSeason?.year || cur.season?.year) || new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0);
+  const prev = await sch(`${BASE}/site/v2/sports/soccer/all/teams/${a}/schedule?season=${yr - 1}`);
+  const map = new Map(); let ta = cur.team || next.team || prev.team, tb = null;
+  const put = (id, o) => { const k = id || o.d + '|' + o.h.id; const old = map.get(k); if (!old || (o.done && !old.done) || (o.sl && !old.sl)) map.set(k, { ...old, ...o }); };
+  for (const e of [...(cur.events || []), ...(next.events || []), ...(prev.events || [])]) {
+    const cm = e.competitions?.[0]; if (!cm) continue;
+    const cs = cm.competitors || [];
+    if (!cs.some(x => x.team?.id === a) || !cs.some(x => x.team?.id === b)) continue;
+    const h = cs.find(x => x.homeAway === 'home') || cs[0], w = cs.find(x => x !== h);
+    ta = ta || cs.find(x => x.team?.id === a).team; tb = tb || cs.find(x => x.team?.id === b).team;
+    const st = cm.status?.type || e.status?.type || {};
+    put(e.id, { id: e.id, d: Date.parse(e.date || cm.date), h: h.team, w: w.team, hs: scoreNum(h), ws: scoreNum(w), done: !!(st.completed || st.state === 'post'), live: st.state === 'in', sl: e.league?.slug || cm.league?.slug || '', comp: e.league?.name || e.league?.abbreviation || '' });
+  }
+  // older meetings from the match centre of one of their games
+  const any = [...map.values()].sort((x, y) => y.d - x.d).find(m => m.sl && LG[m.sl]) || [...map.values()].find(m => m.sl);
+  if (any) {
+    const s = await getJSON(`${BASE}/site/v2/sports/soccer/${any.sl}/summary?event=${any.id}`).catch(() => null);
+    const ser = (s?.seasonseries || []).find(x => x.type === 'head-to-head') || (s?.seasonseries || [])[0];
+    for (const e of ser?.events || []) {
+      const cs = e.competitors || []; if (cs.length < 2) continue;
+      const h = cs.find(x => x.homeAway === 'home') || cs[0], w = cs.find(x => x !== h);
+      if (![a, b].includes(h.team?.id) || ![a, b].includes(w.team?.id)) continue;
+      put(e.id, { id: e.id, d: Date.parse(e.date), h: h.team, w: w.team, hs: scoreNum(h), ws: scoreNum(w), done: !!(e.statusType?.completed || e.status === 'post'), live: false, sl: e.league?.slug || '', comp: e.league?.name || e.league?.abbreviation || '' });
+    }
+  }
+  if (!tb) { const t = (TS.idx || []).find(x => x.id === b); if (t) tb = { id: b, displayName: t.nm, shortDisplayName: t.sh, logos: [{ href: t.logo }] }; }
+  if (!ta) { const t = (TS.idx || []).find(x => x.id === a); if (t) ta = { id: a, displayName: t.nm, shortDisplayName: t.sh, logos: [{ href: t.logo }] }; }
+  const out = { at: Date.now(), ms: [...map.values()].filter(m => isFinite(m.d)), ta, tb };
+  if (out.ms.length || ta) H2H[key] = out;
+  return out;
+}
+async function h2hPage(lg, a, b) {
+  const el = $('detail'), key = a + 'v' + b;
+  if (!H2H[key] || Date.now() - H2H[key].at > 10 * 60000) el.innerHTML = `<button class="back" onclick="goBack()">‹ Back</button><div class="pane"><div id="tmpg"><div class="spin">Finding every meeting between these teams…</div></div></div>`;
+  if (!TS.idx) teamIndex().catch(() => {}); // only for the team links: don't wait for it
+  const { ms, ta, tb } = await h2hLoad(lg, a, b);
+  const tv = state.teamView; if (state.sel || tv?.tid !== a || tv?.vs !== b) return;
+  const nm = t => t?.id === a && ta ? (ta.shortDisplayName || ta.displayName) : t?.id === b && tb ? (tb.shortDisplayName || tb.displayName) : t?.shortDisplayName || t?.displayName || 'Team', lgo = t => t?.logos?.[0]?.href || t?.logo || '';
+  const an = nm(ta), bn = nm(tb);
+  const live = ms.filter(m => m.live), up = ms.filter(m => !m.done && !m.live).sort((x, y) => x.d - y.d), past = ms.filter(m => m.done).sort((x, y) => y.d - x.d);
+  let aw = 0, bw = 0, dr = 0, gl = 0;
+  for (const m of past) { if (!isFinite(m.hs) || !isFinite(m.ws)) continue; gl += m.hs + m.ws; const win = m.hs > m.ws ? m.h.id : m.ws > m.hs ? m.w.id : null; if (!win) dr++; else if (win === a) aw++; else bw++; }
+  const tlg = t => (TS.idx || []).find(x => x.id === t)?.lgs?.find(l => !/^uefa\./.test(l)) || lg;
+  const row = m => {
+    const can = LG[m.sl];
+    const when = new Date(m.d).toLocaleString([], m.done ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const sc = m.done || m.live ? `${isFinite(m.hs) ? m.hs : '–'}–${isFinite(m.ws) ? m.ws : '–'}` : 'v';
+    const res = m.done && isFinite(m.hs) && isFinite(m.ws) ? (m.hs === m.ws ? 'D' : (m.hs > m.ws ? m.h.id : m.w.id) === a ? 'W' : 'L') : '';
+    return `<div class="tp-row h2-row${can ? ' go' : ''}"${can ? ` onclick="openMatch('${m.sl}','${esc(m.id)}')"` : ''}>
+      <span class="tp-d">${esc(when)}<small>${esc(LG[m.sl]?.name || m.comp || '')}</small></span>
+      <span class="h2-m"><b class="${m.h.id === a ? 'h2-a' : ''}">${esc(nm(m.h))}</b><span class="h2-s">${esc(sc)}</span><b class="${m.w.id === a ? 'h2-a' : ''}">${esc(nm(m.w))}</b></span>
+      <span class="tp-s">${res ? `<i class="tp-r ${res}" title="for ${esc(an)}">${res}</i>` : m.live ? '<i class="tp-r L1">LIVE</i>' : ''}</span></div>`;
+  };
+  const n = aw + bw + dr;
+  el.innerHTML = `<button class="back" onclick="goBack()">‹ Back</button><div class="pane"><div id="tmpg">
+    <div class="h2-head"><span class="h2-t" onclick="go('#team/${tlg(a)}/${a}')"><img src="${esc(lgo(ta))}" alt="${esc(an)}"><b>${esc(an)}</b></span><span class="h2-vs">v</span><span class="h2-t" onclick="go('#team/${tlg(b)}/${b}')"><img src="${esc(lgo(tb))}" alt="${esc(bn)}"><b>${esc(bn)}</b></span></div>
+    <div class="tp-links"><button onclick="go('#team/${tlg(a)}/${a}')">All ${esc(an)} fixtures</button><button onclick="go('#team/${tlg(b)}/${b}')">All ${esc(bn)} fixtures</button><button onclick="go('#team/${tlg(b)}/${b}/vs/${a}')">⇄ Swap</button></div>
+    ${n ? `<div class="h2h-tally"><div><b style="color:var(--home)">${aw}</b><span>${esc(an)} wins</span></div><div><b>${dr}</b><span>Draws</span></div><div><b style="color:var(--away)">${bw}</b><span>${esc(bn)} wins</span></div></div>
+      <div class="note">${n} meeting${n > 1 ? 's' : ''} found · ${(gl / n).toFixed(1)} goals a game on average. W / D / L is from ${esc(an)}'s side.</div>` : ''}
+    ${live.length ? `<div class="sect">● Live now</div>${live.map(row).join('')}` : ''}
+    ${up.length ? `<div class="sect">Upcoming meetings</div>${up.map(row).join('')}` : ''}
+    ${past.length ? `<div class="sect">Previous meetings</div>${past.map(row).join('')}` : ''}
+    ${!ms.length ? `<div class="empty">No meetings between ${esc(an)} and ${esc(bn)} found in the last two seasons or coming up.</div>` : ''}
+    <div class="note h2-src">ESPN only keeps meetings from about the last two to three seasons, so older games aren't listed.</div></div></div>`;
+}
 function setTeamComp(tid, comp) {
   state.teamComp = { ...(state.teamComp || {}), tid, comp };
   if (state.teamView?.tid === tid) teamPaint(state.teamView.lg, tid);
@@ -3238,7 +3372,10 @@ function fixturesAll() {
 async function getFixtures(lg) {
   const c = state.fixtures[lg];
   if (c && Date.now() - c.at < 10 * 60000) return c.events;
-  const events = (await fixturesAll())[lg] || [];
+  // the snapshot can be up to a few hours old: where the Scores list already has the same match straight from ESPN
+  // (refreshed every minute), use that copy, so the bookmaker odds behind the predictions are the latest ones
+  const live = new Map((state.data[lg]?.events || []).map(x => [x.id, x]));
+  const events = ((await fixturesAll())[lg] || []).map(e => { const f = live.get(e.id); return f && f.status?.type?.state === 'pre' && f.competitions?.[0]?.odds?.length ? f : e; });
   state.fixtures[lg] = { at: Date.now(), events };
   return events;
 }
@@ -3258,7 +3395,7 @@ async function renderFixtures() {
     const idx = Object.fromEntries(LEAGUES.map((l, i) => [l.id, i]));
     const rows = [];
     for (const l of list) for (const e of state.data[l.id]?.events || []) if (state.tab !== 'fav' || isFavEvent(l.id, e)) rows.push({ lg: l.id, e });
-    rows.sort((a, b) => idx[a.lg] - idx[b.lg] || new Date(a.e.date) - new Date(b.e.date));
+    rows.sort((a, b) => new Date(a.e.date) - new Date(b.e.date) || idx[a.lg] - idx[b.lg]); // kick-off order, soonest first
     if (!rows.length) { el.innerHTML = back + `<div class="empty">No matches on this day${state.tab === 'all' ? '' : ' in the leagues you picked'}.<br>Pick another date above.</div>`; return; }
     let html = back, lg = '';
     for (const { lg: l, e } of rows) { if (l !== lg) { lg = l; html += `<div class="lgtag">${esc(LG[l].name)}</div>`; } html += matchRow(l, e); }
@@ -3270,7 +3407,7 @@ async function renderFixtures() {
   const idx = Object.fromEntries(LEAGUES.map((l, i) => [l.id, i]));
   const rows = [];
   res.forEach((r, i) => { if (r.status === 'fulfilled') r.value.forEach(e => { if (state.tab !== 'fav' || isFavEvent(list[i].id, e)) rows.push({ lg: list[i].id, e, d: todayStr(new Date(e.date)) }); }); });
-  rows.sort((a, b) => a.d.localeCompare(b.d) || idx[a.lg] - idx[b.lg] || new Date(a.e.date) - new Date(b.e.date));
+  rows.sort((a, b) => new Date(a.e.date) - new Date(b.e.date) || idx[a.lg] - idx[b.lg]); // one running kick-off order, soonest first
   const failed = res.filter(r => r.status !== 'fulfilled').length;
   if (!rows.length) { el.innerHTML = state.tab === 'fav' ? favEmpty('fixtures in the next two weeks') : `<div class="empty">${failed ? 'Couldn\'t load fixtures – check your connection.' : 'No fixtures found in the next two weeks (international break?).'}</div>`; return; }
   // date filter: a strip of days (with how many matches each) plus a calendar for any date
@@ -3286,7 +3423,7 @@ async function renderFixtures() {
   let html = strip, day = '', lg = '';
   for (const { lg: l, e, d } of shown) {
     if (d !== day) { day = d; lg = ''; html += `<div class="day">${esc(dayLabel(d))}</div>`; }
-    if (l !== lg) { lg = l; html += `<div class="lgtag">${esc(LG[l].name)}</div>`; }
+    if (l !== lg) { lg = l; html += `<div class="lgtag">${esc(LG[l].name)}</div>`; } // league named whenever it changes, order stays by kick-off
     html += matchRow(l, e);
   }
   const bf = betFocus();
@@ -4923,7 +5060,7 @@ const singleWhy = x => keyReason(x);
 function singleCard(pr, sg) {
   const x = sg.pick, t = new Date(pr.e.date).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   return `<div class="pcard sg" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
-    <div class="pc-top"><span>${esc(t)} · ${esc(LG[pr.lg]?.name || '')}</span><span>${starMatch(pr.lg, pr.e)}</span></div>
+    <div class="pc-top"><span>${esc(t)} · ${esc(LG[pr.lg]?.name || '')}</span><span class="pc-tr">${stampHtml(pr.e.id, x.c.label, state.study?.at)}${starMatch(pr.lg, pr.e)}</span></div>
     <div class="pc-teams"><span><img src="${esc(pr.home.team.logo || '')}" alt="">${tlink(pr.lg, pr.home.team.id, `<b class="pc-nm">${esc(pr.hn)}</b>`)}${rankTag(pr.lg, pr.home.team.id)}</span><span class="pc-aw">${rankTag(pr.lg, pr.away.team.id)}${tlink(pr.lg, pr.away.team.id, `<b class="pc-nm">${esc(pr.an)}</b>`)}<img src="${esc(pr.away.team.logo || '')}" alt=""></span></div>
     <div class="betthis">✅ <b>Bet this:</b><b class="bt-n">${esc(betName(x.c.label, pr.hn, pr.an))}</b><small>${x.book ? 'bookmaker odds' : 'about'} ${x.odds.toFixed(2)} · we rate it <b>${pct(x.p)}</b> likely</small><div class="sg-why">${esc(singleWhy(x))}</div></div>
     ${sg.alt ? `<div class="sg-alt">Also strong: <b>${esc(betName(sg.alt.c.label, pr.hn, pr.an))}</b> · ${pct(sg.alt.p)}</div>` : ''}</div>`;
@@ -4955,7 +5092,7 @@ async function renderPreds(silent) {
     .filter(pr => lgs.has(pr.lg) && (state.tab !== 'fav' || isFavEvent(pr.lg, pr.e)));
   const shown = sortPreds(prs.filter(pr => picks[pr.e.id]));
   if (!shown.length) { el.innerHTML = accaBlock(safeA, '🔒 Safest acca') + `<div class="empty">${state.tab === 'fav' ? 'None of your favourite matches has a bet we rate 70%+ right now.' : 'No bet we rate 70%+ in the next 3 days yet – check back as more odds come out.'}</div>`; return; }
-  const top = [...shown].sort((a, b) => picks[b.e.id].pick.p - picks[a.e.id].pick.p).slice(0, 5);
+  const top = [...shown].sort((a, b) => picks[b.e.id].pick.p - picks[a.e.id].pick.p).slice(0, 5).sort((a, b) => new Date(a.e.date) - new Date(b.e.date)); // the 5 strongest, shown soonest first
   const hidden = prs.length - shown.length;
   let html = `<div id="btbanner">${BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : ''}</div><div class="note">🎯 Only our most confident bets – each one 70%+ likely and backed by recent form, with nothing against it.</div>
     ${accaBlock(safeA, '🔒 Safest acca – lands most often')}
@@ -5376,13 +5513,41 @@ async function fillCreator(pr, pane) {
   state.cpCache = state.cpCache || {};
   const lu = (s.rosters || []).filter(r => r.roster?.some(p => p.starter)).length;
   const key = sel.id + ':' + lu, c = state.cpCache[key];
-  if (c && Date.now() - c.at < 10 * 60000) { box.innerHTML = creatorHtml(c.v, pr); return; }
+  const crStamp = (v, at) => v?.pick && v.status !== 'wait' ? `<div class="pstamp-row">${stampHtml(pr.e.id + ':cr', v.pick.label, at)}</div>` : '';
+  if (c && Date.now() - c.at < 10 * 60000) { box.innerHTML = crStamp(c.v, c.at) + creatorHtml(c.v, pr); return; }
   try {
     const v = await creatorPick(pr, s);
     state.cpCache[key] = { at: Date.now(), v };
     if (v?.pick && v.status !== 'wait' && simpleOk(v.pick.label, pr.hn, pr.an, v.pick.p)) keepPred(pr.e.id, 'creator', { label: v.pick.label, type: v.pick.type || '', p: +v.pick.p.toFixed(3), sp: specFromLabel(v.pick.label, pr.hn, pr.an) });
-    if (box.isConnected && state.sel === sel) box.innerHTML = creatorHtml(v, pr);
+    if (box.isConnected && state.sel === sel) box.innerHTML = crStamp(v, state.cpCache[key].at) + creatorHtml(v, pr);
   } catch (e) { if (box.isConnected) box.innerHTML = `<div class="h2h-load">Couldn't complete the research right now – it will retry on the next refresh.</div>`; }
+}
+
+// ---------------- 🕒 when each prediction was made ----------------
+// For every match we remember when its current pick was first worked out (from the odds and data at that moment) and
+// when it was last re-checked. If new odds or news change the pick, the clock starts again from that new pick.
+const PT = lsJSON('predTime', {});
+let ptSave = 0;
+function pickStamp(id, label, at) {
+  if (!id || !label) return null;
+  at = at || Date.now();
+  const r = PT[id];
+  if (!r || r.lbl !== label) PT[id] = { lbl: label, made: at, chk: at };
+  else if (at > r.chk) r.chk = at;
+  clearTimeout(ptSave);
+  ptSave = setTimeout(() => { const cut = Date.now() - 14 * 864e5; for (const k in PT) if ((PT[k].chk || 0) < cut) delete PT[k]; lsPut('predTime', PT); }, 400);
+  return PT[id];
+}
+// "14:05" today, "Mon 21 Dec, 14:05" on another day – always the viewer's own time zone
+function whenTxt(t) {
+  const d = new Date(t), tm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return todayStr(d) === todayStr() ? tm : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + tm;
+}
+function stampHtml(id, label, at, long) {
+  const r = pickStamp(id, label, at); if (!r) return '';
+  const chk = r.chk - r.made > 10 * 60000;
+  const tip = `This pick was first worked out at ${whenTxt(r.made)}${chk ? ` and was still our pick when re-checked against the latest odds and data at ${whenTxt(r.chk)}` : ''}.`;
+  return `<span class="pstamp" title="${esc(tip)}">🕒 Made ${esc(whenTxt(r.made))}${long && chk ? ` · re-checked ${esc(whenTxt(r.chk))}` : ''}</span>`;
 }
 
 // ---------------- 📌 predictions kept after kick-off ----------------
@@ -5402,7 +5567,7 @@ function keepPred(id, part, v) {
 const keepFromX = x => ({ label: x.c.label, type: x.c.type || '', p: +x.p.toFixed(3), odds: +(+x.odds).toFixed(2), book: !!x.book, sp: x.c.sp, why: x.tests ? keyReason(x) : shortWhy(x.c.why) });
 function keepMatch(pr, x) {
   if (!pr) return;
-  if (x) keepPred(pr.e.id, 'bet', keepFromX(x));
+  if (x) { const t = pickStamp(pr.e.id, x.c.label, state.study?.at); keepPred(pr.e.id, 'bet', { ...keepFromX(x), made: t?.made }); }
   const o = hiPicks(pr).filter(pk => pk.label !== x?.c?.label).slice(0, 4).map(pk => ({ label: pk.label, type: pk.type || '', p: +pk.p.toFixed(3), sp: specFromLabel(pk.label, pr.hn, pr.an) }));
   keepPred(pr.e.id, 'others', o);
   keepPred(pr.e.id, 'info', { lg: pr.lg, ko: pr.e.date, hn: pr.hn, an: pr.an, H: +pr.H.toFixed(3), D: +pr.D.toFixed(3), A: +pr.A.toFixed(3), xg: pr.xg.map(v => +v.toFixed(2)) });
@@ -5434,7 +5599,7 @@ async function keptPane(sel, pane) {
   };
   const b = r.bet, c = r.creator;
   pane.innerHTML = `<div class="kept">
-    ${b ? `<div class="betthis">📌 <b>Our pre-match pick:</b><b class="bt-n">${esc(betName(b.label, hn, an))}</b><small>${b.book ? 'bookmaker odds' : 'about'} ${(+b.odds).toFixed(2)} · we rated it ${pct(b.p)} likely</small>${b.why ? `<div class="sg-why">${esc(b.why)}</div>` : ''}<div class="kp-row">${badge(b)}</div></div>` : ''}
+    ${b ? `<div class="betthis">${r.rebuilt ? '<span class="pstamp" title="This match wasn\'t open on this device before kick-off, so the pick was worked out afterwards from the bookmaker\'s closing odds and the table as they stood before kick-off.">🕒 Rebuilt from closing odds</span>' : `<span class="pstamp">🕒 Made ${esc(whenTxt(PT[sel.id]?.lbl === b.label ? PT[sel.id].made : (b.made || r.at)))} · locked at kick-off</span>`}📌 <b>Our pre-match pick:</b><b class="bt-n">${esc(betName(b.label, hn, an))}</b><small>${b.book ? 'bookmaker odds' : 'about'} ${(+b.odds).toFixed(2)} · we rated it ${pct(b.p)} likely</small>${b.why ? `<div class="sg-why">${esc(b.why)}</div>` : ''}<div class="kp-row">${badge(b)}</div></div>` : ''}
     ${!b && !c ? '<div class="note">Before kick-off there was no bet in this match we rated 70%+ likely – we\'d have left it.</div>' : ''}
     <div class="sect">Other strong picks</div>${(r.others || []).length ? r.others.map((o, k) => `<div class="pick"><span class="pn">${k + 1}</span><div class="pt"><b>${esc(betName(o.label, hn, an))}</b><small>${esc(o.type || '')}</small><div class="kp-row">${badge(o)}</div></div><div class="pp"><b>${pct(o.p)}</b></div></div>`).join('') : '<div class="note">No other bet in this match reached our 70% bar before kick-off.</div>'}
     ${c ? `<div class="sect">🧠 Creator's prediction</div><div class="pick cr-pick"><span class="pn">🧠</span><div class="pt"><b>${esc(betName(c.label, hn, an))}</b><small>${esc(c.type || '')}</small><div class="kp-row">${badge(c)}</div></div><div class="pp"><b>${pct(c.p)}</b></div></div>` : ''}
@@ -6332,7 +6497,7 @@ function legLine(l) {
 const sortPreds = preds => {
   const idx = Object.fromEntries(LEAGUES.map((l, i) => [l.id, i]));
   preds.forEach(p => p.d = todayStr(new Date(p.e.date)));
-  return preds.sort((a, b) => a.d.localeCompare(b.d) || idx[a.lg] - idx[b.lg] || new Date(a.e.date) - new Date(b.e.date));
+  return preds.sort((a, b) => new Date(a.e.date) - new Date(b.e.date) || idx[a.lg] - idx[b.lg]); // kick-off order, soonest first
 };
 
 // ---------------- 🧩 Acca Lab: auto-built accumulators (engine v2) ----------------
@@ -6459,10 +6624,10 @@ function bestBet(pr) {
 }
 const betThisHtml = pr => {
   const sx = state.singlePick?.[pr.e.id];
-  if (sx) return `<div class="betthis">✅ <b>Bet this:</b><b class="bt-n">${esc(betName(sx.c.label, pr.hn, pr.an))}</b><small>${sx.book ? 'bookmaker odds' : 'about'} ${sx.odds.toFixed(2)} · we rate it ${pct(sx.p)} likely</small><div class="sg-why">${esc(singleWhy(sx))}</div></div>`;
+  if (sx) return `<div class="betthis">${stampHtml(pr.e.id, sx.c.label, state.study?.at, true)}✅ <b>Bet this:</b><b class="bt-n">${esc(betName(sx.c.label, pr.hn, pr.an))}</b><small>${sx.book ? 'bookmaker odds' : 'about'} ${sx.odds.toFixed(2)} · we rate it ${pct(sx.p)} likely</small><div class="sg-why">${esc(singleWhy(sx))}</div></div>`;
   const b = bestBet(pr);
   if (!b) return '';
-  return `<div class="betthis">✅ <b>Bet this:</b><b class="bt-n">${esc(betName(b.c.label, pr.hn, pr.an))}</b><small>${b.book ? 'bookmaker odds' : 'about'} ${b.odds.toFixed(2)} · we rate it ${pct(b.p)} likely</small></div>`;
+  return `<div class="betthis">${stampHtml(pr.e.id, b.c.label, Date.now(), true)}✅ <b>Bet this:</b><b class="bt-n">${esc(betName(b.c.label, pr.hn, pr.an))}</b><small>${b.book ? 'bookmaker odds' : 'about'} ${b.odds.toFixed(2)} · we rate it ${pct(b.p)} likely</small></div>`;
 };
 // the leg as stored in the set (keeps the fields the live tracker and Gold share)
 function accaLeg(x) {
@@ -6531,9 +6696,14 @@ const ACCA_STYLES = [
 // chances are nudged towards how often it really landed (at most ±12%), across the Predictions tab, Top 10 and Acca Lab.
 const CAL = { log: lsJSON('calLog', []) };
 const calKey = sp => sp ? sp.k + (sp.o === true ? 'o' : sp.o === false ? 'u' : '') + (sp.y === false ? 'n' : '') : '';
+// Only results from the leagues the learning was built on count: picks in the newer leagues (League One, Saudi Pro League,
+// Nigeria…) use exactly the same model and learning, but their results don't feed back into it, so adding leagues can't
+// shift the predictions for the original ones.
+const LEARN_LGS = new Set(['eng.1', 'uefa.champions', 'uefa.europa', 'esp.1', 'ger.1', 'ita.1', 'fra.1', 'por.1', 'ned.1', 'bel.1', 'tur.1', 'gre.1', 'eng.2', 'eng.fa', 'eng.league_cup', 'sco.1', 'aut.1', 'den.1', 'nor.1', 'rus.1']);
 function calRecord(l) {
   if (!l?.sp || !['won', 'lost'].includes(l.res?.st) || l.calDone) return;
   l.calDone = true;
+  if (l.lg && !LEARN_LGS.has(l.lg)) return;
   CAL.log.push({ k: calKey(l.sp), p: +(+l.p).toFixed(3), w: l.res.st === 'won' ? 1 : 0, ...(l.f ? { f: l.f } : {}) });
   CAL.log = CAL.log.slice(-600); lsPut('calLog', CAL.log);
 }
@@ -6867,11 +7037,11 @@ function accaCard(a, i) {
   const [cl, cc] = conf(a.p >= 0.25 ? 0.8 : a.p >= 0.12 ? 0.65 : 0.5);
   const ev = a.p * a.odds; // expected return per 1 staked, on our numbers
   return `<div class="acca ${st}">
-    <div class="ac-h"><span class="ac-i">${a.icon}</span><div class="ac-t"><b>${esc(a.name)}</b><small>${a.legs.length}-fold · ${esc(a.desc)}</small></div>${badge}</div>
+    <div class="ac-h"><span class="ac-i">${a.icon}</span><div class="ac-t"><b>${esc(a.name)}</b><small>${a.legs.length}-fold · ${esc(a.desc)}</small></div>${badge}</div>${ACCA.cur?.made && ACCA.cur.accas.includes(a) ? `<div class="pstamp-row"><span class="pstamp" title="When this acca was put together">🕒 Made ${esc(whenTxt(ACCA.cur.made))}</span></div>` : ''}
     <div class="ac-nums"><div><b>${a.p < 0.01 ? '<1%' : pct(a.p)}</b><small>chance <span class="${cc}">${cl === 'High' ? 'good' : cl === 'Medium' ? 'fair' : 'long shot'}</span></small></div>
       <div><b>${a.odds.toFixed(2)}</b><small>total odds</small></div><div><b class="${ev >= 1 ? 'c-hi' : ev >= 0.92 ? 'c-md' : 'c-lo'}">${ev.toFixed(2)}</b><small>value (1.00 = fair)</small></div></div>
     ${a.stake ? `<div class="ac-stake">💷 Suggested stake: <b>${a.stake} unit${a.stake === 1 ? '' : 's'}</b> (${a.stake}% of your bankroll) · 10 returns ${(10 * a.odds).toFixed(0)}${a.p ? (a.p >= 0.5 ? ` · lands about ${Math.round(a.p * 10)} times in 10` : ` · lands about 1 in ${Math.max(2, Math.round(1 / a.p))}`) : ''}</div>` : ''}
-    ${a.legs.map(l => `<div class="ac-leg${l.bold ? ' bold' : ''}" onclick="openMatch('${l.lg}','${l.ev}','pred')">${legLine(l)}<span class="ac-p">${l.bold ? '<b class="ac-bold">🎯 BOLD</b>' : ''}${pct(l.p)}</span></div>`).join('')}
+    ${[...a.legs].sort((x, y) => Date.parse(x.ko) - Date.parse(y.ko)).map(l => `<div class="ac-leg${l.bold ? ' bold' : ''}" onclick="openMatch('${l.lg}','${l.ev}','pred')">${legLine(l)}<span class="ac-p">${l.bold ? '<b class="ac-bold">🎯 BOLD</b>' : ''}${pct(l.p)}</span></div>`).join('')}
     <details class="ac-whys"><summary>Why these legs</summary>${a.legs.map(l => `<p><b>${esc(betName(l.label, l.hn, l.an))}</b> <small>(${esc(l.hn)} v ${esc(l.an)}${l.type ? ' · ' + esc(l.type) : ''}${l.chk ? ` · ✔ ${esc(l.chk)} checks` : ''})</small> – ${esc(l.why)}</p>`).join('')}</details>
     </div>`;
 }
