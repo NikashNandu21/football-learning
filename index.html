@@ -84,7 +84,7 @@
   .match:hover { border-color: #3a4250; }
   .match.sel { border-color: var(--accent); background: #18202d; }
   .match.is-live { border-left: 3px solid var(--live); }
-  .match.flash { animation: flash 2.5s ease-out 3; }
+  .match.flash { animation: flash 1.8s ease-out 1; }
   .time { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.3; }
   .time.live { color: var(--live); font-weight: 700; }
   /* countdowns */
@@ -350,13 +350,21 @@
   .fx-text small { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.8); white-space: nowrap; }
   .fx.fx-screen .fx-text b { font-size: 56px; }
   .fx.fx-screen .fx-text small { font-size: 18px; }
-  .goal-shake { animation: goal-shake .5s ease-in-out 2; }
+  .goal-shake { animation: none; }
+  .fx-text b { font-size: 24px !important; } .fx-text small { font-size: 12px !important; }
+  .toast.goal { background: #151b24; color: var(--text, #e8edf3); border: 1px solid rgba(255,210,63,.35); border-left: 4px solid var(--goal); font-weight: 600; font-size: 14px; padding: 10px 40px 10px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.35); overflow: visible; }
+  .toast.goal small { color: var(--muted, #9aa7b6); font-size: 12px; }
+  .toast.goal .toast-x { color: inherit; }
+  .tg-ball { display: inline-block; margin-right: 6px; }
+  .toast.goal.spark .tg-ball { animation: tg-pop .6s ease-out; }
+  .toast.goal i { position: absolute; left: 22px; top: 20px; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--goal); opacity: 0; pointer-events: none; animation: fx-spark .7s ease-out .1s forwards; }
+  @keyframes tg-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
   @keyframes fx-spark { 0% { transform: translate(0, 0) scale(1.2); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
   @keyframes fx-flash { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
   @keyframes fx-fall { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(420px) rotate(260deg); opacity: 0; } }
   @keyframes fx-pop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 14% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 26% { transform: translate(-50%, -50%) scale(1); } 82% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.06); opacity: 0; } }
   @keyframes goal-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
-  @media (prefers-reduced-motion: reduce) { .fx i, .fx em, .fx u { display: none; } .goal-shake { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .fx i, .fx em, .fx u, .toast.goal i { display: none; } .goal-shake, .toast.goal.spark .tg-ball { animation: none; } }
   @media (max-width: 560px) { .fx.fx-screen .fx-text b { font-size: 40px; } .fx-text b { font-size: 28px; } }
 
   /* form & table position per competition */
@@ -791,6 +799,7 @@
   @media (max-width: 560px) { .news { grid-template-columns: 80px 1fr; } .news img, .news .ph { width: 80px; height: 56px; } }
 
   .toast-wrap { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+  @media (max-width: 760px) { .toast-wrap { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); align-items: flex-end; } } /* above the phone's bottom menu */
   .toast { background: var(--goal); color: #1b1600; padding: 12px 16px; border-radius: 10px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: slide .3s ease-out; max-width: 320px; cursor: pointer; }
   .toast small { display: block; font-weight: 500; }
   .toast:not(.info) { position: relative; padding-right: 40px; }
@@ -1752,6 +1761,11 @@ function betSearch(q) {
   return out.slice(0, 6).map(k => ({ k, day: day || 'all' }));
 }
 const bsDayTxt = d => d === 'all' ? 'today to 7 days ahead' : d === 'today' ? 'today' : d === 'tomorrow' ? 'tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+// the 7-day range rolls with the day you search on (your own time zone) and includes the last day:
+// searching on 22 December covers up to the end of 29 December, on the 23rd up to the end of the 30th
+const bsUntil = () => new Date(shiftDate(todayStr(), 7) + 'T23:59:59.999').getTime();
+// a results page left open past midnight moves its range on by itself
+setInterval(() => { if (state.view === 'find' && state.findDay && state.findDay !== todayStr() && !document.hidden) renderFind(); }, 60000);
 const bsDayOf = d => d === 'today' ? todayStr() : d === 'tomorrow' ? shiftDate(todayStr(), 1) : /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
 async function renderFind() {
   const el = $('list'), f = state.find || { k: 'all', d: 'all' }, cat = BS_CAT[f.k] || BS_CAT.all;
@@ -1763,7 +1777,8 @@ async function renderFind() {
   if (state.view !== 'find' || state.find !== f) return;
   if (!all) { el.innerHTML = head + '<div class="empty">Couldn\'t load the match data just now.<br><button onclick="renderFind()" style="margin-top:12px">Try again</button></div>'; return; }
   all = all.slice(); // our own copy: the Bets page's research is never changed from here
-  const now = Date.now(), until = now + 7 * 864e5, want = bsDayOf(f.d);
+  const now = Date.now(), until = bsUntil(), want = bsDayOf(f.d);
+  state.findDay = todayStr();
   const best = new Map();
   for (const x of all) {
     const t = Date.parse(x.pr.e.date); if (t <= now || t > until) continue;
@@ -2231,10 +2246,10 @@ async function refresh() {
     res.value.events = res.value.events.map(e => { const o = byId.get(e.id); return o && progress(e) < progress(o) - 30 ? o : e; });
     state.data[todo[i].id] = res.value;
   });
-  detectGoals();
   orderTabs();
   ensureRanks(LEAGUES.filter(l => state.data[l.id]?.events?.length).map(l => l.id));
   if (state.view === 'scores' || (state.view === 'fixtures' && state.date !== todayStr())) renderList();
+  detectGoals(); // after the new scores are on screen: the score always changes first, the goal alert follows
   if (!state.sel && !$('detail').innerHTML) renderDetail();
   const anyLive = Object.values(state.data).some(d => d.events.some(e => e.status?.type?.state === 'in'));
   if (failed < todo.length || !todo.length) state.lastOk = Date.now();
@@ -2321,6 +2336,7 @@ function detectGoals() {
     const key = `${+home.score || 0}-${+away.score || 0}`;
     const prev = state.scores.get(e.id);
     state.scores.set(e.id, key);
+    if (prev !== undefined && prev !== key && state.sel?.id === e.id) bumpOpenScore(e); // the open match page shows any score change at once, alert or not
     const goals = (e.competitions[0].details || []).filter(x => x.scoringPlay);
     let seen = state.goalSeen.get(e.id);
     if (!seen) { seen = new Set([...(goalStore[e.id]?.s || []), ...goals.map(goalSig)]); state.goalSeen.set(e.id, seen); rememberGoals(e.id, seen); }
@@ -2357,38 +2373,37 @@ function detectGoals() {
   }
 }
 
-// ⚽ goal celebration: fireworks bursts + a "GOAL!" headline. host = element to play over (null → whole screen)
+// the open match page's score, updated from the scoreboard straight away (its full reload follows a moment later)
+function bumpOpenScore(e) {
+  const cs = e.competitions?.[0]?.competitors || [], h = cs.find(c => c.homeAway === 'home'), a = cs.find(c => c.homeAway === 'away');
+  if (!h || !a) return;
+  for (const x of state.summary?.header?.competitions?.[0]?.competitors || []) { const y = cs.find(z => z.team?.id === x.team?.id); if (y) x.score = y.score; }
+  const big = document.querySelector('#detail .mh .big'); if (big) big.textContent = `${h.score} - ${a.score}`;
+}
+// ⚽ goal celebration inside the live tracker – small and calm, and only after the new score is already showing
 function celebrate(host, title, sub, color) {
+  if (!host) return; // goals outside the tracker use the small goal card instead (see announce)
   const layer = document.createElement('div');
-  layer.className = 'fx' + (host ? '' : ' fx-screen');
+  layer.className = 'fx';
   const colors = ['#ffd23f', '#ff4d4f', '#3b8cff', '#2fd27a', '#ffffff', '#ff8ad8', '#ffb37a'];
-  const bursts = host ? 3 : 5;
-  for (let b = 0; b < bursts; b++) {
-    const cx = 15 + Math.random() * 70, cy = 15 + Math.random() * 45, n = 30, delay = b * 0.32;
+  for (let b = 0; b < 1; b++) {
+    const cx = 15 + Math.random() * 70, cy = 15 + Math.random() * 45, n = 14, delay = 0;
     // rocket flash at the burst point
     const f = document.createElement('em'); f.style.cssText = `left:${cx}%;top:${cy}%;animation-delay:${delay}s`; layer.appendChild(f);
     for (let i = 0; i < n; i++) {
-      const s = document.createElement('i'), a = i / n * Math.PI * 2 + Math.random() * 0.3, d = (host ? 45 : 90) + Math.random() * (host ? 55 : 110);
+      const s = document.createElement('i'), a = i / n * Math.PI * 2 + Math.random() * 0.3, d = 30 + Math.random() * 35;
       const c = colors[(b * 3 + i) % colors.length];
       s.style.cssText = `left:${cx}%;top:${cy}%;background:${c};color:${c};--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d + 25).toFixed(1)}px;animation-delay:${delay}s`;
       layer.appendChild(s);
     }
-  }
-  // falling stars
-  for (let i = 0; i < (host ? 10 : 24); i++) {
-    const st = document.createElement('u');
-    st.textContent = ['★', '✦', '✧', '⭐'][i % 4];
-    st.style.cssText = `left:${Math.random() * 100}%;animation-delay:${(Math.random() * 0.9).toFixed(2)}s;color:${colors[i % colors.length]};font-size:${10 + Math.random() * 12}px`;
-    layer.appendChild(st);
   }
   const t = document.createElement('div');
   t.className = 'fx-text';
   t.innerHTML = `<b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   if (color) t.querySelector('b').style.color = color;
   layer.appendChild(t);
-  (host || document.body).appendChild(layer);
-  if (host) { host.classList.remove('goal-shake'); void host.offsetWidth; host.classList.add('goal-shake'); }
-  setTimeout(() => layer.remove(), 3400);
+  host.appendChild(layer);
+  setTimeout(() => layer.remove(), 2600);
 }
 
 // slide a notification away, then remove it
@@ -2399,19 +2414,28 @@ function dismissToast(t) {
 }
 function announce(lg, eventId, title, body, league) {
   state.flash.add(eventId);
-  // full-screen fireworks for the match you're watching, or a favourite team's goal
   const ev = state.data[lg]?.events?.find(e => e.id === eventId);
-  // (not while you're watching this match's live tracker: it celebrates the goal itself when it reaches it on the pitch)
+  // the match you're watching or a favourite gets a small spark on its goal card (not while its live tracker is open:
+  // the tracker celebrates the goal itself when it reaches it on the pitch)
   const onTracker = state.sel?.id === eventId && state.dtab === 'tracker';
-  if (!onTracker && (state.sel?.id === eventId || (ev && isFavMatch(ev.id)))) celebrate(null, '⚽ ' + title, body);
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.innerHTML = `<button class="toast-x" aria-label="Dismiss" title="Dismiss">✕</button>⚽ ${esc(title)}<small>${esc(body)}</small><small>${esc(league)}</small>`;
-  t.onclick = () => openMatch(lg, eventId);
-  t.querySelector('.toast-x').onclick = e => { e.stopPropagation(); dismissToast(t); };
-  $('toasts').appendChild(t);
-  setTimeout(() => dismissToast(t), 12000);
-  if (state.sound) beep();
+  const spark = !onTracker && (state.sel?.id === eventId || (ev && isFavMatch(ev.id)));
+  // the new score is already on screen when this runs; the goal card follows a moment later, so the score always
+  // changes first and nothing ever covers it
+  requestAnimationFrame(() => setTimeout(() => {
+    // calm with goals close together: one card per match (the newest replaces the older one), at most 2 on screen
+    document.querySelectorAll('#toasts .toast.goal').forEach(x => { if (x.dataset.ev === eventId) x.remove(); });
+    const old = [...document.querySelectorAll('#toasts .toast.goal:not(.out)')]; old.slice(0, Math.max(0, old.length - 1)).forEach(dismissToast);
+    const t = document.createElement('div');
+    t.className = 'toast goal' + (spark ? ' spark' : '');
+    t.dataset.ev = eventId;
+    t.innerHTML = `<button class="toast-x" aria-label="Dismiss" title="Dismiss">✕</button><span class="tg-ball">⚽</span>${esc(title)}<small>${esc(body)}</small><small>${esc(league)}</small>`;
+    if (spark) for (let i = 0; i < 6; i++) { const s = document.createElement('i'), a = i / 6 * Math.PI * 2; s.style.cssText = `--dx:${(Math.cos(a) * 16).toFixed(0)}px;--dy:${(Math.sin(a) * 16).toFixed(0)}px`; t.appendChild(s); }
+    t.onclick = () => openMatch(lg, eventId);
+    t.querySelector('.toast-x').onclick = e => { e.stopPropagation(); dismissToast(t); };
+    $('toasts').appendChild(t);
+    setTimeout(() => dismissToast(t), 10000);
+    if (state.sound) beep();
+  }, 400));
   if (state.notify) try { new Notification('⚽ ' + title, { body: body + '\n' + league }); } catch {}
   document.title = '⚽ ' + title;
   setTimeout(() => document.title = 'Live Football Scores', 10000);
@@ -3192,6 +3216,9 @@ function renderDetail(keepScroll) {
   const home = comp.competitors.find(c => c.homeAway === 'home'), away = comp.competitors.find(c => c.homeAway === 'away');
   const st = comp.status.type, live = st.state === 'in', pre = st.state === 'pre';
   const logo = t => t.team.logos?.[0]?.href || t.team.logo || '';
+  // ESPN's match page data often lags its scoreboard by a refresh or two after a goal: never show a lower score here
+  // than the scoreboard (and the list) already shows for this match
+  if (live) { const sbe = state.data[state.sel.lg]?.events?.find(x => x.id === state.sel.id); for (const c of sbe?.competitions?.[0]?.competitors || []) { const t = c.homeAway === 'home' ? home : away; if (+c.score > +t.score) t.score = c.score; } }
   const goals = (s.keyEvents || []).filter(k => k.scoringPlay);
   const reds = (s.keyEvents || []).filter(k => /red card/i.test(k.type?.text || ''));
   const sentOff = t => reds.filter(k => k.team?.id === t.team.id).map(k => `🟥 ${esc(k.participants?.[0]?.athlete?.displayName || 'Player')} ${esc(k.clock?.displayValue || '')}`).join('<br>');
