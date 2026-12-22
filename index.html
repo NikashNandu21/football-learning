@@ -1535,12 +1535,12 @@ async function smartSearch(q, idx) {
   // 🏆 leagues: tables, leaders, "only these leagues"
   if (lgs.length) {
     if (tableQ) for (const lg of lgs.slice(0, 3)) {
-      const nm = LG[lg].name;
+      const nm = LG[lg].name, the = /^(la |serie|ligue|liga|bundesliga|eredivisie|s[uü]per lig|mls|j1|a-league|brasileir|2\. bundesliga|laliga)/i.test(nm) ? '' : 'the ';
       let ans = '';
       try {
         const g = (await getTable(lg))?.[0]; const es = (g?.entries || []).slice().sort((a, b) => (sqStat(a, 'rank') || 99) - (sqStat(b, 'rank') || 99));
         if (es.length) { const top = es[0], bot = es[es.length - 1];
-          ans = has(/\b(bottom|last|relegat\w*)\b/) ? `${bot.team.displayName} are bottom of the ${nm} with ${sqStat(bot, 'points') ?? '?'} points.` : `${top.team.displayName} top the ${nm} with ${sqStat(top, 'points') ?? '?'} points from ${sqStat(top, 'gamesPlayed') ?? '?'} games${es[1] ? ` – ${es[1].team.displayName} are 2nd on ${sqStat(es[1], 'points') ?? '?'}` : ''}.`; }
+          ans = has(/\b(bottom|last|relegat\w*)\b/) ? `${bot.team.displayName} are bottom of ${the}${nm} with ${sqStat(bot, 'points') ?? '?'} points.` : `${top.team.displayName} top ${the}${nm} with ${sqStat(top, 'points') ?? '?'} points from ${sqStat(top, 'gamesPlayed') ?? '?'} games${es[1] ? ` – ${es[1].team.displayName} are 2nd on ${sqStat(es[1], 'points') ?? '?'}` : ''}.`; }
       } catch {}
       out.push({ ic: '📊', t: ans || `${nm} table`, sub: ans ? `Open the full ${nm} table` : 'Open the table', act: () => go(`#table/${lg}`), ans: !!ans });
     }
