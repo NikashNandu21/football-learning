@@ -1,0 +1,44 @@
+name: Learning on or off
+on:
+  workflow_run:
+    workflows: ["Team ratings"]   # every night, once the latest results are in
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: learning, cancel-in-progress: false }
+jobs:
+  learning:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the learning and write its status on the "learning" branch
+        run: |
+          set -e
+          job=$(mktemp -d)
+          cp learning.mjs ratings.mjs "$job/"
+          # site-new.html is the site with the new prediction model; without it, index.html is used
+          cp "$([ -f site-new.html ] && echo site-new.html || echo index.html)" "$job/site.html"
+          npm install --prefix "$job" --no-audit --no-fund --silent jsdom@24
+          for b in odds ratings; do
+            git fetch -q --depth 1 origin "$b"
+            mkdir -p "$job/data"
+            git archive FETCH_HEAD "$b" | tar -x -C "$job/data"
+          done
+          git config user.name "learning"
+          git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin learning > /dev/null; then
+            git fetch -q --depth 1 origin learning
+            git checkout -q -B learning FETCH_HEAD
+          else
+            git checkout -q --orphan learning
+            git rm -rfq .
+          fi
+          node "$job/learning.mjs" "$job/site.html" "$job/data/odds" "$job/data/ratings" learning
+          git add learning
+          git diff --cached --quiet || { git commit -qm "Learning status $(date -u +%F)"; git push -q origin HEAD:learning; }

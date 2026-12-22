@@ -7,3 +7,27 @@ it to `learned.json`. The site loads that file when it opens, so it's up to date
 - `index.html` – a copy of the site (the engine that gets run)
 - `learn.mjs` – runs the replay and writes `learned.json`
 - `.github/workflows/learn.yml` – the nightly schedule (03:30 UTC) – can also be started by hand from the Actions tab
+
+## Learning that switches itself on and off (new prediction model)
+
+Nobody has to remember anything here. GitHub does all of this by itself:
+
+1. **Odds** (`save-odds.mjs`, after every snapshot): saves each match's bookmaker odds before kick-off, on the `odds` branch.
+2. **Team ratings** (`ratings.mjs`, 04:30 UTC): adds the latest results and refreshes every team's attack and defence rating,
+   on the `ratings` branch.
+3. **Learning on or off** (`learning.mjs`, after the ratings): tests whether learning from results makes the predictions
+   better, and writes the answer in `learning/status.json` on the `learning` branch.
+
+**When it switches on:** at least 1,000 finished matches had their odds saved before kick-off, and the learning clearly
+helped on at least 500 matches it had not seen. **When it switches off again:** it made the latest 500 matches worse.
+It decides at most once a week, so one lucky or unlucky night can't flip it.
+
+**Where to look:** `learning/status.json` on the `learning` branch. `on` is true or false, `why` says the reason in words,
+`matches` counts towards `needed`, `checked` is the last check, and `history` lists every switch.
+
+The site reads that file and the ratings when it opens, so a switch needs no new upload to Netlify. If a file is missing or
+old, the site carries on without it.
+
+- `site-new.html` – a copy of the site with the new prediction model, used only by the learning check. If the prediction
+  model in the site changes, replace this copy too. If it's removed, the check uses `index.html`.
+- `learned.json` (`learn.mjs`) belongs to the earlier version of the site. The new model doesn't use it.
