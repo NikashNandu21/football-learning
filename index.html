@@ -206,7 +206,7 @@
   .sub nav#tabs button { padding: 5px 12px; font-size: 13px; }
   .datec { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
   .datec button, .datec input { padding: 5px 8px; font-size: 12px; }
-  body.v-fixtures .datec, body.v-news .datec, body.v-preds .datec, body.v-top .datec { display: none; }
+  body.v-news .datec, body.v-preds .datec, body.v-top .datec { display: none; }
   body.v-top .sub { display: none; } /* Top 10 always covers every league */
   /* top 10 */
   .top-head { background: linear-gradient(135deg, #3a1f12, #1e1a17); border: 1px solid #5a3420; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
@@ -755,7 +755,7 @@
   .formrow { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 
   /* views, fixtures, news */
-  body.v-fixtures .datec, body.v-news .datec { display: none; }
+  body.v-news .datec { display: none; }
   .day { font-size: 14px; font-weight: 700; margin: 20px 0 6px; } .day:first-child { margin-top: 0; }
   .lgtag { font-size: 11px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 10px 0 6px; }
   .chips { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -1256,6 +1256,8 @@
   .bl-t small, .pt small, .betthis small { font-weight: 400; }
   .tn-list li b, .ts-it b { font-weight: 600; }
   .lgtag, .league h2 { letter-spacing: .06em; }
+  .fx-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; background: rgba(46,230,166,.08); border: 1px solid rgba(46,230,166,.25); font-size: 13.5px; color: #c9d1dd; }
+  .fx-pick b { color: #fff; } .fx-pick button { margin-left: auto; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: inherit; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1425,10 +1427,26 @@ function todayStr(d = new Date()) { return `${d.getFullYear()}-${String(d.getMon
 function shiftDate(s, n) { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return todayStr(d); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
+// Network queue: with ~50 leagues the site can ask for hundreds of things at once (Upcoming checks 11 days per league,
+// Bets researches every match). Browsers refuse that many at once ("Failed to fetch"), so at most 10 run together,
+// the match page and today's scores jump the queue, and a dropped connection is retried twice before giving up.
+const NET = { max: 10, active: 0, q: [] };
+const netSlot = pri => new Promise(res => { if (NET.active < NET.max) { NET.active++; res(); } else if (pri) NET.q.unshift(res); else NET.q.push(res); });
+const netFree = () => { const n = NET.q.shift(); if (n) n(); else NET.active--; };
 async function getJSON(url) {
-  const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+  const pri = /\/summary\?event=/.test(url) || (typeof state !== 'undefined' && url.includes('dates=' + String(state.date || '').replace(/-/g, '')));
+  for (let a = 0; ; a++) {
+    await netSlot(pri);
+    try {
+      const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) {
+      if (a < 2 && !/^HTTP 4/.test(e.message)) { await new Promise(r => setTimeout(r, 700 * (a + 1))); continue; }
+      if (/failed to fetch|networkerror|load failed/i.test(e.message)) throw new Error('connection problem – check your internet and tap Retry');
+      throw e;
+    } finally { netFree(); }
+  }
 }
 
 // ---------------- header controls ----------------
@@ -1616,7 +1634,7 @@ function setDate(d) {
   if (!d) return;
   state.date = d; dateEl.value = d;
   state.data = {}; state.scores.clear();
-  $('list').innerHTML = '<div class="spin">Loading matches…</div>';
+  if (state.view === 'fixtures') renderList(); else $('list').innerHTML = '<div class="spin">Loading matches…</div>';
   refresh();
 }
 
@@ -1687,7 +1705,7 @@ async function refresh() {
   detectGoals();
   orderTabs();
   ensureRanks(LEAGUES.filter(l => state.data[l.id]?.events?.length).map(l => l.id));
-  if (state.view === 'scores') renderList();
+  if (state.view === 'scores' || (state.view === 'fixtures' && state.date !== todayStr())) renderList();
   if (!state.sel && !$('detail').innerHTML) renderDetail();
   const anyLive = Object.values(state.data).some(d => d.events.some(e => e.status?.type?.state === 'in'));
   $('status').textContent = (failed ? `⚠ ${failed} league(s) failed · ` : '') + `Updated ${new Date().toLocaleTimeString()}` + (anyLive ? ' · LIVE' : '');
@@ -3028,6 +3046,19 @@ function dayLabel(d) {
 async function renderFixtures() {
   const list = tabLeagues();
   const el = $('list');
+  // a date picked in the date bar (same one as on Scores): every match that day, any day of any year
+  if (state.date !== todayStr()) {
+    const back = `<div class="fx-pick">📅 <span>Matches on <b>${esc(dayLabel(state.date))}${state.date.slice(0, 4) !== todayStr().slice(0, 4) ? ' ' + state.date.slice(0, 4) : ''}</b></span><button onclick="setDate(todayStr())">Show all upcoming</button></div>`;
+    if (!Object.keys(state.data).length) { el.innerHTML = back + '<div class="spin">Loading matches…</div>'; return; }
+    const idx = Object.fromEntries(LEAGUES.map((l, i) => [l.id, i]));
+    const rows = [];
+    for (const l of list) for (const e of state.data[l.id]?.events || []) if (state.tab !== 'fav' || isFavEvent(l.id, e)) rows.push({ lg: l.id, e });
+    rows.sort((a, b) => idx[a.lg] - idx[b.lg] || new Date(a.e.date) - new Date(b.e.date));
+    if (!rows.length) { el.innerHTML = back + `<div class="empty">No matches on this day${state.tab === 'all' ? '' : ' in the leagues you picked'}.<br>Pick another date above.</div>`; return; }
+    let html = back, lg = '';
+    for (const { lg: l, e } of rows) { if (l !== lg) { lg = l; html += `<div class="lgtag">${esc(LG[l].name)}</div>`; } html += matchRow(l, e); }
+    const bf = betFocus(); el.innerHTML = html; betRefocus(bf); return;
+  }
   if (!list.every(l => state.fixtures[l.id])) el.innerHTML = '<div class="spin">Loading upcoming fixtures…</div>';
   const [res] = await Promise.all([Promise.allSettled(list.map(l => getFixtures(l.id))), ensureRanks(list.map(l => l.id))]);
   if (state.view !== 'fixtures') return;
@@ -3044,7 +3075,7 @@ async function renderFixtures() {
   const days = Object.keys(counts).sort();
   const short = d => d === t0 ? 'Today' : d === shiftDate(t0, 1) ? 'Tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
   const strip = `<div class="fxd"><button class="${fd === 'all' ? 'on' : ''}" onclick="fxSetDay('all')">All days <i>${Object.values(counts).reduce((a, b) => a + b, 0)}</i></button>${days.map(d => `<button class="${fd === d ? 'on' : ''}" onclick="fxSetDay('${d}')">${esc(short(d))} <i>${counts[d]}</i></button>`).join('')}${fd !== 'all' && !counts[fd] ? `<button class="on">${esc(short(fd))} <i>0</i></button>` : ''}
-    <label class="fxd-cal" title="Pick a date">📅<input type="date" min="${t0}" max="${shiftDate(t0, 14)}" value="${fd === 'all' ? '' : fd}" onchange="fxSetDay(this.value || 'all')" aria-label="Pick a date"></label></div>`;
+</div>`;
   const shown = rows.filter(r => r.d >= t0 && (fd === 'all' || r.d === fd));
   if (!shown.length) { el.innerHTML = strip + `<div class="empty">No fixtures on ${esc(dayLabel(fd))}${state.tab === 'all' ? '' : ' in the leagues you picked'}.<br>Pick another day above.</div>`; fxCenter(el); return; }
   let html = strip, day = '', lg = '';
