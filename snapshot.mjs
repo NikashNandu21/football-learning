@@ -39,5 +39,8 @@ for (const lg of LEAGUES) {
   if (t) tables[lg] = { children: t.children || [] };
 }
 if (fails > 20 || !Object.keys(tables).length) { console.error(`too many failures (${fails}) – keeping the previous snapshot`); process.exit(1); }
+// keep the file light: drop links, broadcasts and ticket info the site never uses
+const strip = o => { if (Array.isArray(o)) o.forEach(strip); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (['links', 'broadcasts', 'geoBroadcasts', 'broadcast', 'tickets', 'headlines', 'leaders'].includes(k)) delete o[k]; else strip(o[k]); } return o; };
+strip(fixtures); strip(tables);
 fs.writeFileSync('snapshot.json', JSON.stringify({ v: 1, at: new Date().toISOString(), fixtures, tables }));
 console.log(`Saved ${Object.values(fixtures).flat().length} fixtures and ${Object.keys(tables).length} tables with ${n} requests (${fails} failed).`);
