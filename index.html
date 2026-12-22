@@ -1381,6 +1381,9 @@ const LEAGUES = [
   { id: 'rus.1',          name: 'Russian Premier League', c: 'Russia' },
 ];
 const LG = Object.fromEntries(LEAGUES.map(l => [l.id, l]));
+// ESPN's number for each competition (used to sort the all-competitions daily list back into leagues)
+const LG_NUM = {'eng.1': 700, 'uefa.champions': 775, 'uefa.europa': 776, 'esp.1': 740, 'ger.1': 720, 'ita.1': 730, 'fra.1': 710, 'por.1': 715, 'ned.1': 725, 'bel.1': 3901, 'tur.1': 3946, 'gre.1': 3955, 'eng.2': 3914, 'eng.3': 3915, 'eng.fa': 3918, 'eng.league_cup': 3920, 'eng.trophy': 18481, 'ita.super_cup': 8103, 'por.taca.portugal': 20922, 'caf.champions': 2391, 'caf.confed': 18000, 'afc.champions': 3902, 'nga.1': 8345, 'idn.1': 8339, 'uefa.europa.conf': 20296, 'esp.2': 3921, 'ger.2': 3927, 'ita.2': 3931, 'fra.2': 3926, 'eng.4': 3916, 'esp.copa_del_rey': 3951, 'ger.dfb_pokal': 3954, 'ita.coppa_italia': 3956, 'fra.coupe_de_france': 3952, 'rsa.1': 3937, 'ksa.1': 21231, 'jpn.1': 750, 'aus.1': 3906, 'usa.1': 770, 'mex.1': 760, 'bra.1': 630, 'arg.1': 745, 'sui.1': 3944, 'sco.1': 735, 'aut.1': 3907, 'den.1': 3913, 'nor.1': 3960, 'rus.1': 3939};
+const LG_BY_NUM = Object.fromEntries(Object.entries(LG_NUM).map(([k, v]) => [String(v), k]));
 // tap a team anywhere → its fixtures and results (keeps the competition you were looking at selected)
 function openTeam(lg, tid) { if (tid) go(`#team/${LG[lg] ? lg : 'eng.1'}/${tid}`); }
 const tlink = (lg, tid, html, cls = '') => `<span class="tlink ${cls}" onclick="event.stopPropagation(); openTeam('${esc(lg)}','${esc(tid)}')" title="See this team's matches">${html}</span>`;
@@ -1448,7 +1451,7 @@ function teamSearchKey(ev) {
 }
 const BASE = 'https://site.api.espn.com/apis';
 // refresh speeds: live scores every 3 s (only leagues with a match on), an open live match page every 5 s
-const LIVE_MS = 3000, DETAIL_LIVE_MS = 5000, IDLE_MS = 60000;
+const LIVE_MS = 3000, DETAIL_LIVE_MS = 5000, IDLE_MS = 60000; // live leagues and the open live match stay as quick as before
 
 const state = {
   tab: localStorage.getItem('tab') || 'all',
@@ -1513,7 +1516,7 @@ async function getJSONnet(url) {
   const pri = /\/summary\?event=/.test(url) || (typeof state !== 'undefined' && url.includes('dates=' + String(state.date || '').replace(/-/g, '')));
   for (let a = 0; ; a++) {
     await netSlot(pri);
-    const wait = Math.max(0, NET.next - Date.now()); NET.next = Math.max(Date.now(), NET.next) + NET.gap;
+    const wait = Math.max(0, NET.next - Date.now()); NET.next = Math.max(Date.now(), NET.next) + (Date.now() < (NET.slowUntil || 0) ? 1500 : NET.gap);
     if (wait) await new Promise(r => setTimeout(r, wait));
     try {
       const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
@@ -1522,7 +1525,7 @@ async function getJSONnet(url) {
     } catch (e) {
       if (a < 2 && !/^HTTP 4/.test(e.message)) { await new Promise(r => setTimeout(r, 700 * (a + 1))); continue; }
       if (/failed to fetch|networkerror|load failed/i.test(e.message)) throw new Error('connection problem – check your internet and tap Retry');
-      if (/HTTP 403|HTTP 429/.test(e.message)) throw new Error('the data source is busy – try again in a few minutes');
+      if (/HTTP 403|HTTP 429/.test(e.message)) { NET.slowUntil = Date.now() + 10 * 60e3; throw new Error('the data source is busy – try again in a few minutes'); } // ESPN pushing back: slow right down for 10 minutes
       throw e;
     } finally { netFree(); }
   }
@@ -1783,10 +1786,15 @@ async function refresh() {
   const reqDate = state.date;
   // with 10 leagues: the fast live refresh only re-checks leagues that have a game on or about to start;
   // every league is re-checked at least once a minute
-  const now = Date.now(), full = !state.lastFull || now - state.lastFull > 55000 || !Object.keys(state.data).length;
+  // every league is checked every 5 minutes; leagues with a match that day every minute; live ones every 10 seconds.
+  // A tab in the background only keeps the live leagues going (for goal alerts).
+  const now = Date.now(), full = (!document.hidden && (!state.lastFull || now - state.lastFull > 5 * 60000)) || !Object.keys(state.data).length;
   const active = l => (state.data[l.id]?.events || []).some(e => e.status?.type?.state === 'in' ||
     (e.status?.type?.state === 'pre' && Math.abs(new Date(e.date) - now) < 20 * 60000));
-  const todo = full ? LEAGUES : LEAGUES.filter(active);
+  state.lgAt = state.lgAt || {};
+  const busy = l => !document.hidden && (state.data[l.id]?.events || []).length && now - (state.lgAt[l.id] || 0) > 55000;
+  const todo = full ? LEAGUES : LEAGUES.filter(l => active(l) || busy(l));
+  todo.forEach(l => state.lgAt[l.id] = now);
   if (full) state.lastFull = now;
   const results = await Promise.allSettled(todo.map(async l => {
     const [j, nb] = await Promise.all([
@@ -1815,14 +1823,17 @@ async function refresh() {
   if (state.view === 'scores' || (state.view === 'fixtures' && state.date !== todayStr())) renderList();
   if (!state.sel && !$('detail').innerHTML) renderDetail();
   const anyLive = Object.values(state.data).some(d => d.events.some(e => e.status?.type?.state === 'in'));
-  $('status').textContent = (failed ? `⚠ ${failed} league(s) failed · ` : '') + `Updated ${new Date().toLocaleTimeString()}` + (anyLive ? ' · LIVE' : '');
+  if (failed < todo.length || !todo.length) state.lastOk = Date.now();
+  $('status').textContent = failed && failed >= todo.length && state.lastOk
+    ? `⚠ ESPN isn't responding – showing scores from ${new Date(state.lastOk).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, retrying automatically`
+    : (failed ? `⚠ ${failed} league(s) failed · ` : '') + `Updated ${new Date().toLocaleTimeString()}` + (anyLive ? ' · LIVE' : '');
   $('status').title = `All times are shown in your time zone${TZ.zone ? `: ${TZ.zone}` : ''}`;
   const mt = $('ab-mt'); // About page counter
   if (mt && state.date === todayStr()) { const n = Object.values(state.data).reduce((a, d) => a + (d.events || []).length, 0); mt.dataset.count = n; if (mt.closest('.in')) mt.textContent = n; }
   if (TZ.short) $('status').insertAdjacentHTML('beforeend', ` · <span class="tzl">🕒 ${esc(TZ.short)}${TZ.city ? ` (${esc(TZ.city)})` : ''}</span>`);
   // also refresh fast when a match is about to kick off, so the start is picked up straight away
   const soon = Object.values(state.data).some(d => d.events.some(e => e.status?.type?.state === 'pre' && Math.abs(new Date(e.date) - Date.now()) < 10 * 60000));
-  state.timer = setTimeout(refresh, anyLive || soon ? LIVE_MS : IDLE_MS);
+  state.timer = setTimeout(refresh, Date.now() < (NET.slowUntil || 0) ? 30000 : anyLive || soon ? LIVE_MS : IDLE_MS);
 }
 
 // ---------- league positions shown next to team names ----------
@@ -2679,10 +2690,33 @@ async function loadDetail(silent) {
   }
 }
 
+// 📦 GitHub snapshot: every two hours a GitHub job copies the slow-changing data (upcoming fixtures, every league table)
+// from ESPN into one file. The site reads that first, so ESPN is only asked for live scores and match pages.
+// Live scores never come from it. If the file is missing or old, everything is fetched from ESPN as before, and if
+// ESPN refuses, a saved table from the file is shown instead (marked with the time it was saved).
+const SNAP_URL = 'https://raw.githubusercontent.com/NikashNandu21/football-learning/data/snapshot.json';
+let SNAP = null;
+const SNAP_P = (async () => {
+  try { const r = await Promise.race([fetch(SNAP_URL + '?_=' + Math.floor(Date.now() / 300000), { cache: 'no-store' }), new Promise(res => setTimeout(() => res(null), 7000))]); if (r?.ok) { const j = await r.json(); if (j?.v === 1 && j.at) SNAP = j; } } catch {}
+  return SNAP;
+})();
+const snapAge = () => SNAP ? Date.now() - Date.parse(SNAP.at) : Infinity;
+async function snapReady() { try { await Promise.race([SNAP_P, new Promise(res => setTimeout(res, 7000))]); } catch {} return SNAP; }
+// a table in the snapshot is only trusted if no match in that league has been played since it was saved
+function snapTableOk(lg) {
+  if (!SNAP?.tables?.[lg] || snapAge() > 12 * 3600e3) return false;
+  const since = Date.parse(SNAP.at) - 2.5 * 3600e3, now = Date.now();
+  const evs = [...(state.data[lg]?.events || []), ...(SNAP.fixtures?.[lg] || [])];
+  return !evs.some(e => { const t = Date.parse(e.date); return t > since && t < now; });
+}
 async function getTable(lg) {
   const c = state.tables[lg];
   if (c && Date.now() - c.at < 5 * 60000) return c.groups;
-  const j = await getJSON(`${BASE}/v2/sports/soccer/${lg}/standings`);
+  await snapReady();
+  if (snapTableOk(lg)) { const groups = (SNAP.tables[lg].children || []).map(ch => ({ name: ch.name, entries: ch.standings?.entries || [] })); state.tables[lg] = { at: Date.now(), groups }; return groups; }
+  let j;
+  try { j = await getJSON(`${BASE}/v2/sports/soccer/${lg}/standings`); }
+  catch (err) { if (!SNAP?.tables?.[lg]) throw err; j = SNAP.tables[lg]; state.tableSaved = state.tableSaved || {}; state.tableSaved[lg] = SNAP.at; }
   const groups = (j.children || []).map(ch => ({ name: ch.name, entries: ch.standings?.entries || [] }));
   state.tables[lg] = { at: Date.now(), groups };
   return groups;
@@ -3056,6 +3090,7 @@ async function fillTable(lg, highlight) {
     }).join('');
     return `${groups.length > 1 ? `<div class="sect">${esc(g.name)}</div>` : ''}<table><thead><tr><th>#</th><th style="text-align:left">Team</th><th>P</th><th class="hide-sm">W</th><th class="hide-sm">D</th><th class="hide-sm">L</th><th class="hide-sm">Goals</th><th>GD</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>`;
   }).join('') + (notes.size ? `<div class="legend">${[...notes].map(([d, c]) => `<span style="--zc:${esc(c)}"><i></i>${esc(d)}</span>`).join('')}</div>` : '');
+  if (state.tableSaved?.[lg]) t.insertAdjacentHTML('afterbegin', `<div class="note">📦 ESPN isn't responding right now, so this is the saved table from ${esc(new Date(state.tableSaved[lg]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}.</div>`);
 }
 
 // ---------------- team page: every fixture and result, all competitions (opened from a league table) ----------------
@@ -3127,20 +3162,49 @@ function setTeamComp(tid, comp) {
 }
 
 // ---------------- upcoming fixtures ----------------
+// Upcoming fixtures for every league at once. Instead of asking ESPN for each league and each day (about 500 requests
+// with ~50 leagues), it asks for ESPN's single all-competitions list once per day (16 requests) and sorts the matches
+// into leagues. Only a league that has a match day in its calendar but is missing from that list is asked for directly.
+let FX_ALL = null;
+function fixturesAll() {
+  if (FX_ALL && Date.now() - FX_ALL.at < 10 * 60000) return FX_ALL.p;
+  const p = (async () => {
+    await snapReady();
+    if (SNAP?.fixtures && snapAge() < 6 * 3600e3) { // from the GitHub snapshot: only matches that haven't kicked off yet
+      const now = Date.now(), out = {};
+      for (const [lg, evs] of Object.entries(SNAP.fixtures)) out[lg] = evs.filter(e => Date.parse(e.date) > now);
+      return out;
+    }
+    const today = todayStr(), from = shiftDate(today, -1), until = shiftDate(today, 14);
+    const days = []; for (let d = from; d <= until; d = shiftDate(d, 1)) days.push(d);
+    const bases = await Promise.allSettled(LEAGUES.map(l => getJSON(`${BASE}/site/v2/sports/soccer/${l.id}/scoreboard`)));
+    const allDays = await Promise.allSettled(days.map(d => getJSON(`${BASE}/site/v2/sports/soccer/all/scoreboard?dates=${d.replace(/-/g, '')}`)));
+    const byLg = {}, seen = new Set(), covered = {}; // covered[lg][day] – the all-competitions list had this league that day
+    const add = (lg, e) => { if (!seen.has(e.id) && e.status?.type?.state === 'pre') { seen.add(e.id); (byLg[lg] = byLg[lg] || []).push(e); } };
+    allDays.forEach((r, i) => { if (r.status !== 'fulfilled') return; for (const e of r.value.events || []) {
+      const lg = LG_BY_NUM[(e.uid || '').match(/l:(\d+)/)?.[1]]; if (!lg) continue;
+      (covered[lg] = covered[lg] || {})[days[i]] = true; add(lg, e);
+    } });
+    const extra = [];
+    LEAGUES.forEach((l, i) => {
+      const b = bases[i].status === 'fulfilled' ? bases[i].value : null; if (!b) return;
+      const cal = (b.leagues?.[0]?.calendar || []).filter(d => typeof d === 'string').map(d => d.slice(0, 10)).filter(d => d >= from && d <= until);
+      for (const e of b.events || []) add(l.id, e); // the league's current round, straight from its own list
+      const failedDay = d => allDays[days.indexOf(d)]?.status !== 'fulfilled';
+      for (const d of [...new Set(cal)].slice(0, 11)) if (!covered[l.id]?.[d] || failedDay(d)) extra.push([l.id, d]);
+    });
+    const res = await Promise.allSettled(extra.map(([lg, d]) => getJSON(`${BASE}/site/v2/sports/soccer/${lg}/scoreboard?dates=${d.replace(/-/g, '')}`)));
+    res.forEach((r, i) => { if (r.status === 'fulfilled') for (const e of r.value.events || []) add(extra[i][0], e); });
+    return byLg;
+  })();
+  FX_ALL = { at: Date.now(), p };
+  p.catch(() => { FX_ALL = null; });
+  return p;
+}
 async function getFixtures(lg) {
   const c = state.fixtures[lg];
   if (c && Date.now() - c.at < 10 * 60000) return c.events;
-  const base = await getJSON(`${BASE}/site/v2/sports/soccer/${lg}/scoreboard`);
-  const today = todayStr(), until = shiftDate(today, 14);
-  const cal = base.leagues?.[0]?.calendar || [];
-  let days = cal.filter(d => typeof d === 'string').map(d => d.slice(0, 10));
-  if (!days.length) for (let i = 0; i <= 14; i++) days.push(shiftDate(today, i)); // no day calendar: check every day
-  // from ESPN's (US-time) yesterday: early-morning matches in time zones ahead of the US are filed there
-  days = [...new Set(days)].filter(d => d >= shiftDate(today, -1) && d <= until).slice(0, 11);
-  const res = await Promise.allSettled(days.map(d => getJSON(`${BASE}/site/v2/sports/soccer/${lg}/scoreboard?dates=${d.replace(/-/g, '')}`)));
-  const seen = new Set(), events = [];
-  for (const r of res) if (r.status === 'fulfilled') for (const e of r.value.events || [])
-    if (!seen.has(e.id) && e.status?.type?.state === 'pre') { seen.add(e.id); events.push(e); }
+  const events = (await fixturesAll())[lg] || [];
   state.fixtures[lg] = { at: Date.now(), events };
   return events;
 }

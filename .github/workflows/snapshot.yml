@@ -1,0 +1,29 @@
+name: Fixtures and tables snapshot
+on:
+  schedule:
+    - cron: '17 */2 * * *'   # every two hours
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: snapshot, cancel-in-progress: false }
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node snapshot.mjs
+      - name: Publish to the data branch (one commit, replaced each time so the repo stays small)
+        run: |
+          git config user.name "snapshot"
+          git config user.email "actions@users.noreply.github.com"
+          mv snapshot.json /tmp/snapshot.json
+          git checkout --orphan data-tmp
+          git rm -rq --cached .
+          cp /tmp/snapshot.json snapshot.json
+          git add snapshot.json
+          git commit -qm "Snapshot $(date -u +%FT%TZ)"
+          git push -fq origin HEAD:data
