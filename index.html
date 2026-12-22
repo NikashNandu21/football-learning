@@ -1260,6 +1260,7 @@
   .fx-pick b { color: #fff; } .fx-pick button { margin-left: auto; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: inherit; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
   .logo-fb { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; font-weight: 700; letter-spacing: .02em; line-height: 1; color: #fff; object-fit: initial;
     background: linear-gradient(135deg, hsl(var(--lh) 55% 42%), hsl(calc(var(--lh) + 40) 60% 30%)); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); font-family: Inter, system-ui, sans-serif; }
+  .sect.sub { opacity: .85; } .sect.sub small { font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .75; margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -4640,6 +4641,15 @@ async function leaguePredictions(lg, days = 7) {
 }
 const pct = p => Math.round(p * 100) + '%';
 const conf = p => p >= 0.75 ? ['High', 'c-hi'] : p >= 0.6 ? ['Medium', 'c-md'] : ['Low', 'c-lo'];
+// "Other strong picks" is on every match page, always in the same place: the 70%+ options besides the main bet, or a plain
+// line saying there are none. Below that, at most three of the closest options – clearly marked as under our 70% bar.
+function otherPicksHtml(pr) {
+  const b = bestBet(pr), main = state.singlePick?.[pr.e.id]?.c?.label || b?.c.label;
+  const o = hiPicks(pr).filter(pk => pk.label !== main);
+  const near = (pr.picks || []).filter(pk => pk.label !== main && !o.includes(pk) && pk.p >= 0.55 && pk.p < 0.7).sort((x, y) => y.p - x.p).slice(0, 3);
+  return `<div class="sect oth">Other strong picks</div>${o.length ? o.map((pk, i) => pickRow(pk, i, true, pr)).join('') : '<div class="note">No other bet in this match reaches our 70% bar.</div>'}
+    ${near.length ? `<div class="sect sub">Closest other options <small>under 70% – not recommended</small></div>${near.map((pk, i) => pickRow(pk, i, false, pr)).join('')}` : ''}`;
+}
 function pickRow(pk, i, withWhy, pr) {
   const [cl, cc] = conf(pk.p);
   return `<div class="pick"><span class="pn">${i + 1}</span><div class="pt"><b>${esc(betName(pk.label, pr.hn, pr.an))}</b><small>${esc(pk.type)} · fair odds ${(1 / pk.p).toFixed(2)}</small>${withWhy && pk.why ? `<div class="pwhy">${esc(shortWhy(pk.why))}</div>` : ''}</div>
@@ -5209,7 +5219,7 @@ const PK = lsJSON('predKeep', {});
 function keepPred(id, part, v) {
   if (!id || !v) return;
   const r = PK[id] || (PK[id] = {});
-  if (part === 'bet' && r.bet && r.locked) return; // once the match has started the shown pick never changes
+  if (r.locked && part !== 'info') return; // once the match has started the shown picks never change
   r[part] = v; r.at = Date.now();
   const cut = Date.now() - 14 * 864e5;
   for (const k in PK) if ((PK[k].at || 0) < cut) delete PK[k];
@@ -5219,6 +5229,8 @@ const keepFromX = x => ({ label: x.c.label, type: x.c.type || '', p: +x.p.toFixe
 function keepMatch(pr, x) {
   if (!pr) return;
   if (x) keepPred(pr.e.id, 'bet', keepFromX(x));
+  const o = hiPicks(pr).filter(pk => pk.label !== x?.c?.label).slice(0, 4).map(pk => ({ label: pk.label, type: pk.type || '', p: +pk.p.toFixed(3), sp: specFromLabel(pk.label, pr.hn, pr.an) }));
+  keepPred(pr.e.id, 'others', o);
   keepPred(pr.e.id, 'info', { lg: pr.lg, ko: pr.e.date, hn: pr.hn, an: pr.an, H: +pr.H.toFixed(3), D: +pr.D.toFixed(3), A: +pr.A.toFixed(3), xg: pr.xg.map(v => +v.toFixed(2)) });
 }
 async function keptPane(sel, pane) {
@@ -5250,6 +5262,7 @@ async function keptPane(sel, pane) {
   pane.innerHTML = `<div class="kept">
     ${b ? `<div class="betthis">📌 <b>Our pre-match pick:</b><b class="bt-n">${esc(betName(b.label, hn, an))}</b><small>${b.book ? 'bookmaker odds' : 'about'} ${(+b.odds).toFixed(2)} · we rated it ${pct(b.p)} likely</small>${b.why ? `<div class="sg-why">${esc(b.why)}</div>` : ''}<div class="kp-row">${badge(b)}</div></div>` : ''}
     ${!b && !c ? '<div class="note">Before kick-off there was no bet in this match we rated 70%+ likely – we\'d have left it.</div>' : ''}
+    <div class="sect">Other strong picks</div>${(r.others || []).length ? r.others.map((o, k) => `<div class="pick"><span class="pn">${k + 1}</span><div class="pt"><b>${esc(betName(o.label, hn, an))}</b><small>${esc(o.type || '')}</small><div class="kp-row">${badge(o)}</div></div><div class="pp"><b>${pct(o.p)}</b></div></div>`).join('') : '<div class="note">No other bet in this match reached our 70% bar before kick-off.</div>'}
     ${c ? `<div class="sect">🧠 Creator's prediction</div><div class="pick cr-pick"><span class="pn">🧠</span><div class="pt"><b>${esc(betName(c.label, hn, an))}</b><small>${esc(c.type || '')}</small><div class="kp-row">${badge(c)}</div></div><div class="pp"><b>${pct(c.p)}</b></div></div>` : ''}
     ${i.H != null ? `<div class="sect">Before kick-off</div>
       <div class="wdl"><i style="width:${i.H * 100}%;background:var(--home)"></i><i style="width:${i.D * 100}%;background:#6b7280"></i><i style="width:${i.A * 100}%;background:var(--away)"></i></div>
@@ -5274,7 +5287,7 @@ async function predPane(sel, pane) {
   } catch {}
   if (state.sel !== sel || state.dtab !== 'pred' || !pane.isConnected) return;
   pane.innerHTML = pr
-    ? `<div id="betthisbox">${betThisHtml(pr) || '<div class="note">No bet in this match that we rate 70%+ likely – we\'d leave it.</div>'}</div>${(() => { const b = bestBet(pr), o = hiPicks(pr).filter(pk => pk.label !== b?.c.label); return o.length ? `<div class="sect">Other strong picks</div>${o.map((pk, i) => pickRow(pk, i, true, pr)).join('')}` : ''; })()}
+    ? `<div id="betthisbox">${betThisHtml(pr) || '<div class="note">No bet in this match that we rate 70%+ likely – we\'d leave it.</div>'}</div><div id="othbox">${otherPicksHtml(pr)}</div>
        <div class="sect">🧠 Creator's prediction</div><div id="creator"><div class="spin">Checking lineups, form and the numbers…</div></div>
        <div class="sect">Match result</div>
        <div class="wdl"><i style="width:${pr.H * 100}%;background:var(--home)"></i><i style="width:${pr.D * 100}%;background:#6b7280"></i><i style="width:${pr.A * 100}%;background:var(--away)"></i></div>
@@ -5296,6 +5309,8 @@ async function predPane(sel, pane) {
       if (!b?.isConnected || state.sel !== sel) return;
       b.innerHTML = ch[pr.e.id] ? betThisHtml(pr) : '<div class="note">After the full research there\'s no bet in this match we\'re confident enough in – we\'d leave it.</div>';
       if (ch[pr.e.id]) keepMatch(pr, ch[pr.e.id].pick);
+      const ob = $('othbox'); if (ob) ob.innerHTML = otherPicksHtml(pr);
+      if (!ch[pr.e.id]) { const sh = $('othbox')?.querySelector('.sect.oth'); if (sh && sh.nextElementSibling?.classList.contains('pick')) sh.innerHTML = 'Other picks rated 70%+ <small style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.75">not every check agrees – smaller stakes</small>'; }
     }).catch(() => {});
 }
 
