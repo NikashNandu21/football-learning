@@ -1821,7 +1821,9 @@ async function refresh() {
   if (full) state.lastFull = now;
   // Leagues that ESPN's all-competitions list carries come from that one list (2 requests for every such league);
   // the rest are asked one by one as before. Which leagues it carries comes from the GitHub snapshot and from this visit.
-  if (!state.allCov) { await snapReady(); state.allCov = new Set(SNAP?.covered || []); }
+  // checked against each league's own list on busy days: the combined list (with limit=500) missed nothing. Nigeria and
+  // Indonesia couldn't be checked (ESPN has no current matches for them), so they're still asked directly.
+  if (!state.allCov) { await snapReady(); state.allCov = new Set([...LEAGUES.map(l => l.id).filter(id => !['nga.1', 'idn.1'].includes(id)), ...(SNAP?.covered || [])]); }
   const allDay = todo.some(l => state.allCov.has(l.id)) ? await allScoreboard(reqDate, now).catch(() => null) : null;
   const results = await Promise.allSettled(todo.map(async l => {
     if (allDay && state.allCov.has(l.id)) {
