@@ -1261,6 +1261,45 @@
   .logo-fb { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; font-weight: 700; letter-spacing: .02em; line-height: 1; color: #fff; object-fit: initial;
     background: linear-gradient(135deg, hsl(var(--lh) 55% 42%), hsl(calc(var(--lh) + 40) 60% 30%)); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); font-family: Inter, system-ui, sans-serif; }
   .sect.sub { opacity: .85; } .sect.sub small { font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .75; margin-left: 4px; }
+  /* About page – professional layout */
+  .pa { gap: 22px; max-width: 820px; grid-template-columns: minmax(0, 1fr); } .pa > * { min-width: 0; }
+  .pa-head { padding: 34px 30px 30px; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(90% 120% at 0% 0%, rgba(46,230,166,.10), transparent 55%), linear-gradient(180deg, #111821, #0c1117); }
+  .pa-eye { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #2ee6a6; }
+  .pa-head h1 { cursor: default; flex: none; white-space: normal; overflow: visible; text-overflow: clip; font-size: 32px; line-height: 1.18; letter-spacing: -.02em; font-weight: 700; color: #f3f6fa; margin: 12px 0 12px; max-width: 640px; }
+  .pa-lead { font-size: 15.5px; line-height: 1.65; color: #aeb8c6; margin: 0; max-width: 620px; }
+  .pa-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .pa-actions button { border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+  .pa-b1 { background: #2ee6a6; color: #04110c; } .pa-b1:hover { background: #4cf0b6; }
+  .pa-b2 { background: transparent; border-color: var(--line) !important; color: #dfe6ee; } .pa-b2:hover { background: rgba(255,255,255,.05); }
+  .pa-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; }
+  .pa-kpis div { padding: 18px 16px; border-left: 1px solid var(--line); min-width: 0; }
+  .pa-kpis div:first-child { border-left: 0; }
+  .pa-kpis b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.02em; color: #f3f6fa; font-variant-numeric: tabular-nums; }
+  .pa-kpis span { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .pa-sec h2 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; margin: 4px 2px 12px; color: #f3f6fa; }
+  .pa-intro { margin: -6px 2px 14px; font-size: 14px; color: #9aa5b4; }
+  .pa-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .pa-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pa-f { text-align: left; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; color: var(--text); min-width: 0; font: inherit; }
+  button.pa-f { cursor: pointer; transition: border-color .2s, transform .2s; } button.pa-f:hover { border-color: rgba(46,230,166,.45); transform: translateY(-2px); }
+  .pa-f svg { color: #2ee6a6; display: block; }
+  .pa-f b { display: block; font-size: 15px; font-weight: 600; margin: 12px 0 4px; color: #f3f6fa; }
+  .pa-f p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #9aa5b4; }
+  .pa-steps { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .pa-steps li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 16px 18px; border-top: 1px solid var(--line); }
+  .pa-steps li:first-child { border-top: 0; }
+  .pa-steps span { font-size: 13px; font-weight: 600; color: #2ee6a6; font-variant-numeric: tabular-nums; padding-top: 2px; letter-spacing: .04em; }
+  .pa-steps b { display: block; font-size: 15px; font-weight: 600; color: #f3f6fa; } .pa-steps p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.55; color: #9aa5b4; }
+  .pa-proof { margin-top: 12px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; color: #c7d0dc; }
+  .pa-proof b { color: #f3f6fa; } .pa-proof small { display: block; color: var(--muted); margin-top: 2px; font-size: 12px; }
+  .pa-rg { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.6; color: #8e99a8; } .pa-rg a { color: #2ee6a6; }
+  .pa-foot { border-top: 1px solid var(--line); padding: 16px 2px 4px; font-size: 12px; line-height: 1.6; color: #7f8a99; } .pa-foot p { margin: 0 0 6px; }
+  @media (max-width: 640px) {
+    .pa-head { padding: 26px 20px 22px; } .pa-head h1 { font-size: 25px; } .pa-lead { font-size: 14.5px; }
+    .pa-actions button { flex: 1; }
+    .pa-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pa-kpis div:nth-child(3) { border-left: 0; } .pa-kpis div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .pa-grid3, .pa-grid2 { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -1433,13 +1472,49 @@ const $ = id => document.getElementById(id);
 // Network queue: with ~50 leagues the site can ask for hundreds of things at once (Upcoming checks 11 days per league,
 // Bets researches every match). Browsers refuse that many at once ("Failed to fetch"), so at most 10 run together,
 // the match page and today's scores jump the queue, and a dropped connection is retried twice before giving up.
-const NET = { max: 10, active: 0, q: [] };
+const NET = { max: 5, active: 0, q: [], next: 0, gap: 130 }; // ≤ 5 at once and under 8 a second, so ESPN never blocks us
 const netSlot = pri => new Promise(res => { if (NET.active < NET.max) { NET.active++; res(); } else if (pri) NET.q.unshift(res); else NET.q.push(res); });
 const netFree = () => { const n = NET.q.shift(); if (n) n(); else NET.active--; };
+// Saved copies (browser cache storage) of things that don't change minute to minute – tables, team schedules, rosters,
+// news, finished matches, past and future days – so reopening or reloading the site doesn't ask ESPN for them again.
+const PC_NAME = 'fl-data-v1';
+function pcTTL(url) {
+  if (/\/standings/.test(url)) return 30 * 60e3;
+  if (/\/news\?/.test(url)) return 30 * 60e3;
+  if (/\/teams\/\d+\/schedule/.test(url)) return 2 * 3600e3;
+  if (/\/roster/.test(url)) return 12 * 3600e3;
+  if (/\/statistics/.test(url)) return 6 * 3600e3;
+  if (/\/odds$/.test(url)) return 10 * 60e3;
+  if (/\/summary\?event=/.test(url)) return 24 * 3600e3; // only stored once the match is finished (see below)
+  const d = url.match(/scoreboard\?dates=(\d{8})/);
+  if (d) { const t = todayStr().replace(/-/g, ''), y = shiftDate(todayStr(), -1).replace(/-/g, ''), tm = shiftDate(todayStr(), 1).replace(/-/g, '');
+    return d[1] < y ? 12 * 3600e3 : d[1] > tm ? 20 * 60e3 : 0; }
+  if (/scoreboard$/.test(url)) return 30 * 60e3;
+  return 0;
+}
+async function pcGet(url, ttl) {
+  try { const c = await caches.open(PC_NAME), r = await c.match(url); if (r && Date.now() - +r.headers.get('x-at') < ttl) return await r.json(); } catch {}
+  return null;
+}
+function pcPut(url, data) {
+  try { if (/\/summary\?event=/.test(url) && !data?.header?.competitions?.[0]?.status?.type?.completed) return;
+    caches.open(PC_NAME).then(c => c.put(url, new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json', 'x-at': String(Date.now()) } }))).catch(() => {}); } catch {}
+}
+// tidy up: drop saved copies older than two days, once per visit
+setTimeout(async () => { try { const c = await caches.open(PC_NAME); for (const k of await c.keys()) { const r = await c.match(k); if (Date.now() - +(r?.headers.get('x-at') || 0) > 2 * 864e5) c.delete(k); } } catch {} }, 20000);
 async function getJSON(url) {
+  const ttl = typeof caches !== 'undefined' ? pcTTL(url) : 0;
+  if (ttl) { const hit = await pcGet(url, ttl); if (hit) return hit; }
+  const data = await getJSONnet(url);
+  if (ttl) pcPut(url, data);
+  return data;
+}
+async function getJSONnet(url) {
   const pri = /\/summary\?event=/.test(url) || (typeof state !== 'undefined' && url.includes('dates=' + String(state.date || '').replace(/-/g, '')));
   for (let a = 0; ; a++) {
     await netSlot(pri);
+    const wait = Math.max(0, NET.next - Date.now()); NET.next = Math.max(Date.now(), NET.next) + NET.gap;
+    if (wait) await new Promise(r => setTimeout(r, wait));
     try {
       const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1447,6 +1522,7 @@ async function getJSON(url) {
     } catch (e) {
       if (a < 2 && !/^HTTP 4/.test(e.message)) { await new Promise(r => setTimeout(r, 700 * (a + 1))); continue; }
       if (/failed to fetch|networkerror|load failed/i.test(e.message)) throw new Error('connection problem – check your internet and tap Retry');
+      if (/HTTP 403|HTTP 429/.test(e.message)) throw new Error('the data source is busy – try again in a few minutes');
       throw e;
     } finally { netFree(); }
   }
@@ -7065,54 +7141,48 @@ async function fillGold() {
 }
 
 // ---------------- 💫 About ----------------
+const AXI = {live: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', match: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>', pick: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>', learn: '<path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/>', shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'};
+const axIcon = k => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AXI[k]}</svg>`;
 function renderAbout() {
   const today = todayStr();
   const evs = state.date === today ? Object.values(state.data).flatMap(d => d.events || []) : [];
   const live = evs.filter(e => e.status?.type?.state === 'in').length;
   const L = BT.last?.n ? BT.last : null, hit = L ? Math.round(100 * L.w / L.n) : 0;
-  const feat = [
-    ['#scores', '⚡', 'Live scores', 'Every goal as it happens, with alerts for your teams'],
-    ['#fixtures', '📅', 'Upcoming', 'Countdowns for every match – filter by any day'],
-    ['#preds', '🎯', 'Bets', 'Safest acca, our strongest singles and a 9.0+ acca'],
-    ['#scores', '🏟️', 'Match pages', 'Lineups on a pitch, H2H, stats and the live tracker'],
-    ['#preds', '🧠', 'Learns every night', 'Checks itself against real results and gets sharper'],
-    ['#scores', '🌍', `${LEAGUES.length} competitions`, 'From the Premier League to Brazil, South Africa and Japan'],
-  ];
-  $('list').innerHTML = `<div class="about ax">
-    <section class="ax-hero">
-      <svg class="ab-pitch" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2">
-        <rect x="10" y="10" width="380" height="200" rx="4"/><line x1="200" y1="10" x2="200" y2="210"/><circle cx="200" cy="110" r="34"/>
-        <rect x="10" y="60" width="52" height="100"/><rect x="338" y="60" width="52" height="100"/>
-      </svg>
-      <div class="ax-glow" aria-hidden="true"></div>
-      <span class="ax-chip"><i></i>${live ? `${live} match${live === 1 ? '' : 'es'} live right now` : 'Free · no ads · made by fans'}</span>
-      <h1>Every match. Every pick.<br><span class="ax-grad">One screen.</span></h1>
-      <p>A group of football-mad friends got tired of juggling five apps on matchday – so we built the one we wanted: live scores, smart match pages and bets that are tested against real results every single night.</p>
-      <div class="ax-cta"><button class="ax-b1" onclick="go('#preds')">🎯 See today's bets</button><button class="ax-b2" onclick="go('#scores')">⚽ Live scores</button></div>
-      <div class="ab-stage" aria-hidden="true"><span class="ab-roll">⚽</span><span class="ab-goal">GOAL!</span><span class="ab-net">🥅</span></div>
+  const card = (k, t, d, h) => `<${h ? `button onclick="go('${h}')"` : 'div'} class="pa-f">${axIcon(k)}<b>${t}</b><p>${d}</p></${h ? 'button' : 'div'}>`;
+  $('list').innerHTML = `<div class="about pa">
+    <header class="pa-head ab-rv">
+      <span class="pa-eye">About</span>
+      <h1>Live football data and match intelligence, in one place.</h1>
+      <p class="pa-lead">We bring together live scores, fixtures, standings and statistics from ${LEAGUES.length} competitions worldwide, and pair them with a prediction model that is tested against real results every night.</p>
+      <div class="pa-actions"><button class="pa-b1" onclick="go('#preds')">View today's selections</button><button class="pa-b2" onclick="go('#scores')">Go to live scores</button></div>
+    </header>
+
+    <section class="pa-kpis ab-rv">
+      <div><b data-count="${LEAGUES.length}">0</b><span>Competitions covered</span></div>
+      <div><b data-count="${evs.length}">0</b><span>Matches today</span></div>
+      <div><b data-count="${live}">0</b><span>Live right now</span></div>
+      <div>${L ? `<b data-count="${hit}" data-suf="%">0%</b><span>Selections landed in testing</span>` : '<b>Nightly</b><span>Model validation</span>'}</div>
     </section>
 
-    <section class="ax-stats ab-rv">
-      <div><b data-count="${LEAGUES.length}">0</b><small>competitions</small></div>
-      <div><b data-count="${evs.length}">0</b><small>matches today</small></div>
-      <div class="${live ? 'hot' : ''}"><b data-count="${live}">0</b><small>live now</small></div>
-      ${L ? `<div><b data-count="${hit}" data-suf="%">0%</b><small>singles landed in testing</small></div>` : '<div><b>🌙</b><small>tests itself every night</small></div>'}
+    <section class="pa-sec ab-rv">
+      <h2>What the platform does</h2>
+      <div class="pa-grid3">
+        ${card('live', 'Live coverage', 'Scores, goal alerts, line-ups and a live match tracker, refreshed every minute.', '#scores')}
+        ${card('match', 'Match analysis', 'Form, head-to-head records, standings and team statistics for every fixture.', '#fixtures')}
+        ${card('pick', 'Selections', 'A focused list of high-confidence singles and accumulators, each with a short rationale.', '#preds')}
+      </div>
     </section>
 
-    <section class="ab-rv">
-      <h2 class="ax-h"><span>Everything in one place</span><small>Tap any card to jump straight there</small></h2>
-      <div class="ax-feat">${feat.map(([h, ic, t, d], i) => `<button onclick="go('${h}')" style="--i:${i}"><span class="ax-ic">${ic}</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="ax-go">→</span></button>`).join('')}</div>
-    </section>
-
-    <section class="ax-card ab-rv">
-      <h2 class="ax-h"><span>How our picks are made</span><small>Four layers, every match</small></h2>
-      <ol class="ax-steps">
-        <li><span>1</span><div><b>The bookmakers' view</b><p>We start from real odds – the market already knows a lot.</p></div></li>
-        <li><span>2</span><div><b>Form &amp; recent meetings</b><p>Last games weighted to the newest, home and away records, and only head-to-heads from the last 2½ years.</p></div></li>
-        <li><span>3</span><div><b>Who's actually playing</b><p>Injuries, suspensions and confirmed lineups – a missing key player changes the pick.</p></div></li>
-        <li><span>4</span><div><b>It marks its own homework</b><p>Every night it replays recent matches using only what was known before kick-off, and learns from what really happened.</p></div></li>
+    <section class="pa-sec ab-rv">
+      <h2>Methodology</h2>
+      <p class="pa-intro">Every selection passes through four stages before it is published.</p>
+      <ol class="pa-steps">
+        <li><span>01</span><div><b>Market baseline</b><p>Bookmaker prices provide the starting estimate for each outcome.</p></div></li>
+        <li><span>02</span><div><b>Performance data</b><p>Recent form, home and away records, and head-to-head results from the last two and a half years, weighted towards the latest matches.</p></div></li>
+        <li><span>03</span><div><b>Team news</b><p>Injuries, suspensions and confirmed line-ups, including the measured impact of key absences.</p></div></li>
+        <li><span>04</span><div><b>Continuous validation</b><p>Each night the model replays recent fixtures using only pre-match information and recalibrates against the actual results.</p></div></li>
       </ol>
-      ${L ? `<div class="ax-proof"><div class="ax-proof-t"><b>${L.w} of ${L.n}</b> singles landed in the latest test <small>(${L.matches} matches · last ${L.days} days)</small></div><div class="ax-bar"><i style="--w:${hit}%"></i></div></div>` : ''}
+      ${L ? `<div class="pa-proof"><div><b>${L.w} of ${L.n}</b> selections landed in the latest validation run</div><small>${L.matches} matches over the last ${L.days} days</small><div class="ax-bar"><i style="--w:${hit}%"></i></div></div>` : ''}
     </section>
 
     <figure class="ab-quote ab-rv">
@@ -7141,31 +7211,21 @@ function renderAbout() {
       <p>Aizen only ever wanted one thing: to be on top. Same energy here – your team on top of the table, your score alerts on top of the action, and you on top of the group chat when your prediction lands. The difference? We get there by watching every match, not by betraying Soul Society. 😌</p>
     </figure>
 
-    <section class="ab-rv">
-      <h2 class="ax-h"><span>Our story</span><small>Still a side project – made for the fun of it</small></h2>
-      <div class="ax-story">
-        <div><span>📱</span><b>One fan, five apps</b><p>Scores in one, lineups in another, odds in a third… and the group chat for arguing.</p></div>
-        <div><span>🤝</span><b>The friends joined in</b><p>Testing it every Saturday, arguing over every pick and always asking for “just one more feature”.</p></div>
-        <div><span>🏆</span><b>One screen for everything</b><p>Now it does the homework, learns every night and plays for the bragging rights.</p></div>
+    <section class="pa-sec ab-rv">
+      <h2>Our principles</h2>
+      <div class="pa-grid2">
+        ${card('shield', 'Independent', 'No advertising, sponsorship or commercial agreements with any bookmaker, club or league.')}
+        ${card('eye', 'Transparent', 'Every selection shows its probability, its price and the reason behind it.')}
+        ${card('lock', 'Private', 'No accounts and no tracking. Favourites and settings stay in your own browser.')}
+        ${card('heart', 'Responsible', 'Predictions are a guide, not a guarantee, and are provided for information only.')}
       </div>
+      <p class="pa-rg">If you choose to bet, set a limit in advance and only stake what you can afford to lose. 18+ only. Free, confidential support is available at <a href="https://www.begambleaware.org" target="_blank" rel="noopener">BeGambleAware.org</a>.</p>
     </section>
 
-    <section class="ax-card ab-rv">
-      <h2 class="ax-h"><span>The honest bit</span></h2>
-      <div class="ax-honest">
-        <div><span>🎮</span><b>Entertainment only</b><p>Not a tipster service, a bookmaker or financial advice.</p></div>
-        <div><span>💸</span><b>Zero revenue</b><p>No ads, no subscriptions, no affiliate links, no bookmaker deals.</p></div>
-        <div><span>🔮</span><b>A guide, not a guarantee</b><p>Football loves to laugh at odds and models alike.</p></div>
-        <div><span>🔒</span><b>Your stuff stays yours</b><p>Favourites and settings live only in your own browser.</p></div>
-      </div>
-      <div class="ax-safe">🛡️ <span>If you bet, keep it fun: stake only what you can afford to lose, never chase losses and set a limit before the weekend. 18+ only. Free, confidential help: <a href="https://www.begambleaware.org" target="_blank" rel="noopener">BeGambleAware.org</a></span></div>
-    </section>
-
-    <div class="ab-foot ab-rv">
-      <p>Data from ESPN (scores, stats, lineups and odds), Wikipedia (player photos), Open-Meteo (weather) and official club and league YouTube channels (highlights). Not connected to any of them, or to any club, league or bookmaker.</p>
-      <p>🕒 All times in your own time zone${TZ.zone ? ` (${esc(TZ.zone.replace(/_/g, ' '))})` : ''}.</p>
-      <p class="ab-sign">Made with ⚽, ☕, <span class="ab-heart">💚</span> and a lot of stoppage time. Enjoy the game.</p>
-    </div>
+    <footer class="pa-foot ab-rv">
+      <p>Data sources: ESPN (scores, statistics, line-ups and odds), Wikipedia (player images), Open-Meteo (weather) and official club and league channels (highlights). This site is independent and not affiliated with any of these providers, or with any club, league or bookmaker.</p>
+      <p>All times are shown in your local time zone${TZ.zone ? ` (${esc(TZ.zone.replace(/_/g, ' '))})` : ''}.</p>
+    </footer>
   </div>`;
   aboutMotion();
 }
