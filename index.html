@@ -1386,6 +1386,7 @@ const LEAGUES = [
   { id: 'ita.2',          name: 'Serie B',              c: 'Italy' },
   { id: 'fra.2',          name: 'Ligue 2',              c: 'France' },
   { id: 'eng.4',          name: 'League Two',           c: 'England' },
+  { id: 'sco.2',          name: 'Scottish Championship', c: 'Scotland' },
   { id: 'esp.copa_del_rey', name: 'Copa del Rey',       c: 'Spain' },
   { id: 'ger.dfb_pokal',  name: 'DFB-Pokal',            c: 'Germany' },
   { id: 'ita.coppa_italia', name: 'Coppa Italia',       c: 'Italy' },
@@ -1407,7 +1408,7 @@ const LEAGUES = [
 ];
 const LG = Object.fromEntries(LEAGUES.map(l => [l.id, l]));
 // ESPN's number for each competition (used to sort the all-competitions daily list back into leagues)
-const LG_NUM = {'eng.1': 700, 'uefa.champions': 775, 'uefa.europa': 776, 'esp.1': 740, 'ger.1': 720, 'ita.1': 730, 'fra.1': 710, 'por.1': 715, 'ned.1': 725, 'bel.1': 3901, 'tur.1': 3946, 'gre.1': 3955, 'eng.2': 3914, 'eng.3': 3915, 'eng.fa': 3918, 'eng.league_cup': 3920, 'eng.trophy': 18481, 'ita.super_cup': 8103, 'por.taca.portugal': 20922, 'caf.champions': 2391, 'caf.confed': 18000, 'afc.champions': 3902, 'nga.1': 8345, 'idn.1': 8339, 'uefa.europa.conf': 20296, 'esp.2': 3921, 'ger.2': 3927, 'ita.2': 3931, 'fra.2': 3926, 'eng.4': 3916, 'esp.copa_del_rey': 3951, 'ger.dfb_pokal': 3954, 'ita.coppa_italia': 3956, 'fra.coupe_de_france': 3952, 'rsa.1': 3937, 'ksa.1': 21231, 'jpn.1': 750, 'aus.1': 3906, 'usa.1': 770, 'mex.1': 760, 'bra.1': 630, 'arg.1': 745, 'sui.1': 3944, 'sco.1': 735, 'aut.1': 3907, 'den.1': 3913, 'nor.1': 3960, 'rus.1': 3939};
+const LG_NUM = {'sco.2': 3940, 'eng.1': 700, 'uefa.champions': 775, 'uefa.europa': 776, 'esp.1': 740, 'ger.1': 720, 'ita.1': 730, 'fra.1': 710, 'por.1': 715, 'ned.1': 725, 'bel.1': 3901, 'tur.1': 3946, 'gre.1': 3955, 'eng.2': 3914, 'eng.3': 3915, 'eng.fa': 3918, 'eng.league_cup': 3920, 'eng.trophy': 18481, 'ita.super_cup': 8103, 'por.taca.portugal': 20922, 'caf.champions': 2391, 'caf.confed': 18000, 'afc.champions': 3902, 'nga.1': 8345, 'idn.1': 8339, 'uefa.europa.conf': 20296, 'esp.2': 3921, 'ger.2': 3927, 'ita.2': 3931, 'fra.2': 3926, 'eng.4': 3916, 'esp.copa_del_rey': 3951, 'ger.dfb_pokal': 3954, 'ita.coppa_italia': 3956, 'fra.coupe_de_france': 3952, 'rsa.1': 3937, 'ksa.1': 21231, 'jpn.1': 750, 'aus.1': 3906, 'usa.1': 770, 'mex.1': 760, 'bra.1': 630, 'arg.1': 745, 'sui.1': 3944, 'sco.1': 735, 'aut.1': 3907, 'den.1': 3913, 'nor.1': 3960, 'rus.1': 3939};
 const LG_BY_NUM = Object.fromEntries(Object.entries(LG_NUM).map(([k, v]) => [String(v), k]));
 // tap a team anywhere → its fixtures and results (keeps the competition you were looking at selected)
 function openTeam(lg, tid) { if (tid) go(`#team/${LG[lg] ? lg : 'eng.1'}/${tid}`); }
@@ -1672,7 +1673,7 @@ const flagImg = c => FLAG[c] ? `<img class="lp-fl" src="https://flagcdn.com/w40/
 const LP_SECTIONS = [
   ['⭐ Top leagues', ['eng.1', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'esp.1', 'ger.1', 'ita.1', 'fra.1']],
   ['England', ['eng.2', 'eng.3', 'eng.4', 'eng.fa', 'eng.league_cup', 'eng.trophy'], 'England'],
-  ['🌍 More of Europe', ['por.1', 'ned.1', 'tur.1', 'sco.1', 'bel.1', 'gre.1', 'sui.1', 'aut.1', 'den.1', 'nor.1', 'rus.1']],
+  ['🌍 More of Europe', ['por.1', 'ned.1', 'tur.1', 'sco.1', 'sco.2', 'bel.1', 'gre.1', 'sui.1', 'aut.1', 'den.1', 'nor.1', 'rus.1']],
   ['🥈 Second divisions', ['esp.2', 'ger.2', 'ita.2', 'fra.2']],
   ['🏆 Cups', ['esp.copa_del_rey', 'ger.dfb_pokal', 'ita.coppa_italia', 'fra.coupe_de_france', 'ita.super_cup', 'por.taca.portugal']],
   ['🌍 Africa', ['caf.champions', 'caf.confed', 'rsa.1', 'nga.1']],
@@ -1687,7 +1688,7 @@ const LP_ALIAS = { 'eng.1': 'epl pl english', 'eng.2': 'efl', 'eng.3': 'league 1
   'ned.1': 'dutch holland', 'uefa.europa.conf': 'uecl conference', 'esp.2': 'segunda hypermotion', 'ger.2': 'bundesliga 2 zweite', 'ita.2': 'serie b', 'fra.2': 'ligue 2',
   'eng.4': 'league 2 efl fourth', 'esp.copa_del_rey': 'copa del rey king cup', 'ger.dfb_pokal': 'pokal german cup', 'ita.coppa_italia': 'italian cup', 'fra.coupe_de_france': 'french cup',
   'rsa.1': 'psl dstv premiership south africa sa chiefs pirates sundowns', 'ksa.1': 'saudi roshn', 'jpn.1': 'japan j league', 'aus.1': 'a league australia', 'usa.1': 'mls america usa major league soccer',
-  'mex.1': 'mexico liga mx', 'bra.1': 'brazil brasileirao serie a', 'arg.1': 'argentina primera', 'sui.1': 'swiss switzerland', 'bel.1': 'belgian jupiler', 'gre.1': 'greek', 'sco.1': 'spfl scottish', 'rus.1': 'russian' };
+  'mex.1': 'mexico liga mx', 'bra.1': 'brazil brasileirao serie a', 'arg.1': 'argentina primera', 'sui.1': 'swiss switzerland', 'bel.1': 'belgian jupiler', 'gre.1': 'greek', 'sco.1': 'spfl scottish', 'sco.2': 'spfl scottish championship scotland second tier', 'rus.1': 'russian' };
 const lpNorm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 state.lpQ = ''; state.lpF = 'all';
 function lpShell() {
