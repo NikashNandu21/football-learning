@@ -1482,7 +1482,7 @@ const netFree = () => { const n = NET.q.shift(); if (n) n(); else NET.active--; 
 // news, finished matches, past and future days – so reopening or reloading the site doesn't ask ESPN for them again.
 const PC_NAME = 'fl-data-v1';
 function pcTTL(url) {
-  if (/\/standings/.test(url)) return 30 * 60e3;
+  if (/\/standings/.test(url)) return 4 * 60e3; // short: a table must update soon after a match ends
   if (/\/news\?/.test(url)) return 30 * 60e3;
   if (/\/teams\/\d+\/schedule/.test(url)) return 2 * 3600e3;
   if (/\/roster/.test(url)) return 12 * 3600e3;
@@ -1516,7 +1516,7 @@ async function getJSONnet(url) {
   const pri = /\/summary\?event=/.test(url) || (typeof state !== 'undefined' && url.includes('dates=' + String(state.date || '').replace(/-/g, '')));
   for (let a = 0; ; a++) {
     await netSlot(pri);
-    const wait = Math.max(0, NET.next - Date.now()); NET.next = Math.max(Date.now(), NET.next) + (Date.now() < (NET.slowUntil || 0) ? 1500 : NET.gap);
+    const wait = Math.max(0, NET.next - Date.now()); NET.next = Math.max(Date.now(), NET.next) + (Date.now() < (NET.slowUntil || 0) ? 1500 : pri ? 40 : NET.gap); // today's scores and the open match go quickly
     if (wait) await new Promise(r => setTimeout(r, wait));
     try {
       const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
