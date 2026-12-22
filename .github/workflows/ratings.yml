@@ -1,0 +1,33 @@
+name: Team ratings
+on:
+  schedule:
+    - cron: '30 4 * * *'   # every night (04:30 UTC), an hour after the nightly learning
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: ratings, cancel-in-progress: false }
+jobs:
+  ratings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Update the ratings on the "ratings" branch
+        run: |
+          set -e
+          cp ratings.mjs index.html /tmp/
+          git config user.name "ratings"
+          git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin ratings > /dev/null; then
+            git fetch -q --depth 1 origin ratings
+            git checkout -q -B ratings FETCH_HEAD
+          else
+            git checkout -q --orphan ratings
+            git rm -rfq .
+          fi
+          node /tmp/ratings.mjs /tmp/index.html ratings
+          git add ratings
+          git diff --cached --quiet || { git commit -qm "Ratings $(date -u +%F)"; git push -q origin HEAD:ratings; }
