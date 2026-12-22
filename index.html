@@ -1762,6 +1762,20 @@ setInterval(() => { const t = todayStr(); if (t !== lastToday) { if (state.date 
 // ESPN's previous day (anywhere east of New York, e.g. South Africa, Europe, Asia) or next day (west of it).
 // That neighbouring day is re-checked every 5 minutes, or straight away while one of its matches in our day is on.
 state.nbDay = {};
+// ESPN's all-competitions list for a day (plus the neighbouring day, because ESPN's days run on US time), cut to
+// the matches that fall on that day in the visitor's own time zone
+async function allScoreboard(date, now) {
+  const off = -new Date(date + 'T12:00:00').getTimezoneOffset() / 60;
+  const nd = shiftDate(date, off > -5 ? -1 : 1);
+  const get = d => getJSON(`${BASE}/site/v2/sports/soccer/all/scoreboard?dates=${d.replace(/-/g, '')}&limit=500`);
+  const c = state.nbAll?.[date], hot = c && c.events.some(e => todayStr(new Date(e.date)) === date && (e.status?.type?.state === 'in' || (e.status?.type?.state === 'pre' && Math.abs(new Date(e.date) - now) < 20 * 60000)));
+  const [j, nbEv] = await Promise.all([get(date), c && !hot && now - c.at < 5 * 60000 ? c.events : get(nd).then(x => x.events || []).catch(() => c?.events || [])]);
+  state.nbAll = { [date]: { at: now, events: nbEv } };
+  if ((j.events || []).length >= 480) throw new Error('list may be cut short');
+  const seen = new Set(), evs = [...(j.events || []), ...nbEv].filter(e => !seen.has(e.id) && seen.add(e.id) && todayStr(new Date(e.date)) === date);
+  for (const e of evs) { const lg = LG_BY_NUM[(e.uid || '').match(/l:(\d+)/)?.[1]]; if (lg) state.allCov.add(lg); }
+  return evs;
+}
 function neighbourDay(lg, date, now) {
   const off = -new Date(date + 'T12:00:00').getTimezoneOffset() / 60; // hours ahead of UTC, e.g. +2 in South Africa
   const nd = shiftDate(date, off > -5 ? -1 : 1), key = lg + '/' + date;
@@ -1796,7 +1810,16 @@ async function refresh() {
   const todo = full ? LEAGUES : LEAGUES.filter(l => active(l) || busy(l));
   todo.forEach(l => state.lgAt[l.id] = now);
   if (full) state.lastFull = now;
+  // Leagues that ESPN's all-competitions list carries come from that one list (2 requests for every such league);
+  // the rest are asked one by one as before. Which leagues it carries comes from the GitHub snapshot and from this visit.
+  if (!state.allCov) { await snapReady(); state.allCov = new Set(SNAP?.covered || []); }
+  const allDay = todo.some(l => state.allCov.has(l.id)) ? await allScoreboard(reqDate, now).catch(() => null) : null;
   const results = await Promise.allSettled(todo.map(async l => {
+    if (allDay && state.allCov.has(l.id)) {
+      const events = allDay.filter(e => LG_BY_NUM[(e.uid || '').match(/l:(\d+)/)?.[1]] === l.id);
+      const lgo = SNAP?.logos?.[l.id] || state.data[l.id]?.league || {};
+      return { league: { ...l, logo: lgo.logo, logoDark: lgo.logoDark }, events };
+    }
     const [j, nb] = await Promise.all([
       getJSON(`${BASE}/site/v2/sports/soccer/${l.id}/scoreboard?dates=${state.date.replace(/-/g, '')}`),
       neighbourDay(l.id, reqDate, now),
@@ -3178,10 +3201,10 @@ function fixturesAll() {
     const today = todayStr(), from = shiftDate(today, -1), until = shiftDate(today, 14);
     const days = []; for (let d = from; d <= until; d = shiftDate(d, 1)) days.push(d);
     const bases = await Promise.allSettled(LEAGUES.map(l => getJSON(`${BASE}/site/v2/sports/soccer/${l.id}/scoreboard`)));
-    const allDays = await Promise.allSettled(days.map(d => getJSON(`${BASE}/site/v2/sports/soccer/all/scoreboard?dates=${d.replace(/-/g, '')}`)));
+    const allDays = await Promise.allSettled(days.map(d => getJSON(`${BASE}/site/v2/sports/soccer/all/scoreboard?dates=${d.replace(/-/g, '')}&limit=500`)));
     const byLg = {}, seen = new Set(), covered = {}; // covered[lg][day] – the all-competitions list had this league that day
     const add = (lg, e) => { if (!seen.has(e.id) && e.status?.type?.state === 'pre') { seen.add(e.id); (byLg[lg] = byLg[lg] || []).push(e); } };
-    allDays.forEach((r, i) => { if (r.status !== 'fulfilled') return; for (const e of r.value.events || []) {
+    allDays.forEach((r, i) => { if (r.status !== 'fulfilled' || (r.value.events || []).length >= 480) { allDays[i] = { status: 'rejected' }; return; } for (const e of r.value.events || []) {
       const lg = LG_BY_NUM[(e.uid || '').match(/l:(\d+)/)?.[1]]; if (!lg) continue;
       (covered[lg] = covered[lg] || {})[days[i]] = true; add(lg, e);
     } });
