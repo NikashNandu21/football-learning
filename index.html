@@ -1306,9 +1306,9 @@ const LEAGUES = [
   { id: 'eng.trophy',     name: 'EFL Trophy',           c: 'England' },
   { id: 'ita.super_cup',  name: 'Supercoppa Italiana',  c: 'Italy' },
   { id: 'por.taca.portugal', name: 'Taça de Portugal',  c: 'Portugal' },
-  { id: 'por.liga_cup',   name: 'Taça da Liga',         c: 'Portugal' },
-  { id: 'tur.cup',        name: 'Türkiye Kupası',       c: 'Türkiye' },
-  { id: 'egy.1',          name: 'Egyptian Premier League', c: 'Egypt' },
+  { id: 'caf.champions',  name: 'CAF Champions League', c: 'Africa' },
+  { id: 'caf.confed',     name: 'CAF Confederation Cup', c: 'Africa' },
+  { id: 'afc.champions',  name: 'AFC Champions League Elite', c: 'Asia' },
   { id: 'nga.1',          name: 'Nigeria Premier Football League', c: 'Nigeria' },
   { id: 'idn.1',          name: 'Indonesia Super League', c: 'Indonesia' },
   { id: 'uefa.europa.conf', name: 'Conference League',  c: 'Europe' },
@@ -1497,16 +1497,16 @@ const LP_SECTIONS = [
   ['England', ['eng.2', 'eng.3', 'eng.4', 'eng.fa', 'eng.league_cup', 'eng.trophy'], 'England'],
   ['🌍 More of Europe', ['por.1', 'ned.1', 'tur.1', 'sco.1', 'bel.1', 'gre.1', 'sui.1', 'aut.1', 'den.1', 'nor.1', 'rus.1']],
   ['🥈 Second divisions', ['esp.2', 'ger.2', 'ita.2', 'fra.2']],
-  ['🏆 Cups', ['esp.copa_del_rey', 'ger.dfb_pokal', 'ita.coppa_italia', 'fra.coupe_de_france', 'ita.super_cup', 'por.taca.portugal', 'por.liga_cup', 'tur.cup']],
-  ['🌍 Africa', ['rsa.1', 'egy.1', 'nga.1']],
-  ['🌏 Asia & Middle East', ['ksa.1', 'jpn.1', 'idn.1', 'aus.1']],
+  ['🏆 Cups', ['esp.copa_del_rey', 'ger.dfb_pokal', 'ita.coppa_italia', 'fra.coupe_de_france', 'ita.super_cup', 'por.taca.portugal']],
+  ['🌍 Africa', ['caf.champions', 'caf.confed', 'rsa.1', 'nga.1']],
+  ['🌏 Asia & Middle East', ['ksa.1', 'afc.champions', 'jpn.1', 'idn.1', 'aus.1']],
   ['🌎 Americas', ['usa.1', 'mex.1', 'bra.1', 'arg.1']],
 ];
 // extra words people might search for
 const LP_ALIAS = { 'eng.1': 'epl pl english', 'eng.2': 'efl', 'eng.3': 'league 1 efl third', 'eng.league_cup': 'efl cup league cup', 'eng.trophy': 'efl trophy papa johns',
   'uefa.champions': 'ucl', 'uefa.europa': 'uel', 'esp.1': 'laliga spanish', 'ger.1': 'german', 'ita.1': 'italian', 'fra.1': 'french', 'por.1': 'primeira braga benfica porto sporting',
-  'tur.1': 'turkey turkiye turkish super lig', 'tur.cup': 'turkey turkiye turkish cup', 'ita.super_cup': 'super copa supercopa italian super cup', 'por.taca.portugal': 'taca cup portugal',
-  'por.liga_cup': 'taca da liga league cup portugal', 'egy.1': 'egypt egyptian al qanah qanah', 'nga.1': 'npfl nigeria nigerian', 'idn.1': 'liga 1 indonesia indonesian bri',
+  'tur.1': 'turkey turkiye turkish super lig', 'caf.champions': 'africa egypt egyptian al ahly zamalek pyramids caf', 'caf.confed': 'africa egypt egyptian caf confederation', 'afc.champions': 'asia acl saudi al hilal al nassr', 'ita.super_cup': 'super copa supercopa italian super cup', 'por.taca.portugal': 'taca cup portugal',
+ 'nga.1': 'npfl nigeria nigerian', 'idn.1': 'liga 1 indonesia indonesian bri',
   'ned.1': 'dutch holland', 'uefa.europa.conf': 'uecl conference', 'esp.2': 'segunda hypermotion', 'ger.2': 'bundesliga 2 zweite', 'ita.2': 'serie b', 'fra.2': 'ligue 2',
   'eng.4': 'league 2 efl fourth', 'esp.copa_del_rey': 'copa del rey king cup', 'ger.dfb_pokal': 'pokal german cup', 'ita.coppa_italia': 'italian cup', 'fra.coupe_de_france': 'french cup',
   'rsa.1': 'psl dstv premiership south africa sa chiefs pirates sundowns', 'ksa.1': 'saudi roshn', 'jpn.1': 'japan j league', 'aus.1': 'a league australia', 'usa.1': 'mls america usa major league soccer',
@@ -2908,7 +2908,7 @@ async function fillTable(lg, highlight) {
   try { groups = await getTable(lg); }
   catch (err) { const t = $('tbl'); if (t) t.innerHTML = `<div class="empty">Couldn't load the table (${esc(err.message)}).</div>`; return; }
   const t = $('tbl'); if (!t) return;
-  if (!groups.length) { t.innerHTML = '<div class="empty">This is a knockout cup, so there\'s no league table.</div>'; return; }
+  if (!groups.length) { t.innerHTML = `<div class="empty">${/cup|pokal|copa|coppa|coupe|taca|trophy|fa$/i.test(lg + ' ' + (LG[lg]?.name || '')) ? 'This is a knockout cup, so there\'s no league table.' : 'Our data source doesn\'t publish a table for this league yet – scores and fixtures still work.'}</div>`; return; }
   const sv = (e, n) => e.stats.find(x => x.name === n)?.displayValue ?? '';
   const notes = new Map();
   t.innerHTML = groups.map(g => {
@@ -5223,7 +5223,7 @@ async function predPane(sel, pane) {
          return `<div class="qk"><span>${esc(k === 'D' ? 'Draw' : k === 'H' ? pr.hn : pr.an)}<small>${pr.odds ? 'bookmaker' : 'fair'} odds ${odds.toFixed(2)}</small></span></div>`;
        }).join('')}</div>
        <div class="note" style="margin-top:14px">Expected goals: <b>${esc(pr.hn)} ${pr.xg[0].toFixed(2)}</b> – <b>${pr.xg[1].toFixed(2)} ${esc(pr.an)}</b> · ${esc(pr.sources.join(' · '))}</div>`
-    : `<div class="empty">${/^(eng\.(fa|league_cup|trophy)|ita\.(super_cup|coppa_italia)|por\.(taca\.portugal|liga_cup)|tur\.cup|esp\.copa_del_rey|ger\.dfb_pokal|fra\.coupe_de_france)$/.test(sel.lg) ? 'No prediction for this cup match yet: cups have no league table, so we need bookmaker odds, and they aren\'t out yet. Check back closer to kick-off.' : 'No prediction available for this match yet (odds and table data not found).'}</div>`;
+    : `<div class="empty">${/^(eng\.(fa|league_cup|trophy)|ita\.(super_cup|coppa_italia)|por\.taca\.portugal|esp\.copa_del_rey|ger\.dfb_pokal|fra\.coupe_de_france)$/.test(sel.lg) ? 'No prediction for this cup match yet: cups have no league table, so we need bookmaker odds, and they aren\'t out yet. Check back closer to kick-off.' : 'No prediction available for this match yet (odds and table data not found).'}</div>`;
   if (pr) { fillCreator(pr, pane); keepMatch(pr, state.singlePick?.[pr.e.id] || bestBet(pr)); }
   // opened straight from a link (not from the Bets page): finish the full research in the background, then show the same
   // pick as the Bets page – or say we'd leave it, if the research didn't back any bet here
