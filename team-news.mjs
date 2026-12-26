@@ -18,6 +18,9 @@ const stat = (p, k) => { const s = (p.stats || []).find(x => x.abbreviation === 
 // one finished match, cut down to who was in each squad: { d, lg, t: { team: { xi, sub, red: { player: 1 (second yellow) | 3 (straight) } } } }
 export function slimMatch(s, g, people) {
   const out = { d: g.d, lg: g.lg, t: {} };
+  // a booking earlier in the same match, or an event that says so, makes a red card a second yellow
+  const events = (s?.keyEvents || []).map(k => [k.type?.text || '', (k.participants || k.athletesInvolved || []).map(x => x.athlete?.id || x.id)[0]]);
+  const second = id => events.some(([t, a]) => a === id && /yellow/i.test(t));
   for (const r of s?.rosters || []) {
     const id = r.team?.id, list = (r.roster || []).filter(p => p.athlete?.id);
     if (!id || !list.some(p => p.starter)) continue;
@@ -25,12 +28,18 @@ export function slimMatch(s, g, people) {
     for (const p of list) {
       const a = p.athlete, pos = p.position?.abbreviation || '';
       t[p.starter ? 'xi' : 'sub'].push(a.id);
-      if (stat(p, 'RC') > 0) t.red[a.id] = stat(p, 'YC') > 0 ? 1 : 3;
+      if (stat(p, 'RC') > 0) t.red[a.id] = stat(p, 'YC') > 0 || second(a.id) ? 1 : 3;
       if (!people[a.id] || (pos && pos !== 'SUB')) people[a.id] = [a.displayName || a.fullName || '', pos === 'SUB' ? people[a.id]?.[1] || '' : pos, a.lastName || ''];
     }
-    const L = (s.leaders || []).find(x => x.team?.id === id)?.leaders || [];
-    const top = rx => L.find(x => rx.test(x.name || ''))?.leaders?.[0]?.athlete?.id;
-    t.key = [top(/goal/i) || null, top(/assist/i) || null];
+  }
+  return out;
+}
+// each side's top scorer and main creator this season, from an upcoming match's page: { team: [scorer, creator] }
+export function keyPlayers(s, people) {
+  const out = {};
+  for (const x of s?.leaders || []) {
+    const top = rx => { const a = (x.leaders || []).find(l => rx.test(l.name || ''))?.leaders?.[0]?.athlete; if (!a?.id) return null; people[a.id] ??= [a.displayName || a.fullName || '', '', a.lastName || '']; return a.id; };
+    if (x.team?.id) out[x.team.id] = [top(/goal/i), top(/assist/i)];
   }
   return out;
 }
@@ -56,11 +65,11 @@ export function storyOf(name, last, teamNames, stories) {
 }
 
 // games: that team's earlier matches with a known squad, newest first. Returns [{ id, kind, txt, reg, key }]
-export function missing(team, fixture, games, people, stories, teamNames) {
+export function missing(team, fixture, games, people, stories, teamNames, key = []) {
   const sq = games.map(g => ({ ...g.t[team], d: g.d, lg: g.lg })), out = new Map();
   if (!sq.length) return [];
   const inSquad = (g, id) => g.xi.includes(id) || g.sub.includes(id);
-  const ids = new Set(sq.flatMap(g => [...g.xi, ...g.sub])), key = sq[0].key || [];
+  const ids = new Set(sq.flatMap(g => [...g.xi, ...g.sub]));
   const seenIdx = id => sq.findIndex(g => inSquad(g, id)); // how many matches ago the player was last in a squad
   const regular = id => { const k = seenIdx(id), before = sq.slice(k); return before.length >= 3 && before.filter(g => g.xi.includes(id)).length / before.length >= 0.6; };
   const add = (id, kind, txt) => { if (!out.has(id)) out.set(id, { id, kind, txt, reg: regular(id) ? 1 : 0, key: key[0] === id ? 'scorer' : key[1] === id ? 'creator' : '' }); };
@@ -69,7 +78,9 @@ export function missing(team, fixture, games, people, stories, teamNames) {
     if (compType(g.lg) !== type || out.has(id)) continue;
     const later = sq.slice(0, i), served = later.filter(x => compType(x.lg) === type).length;
     if (served >= len || later.some(x => compType(x.lg) === type && inSquad(x, id))) continue;
-    add(id, 'ban', served ? `sent off ${served + 1} matches ago, not back yet` : len === 1 ? 'sent off for a second yellow in the last match' : 'sent off in the last match');
+    // after one match it can be a longer ban or something else, so it only says what is known
+    if (served) add(id, 'out', `sent off ${i + 1} matches ago, not back yet`);
+    else add(id, 'ban', len === 1 ? 'sent off for a second yellow in the last match' : 'sent off in the last match');
   } });
   for (const id of ids) {
     if (out.has(id)) continue;
@@ -100,7 +111,7 @@ async function main() {
     row++; return null;
   }
   fs.mkdirSync(dir, { recursive: true });
-  const squads = read(file('squads.json'), { days: [], games: {}, people: {} }), { games, people } = squads;
+  const saved = read(file('squads.json'), {}), squads = saved.v === 2 ? saved : { v: 2, days: [], games: {}, people: {}, key: {} }, { games, people, key } = squads;
   const days = new Set(squads.days);
 
   // 1) which matches have been played (one list per day)
@@ -131,6 +142,14 @@ async function main() {
   const one = async () => { while (work.length && row < 8) { const id = work.shift(), s = await get(`${BASE}/site/v2/sports/soccer/${games[id].lg}/summary?event=${id}`); if (s) { const m = slimMatch(s, games[id], people); games[id].t = m.t; } } };
   await Promise.all([one(), one()]);
 
+  // the top scorer and creator of each team, looked up again every three days
+  for (const f of fixtures) {
+    if (f.t.every(t => now - (key[t.id]?.at || 0) < 3 * DAY)) continue;
+    const s = await get(`${BASE}/site/v2/sports/soccer/${f.lg}/summary?event=${f.id}`); if (!s) continue;
+    const k = keyPlayers(s, people);
+    for (const t of f.t) if (k[t.id]?.some(Boolean) || !key[t.id]) key[t.id] = { at: now, ids: k[t.id] || [] }; else key[t.id].at = now;
+  }
+
   // 3) injury stories of the leagues that play soon
   const stories = {};
   for (const lg of new Set(fixtures.map(f => f.lg))) {
@@ -145,14 +164,14 @@ async function main() {
       const known = (byTeam[t.id] || []).map(x => x[1]).filter(g => g.t?.[t.id] && g.d < f.ko).slice(0, PER_TEAM);
       const home = known.find(g => /\.\d$/.test(g.lg))?.lg, news = [...(stories[f.lg] || []), ...(home && home !== f.lg ? stories[home] || [] : [])].sort((a, b) => b.at - a.at);
       const names = [t.shortDisplayName, t.displayName, t.name].filter(n => n?.length > 3).map(n => n.toLowerCase());
-      return { n: known.length, out: missing(t.id, f, known, people, news, names).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
+      return { n: known.length, out: missing(t.id, f, known, people, news, names, key[t.id]?.ids).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
     };
     matches[f.id] = { h: side(f.t[0]), a: side(f.t[1]) };
   }
   const covered = Object.values(matches).filter(m => m.h.n && m.a.n).length;
   if (fixtures.length && !covered) throw new Error('no squads could be read – the previous file stays');
   // players nobody needs any more are dropped
-  const used = new Set(Object.values(games).flatMap(g => Object.values(g.t || {}).flatMap(t => [...t.xi, ...t.sub, ...(t.key || [])])));
+  const used = new Set(Object.values(games).flatMap(g => Object.values(g.t || {}).flatMap(t => [...t.xi, ...t.sub])).concat(Object.values(key).flatMap(k => k.ids)));
   for (const id of Object.keys(people)) if (!used.has(id)) delete people[id];
   fs.writeFileSync(file('squads.json'), JSON.stringify(squads));
   fs.writeFileSync(file('news.json'), JSON.stringify({ v: 1, at: new Date(now).toISOString(), matches }));
