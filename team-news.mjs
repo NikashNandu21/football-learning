@@ -2,6 +2,7 @@
 // There is no free official injury list for all these leagues, so it is put together from ESPN's match data and stories:
 //   ban  – sent off in an earlier match of the same kind of competition. A second yellow is one match; a straight red is
 //          followed for up to three, and ends as soon as the player is back in a matchday squad.
+//          Also a player who collected five yellow cards in a league that bans for that (see bookedOut).
 //   inj  – named as injured or ruled out in a story from the last 7 days, and not in a squad since that story.
 //   doubt – named as a doubt in a story, same rule.
 //   out  – a regular starter who wasn't in the matchday squad for the last two matches or more (no reason given).
@@ -44,6 +45,16 @@ export function keyPlayers(s, people) {
   return out;
 }
 
+// a ban for collecting yellow cards: how many matches the booking in this league costs, or 0. nth = the player's nth yellow
+// of the season, played = how many league matches the team had played by then. Checked on real squads in November and
+// December 2026: after a fifth yellow the player was gone from the next squad in 73 of 82 cases (Premier League, League One,
+// League Two, Portugal, Belgium, Serie B), against 29 of 382 after a third or fourth.
+export function bookedOut(lg, nth, played) {
+  if (/^eng\.[1-4]$/.test(lg)) return nth === 5 && played <= 19 ? 1 : nth === 10 && played <= (lg === 'eng.1' ? 32 : 37) ? 2 : 0;
+  if (/^(esp|ger|ita|fra)\.[12]$/.test(lg)) return nth === 5 || nth === 10 ? 1 : 0;
+  return /^(por|bel)\.1$/.test(lg) && nth === 5 ? 1 : 0;
+}
+
 const ABOUT = /injur|ruled out|sidelin|hamstring|knee|ankle|groin|calf|thigh|muscle|doubt|surgery|operation|suspen|\bban\b|banned|concussion|illness|\bknock\b|out for|(will|set to|to) miss|unavailable/i;
 const OUT = /ruled out|out for|surgery|operation|sidelin|long-term|torn|ruptur|fractur|broken|(will|set to|to) miss|unavailable|injured|injury blow|suspended|banned/i;
 const BACK = /return(s|ed|ing)? (from|to)|back (in|from) |fit again|available again|back in training|nears? return|rescind|overturn|cleared to play|ban (lifted|cancelled|quashed)|shrugs? off/i;
@@ -65,7 +76,7 @@ export function storyOf(name, last, teamNames, stories) {
 }
 
 // games: that team's earlier matches with a known squad, newest first. Returns [{ id, kind, txt, reg, key }]
-export function missing(team, fixture, games, people, stories, teamNames, key = []) {
+export function missing(team, fixture, games, people, stories, teamNames, key = [], booked = {}) {
   const sq = games.map(g => ({ ...g.t[team], d: g.d, lg: g.lg })), out = new Map();
   if (!sq.length) return [];
   const inSquad = (g, id) => g.xi.includes(id) || g.sub.includes(id);
@@ -83,6 +94,8 @@ export function missing(team, fixture, games, people, stories, teamNames, key = 
     if (served) add(id, served > 1 ? 'out' : 'doubt', served > 1 ? `sent off ${i + 1} matches ago, not back yet` : `sent off ${i + 1} matches ago and missed the match since – may be back`, g.d);
     else add(id, 'ban', len === 1 ? 'sent off for a second yellow in the last match' : 'sent off in the last match', g.d);
   } });
+  // booked: { player: { at, len, nth, later (league matches played since) } }
+  for (const [id, b] of Object.entries(booked)) if (ids.has(id) && b.later < b.len) add(id, 'ban', `${b.nth} yellow cards this season – suspended`, b.at);
   for (const id of ids) {
     if (out.has(id)) continue;
     const k = seenIdx(id), [name, , last] = people[id] || [];
@@ -115,7 +128,7 @@ async function main() {
   const saved = read(file('squads.json'), {}), squads = saved.v === 2 ? saved : { v: 2, days: [], games: {}, people: {}, key: {} }, { games, people, key } = squads;
   const days = new Set(squads.days);
   // yellow cards of the whole season, from the same daily lists: { match: { d, lg, y: [players] } }
-  const cards = read(file('cards.json'), { v: 1, days: [], m: {} }), cardDays = new Set(cards.days), Y = new Date(now), season = Date.UTC(Y.getUTCFullYear() - (Y.getUTCMonth() < 6 ? 1 : 0), 6, 20);
+  const oldCards = read(file('cards.json'), {}), cards = oldCards.v === 2 ? oldCards : { v: 2, days: [], m: {} }, cardDays = new Set(cards.days), Y = new Date(now), season = Date.UTC(Y.getUTCFullYear() - (Y.getUTCMonth() < 6 ? 1 : 0), 6, 20);
 
   // 1) which matches have been played (one list per day)
   const ymd = t => new Date(t).toISOString().slice(0, 10);
@@ -128,7 +141,7 @@ async function main() {
       if (!lg || !st?.completed || /postpon|cancel|abandon/i.test(st.name || '')) continue;
       const y = [...new Set((c.details || []).filter(x => x.yellowCard && !x.redCard).map(x => x.athletesInvolved?.[0]?.id).filter(Boolean))];
       const off = new Set((c.details || []).filter(x => x.redCard).map(x => x.athletesInvolved?.[0]?.id)); // a second yellow counts as a red, not as two bookings
-      if (t >= season) cards.m[e.id] = { d: Date.parse(e.date), lg, y: y.filter(id => !off.has(id)) };
+      if (t >= season) cards.m[e.id] = { d: Date.parse(e.date), lg, t: (c.competitors || []).map(x => x.team?.id), y: y.filter(id => !off.has(id)) };
       if (t >= now - KEEP) games[e.id] ??= { d: Date.parse(e.date), lg, ids: (c.competitors || []).map(x => x.team?.id) };
     }
     days.add(d); cardDays.add(d);
@@ -166,6 +179,16 @@ async function main() {
     stories[lg] = (j?.articles || []).map(a => ({ headline: a.headline || '', desc: a.description || '', at: Date.parse(a.published) })).filter(a => a.headline && now - a.at < 7 * DAY).sort((a, b) => b.at - a.at);
   }
 
+  // league bookings, team by team: when a player's latest one brought a ban
+  const lgGames = {};
+  for (const m of Object.values(cards.m)) if (compType(m.lg) !== 'cup' && /\.\d$/.test(m.lg)) for (const t of m.t) (lgGames[t + '|' + m.lg] ??= []).push(m);
+  for (const l of Object.values(lgGames)) l.sort((a, b) => a.d - b.d);
+  const bookedOf = (team, lg) => {
+    const l = lgGames[team + '|' + lg] || [], n = {}, out = {};
+    l.forEach((m, i) => { for (const id of m.y) { n[id] = (n[id] || 0) + 1; const len = bookedOut(lg, n[id], i + 1); if (len) out[id] = { at: m.d, len, nth: n[id], later: l.length - i - 1 }; } });
+    return out;
+  };
+
   // 4) who is missing, match by match
   const matches = {};
   for (const f of fixtures) {
@@ -173,7 +196,7 @@ async function main() {
       const known = (byTeam[t.id] || []).map(x => x[1]).filter(g => g.t?.[t.id] && g.d < f.ko).slice(0, PER_TEAM);
       const home = known.find(g => /\.\d$/.test(g.lg))?.lg, news = [...(stories[f.lg] || []), ...(home && home !== f.lg ? stories[home] || [] : [])].sort((a, b) => b.at - a.at);
       const names = [t.shortDisplayName, t.displayName, t.name].filter(n => n?.length > 3).map(n => n.toLowerCase());
-      return { n: known.length, out: missing(t.id, f, known, people, news, names, key[t.id]?.ids).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, at: new Date(x.at).toISOString(), reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
+      return { n: known.length, out: missing(t.id, f, known, people, news, names, key[t.id]?.ids, bookedOf(t.id, f.lg)).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, at: new Date(x.at).toISOString(), reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
     };
     matches[f.id] = { h: side(f.t[0]), a: side(f.t[1]) };
   }

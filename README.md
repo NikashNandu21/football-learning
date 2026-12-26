@@ -45,7 +45,7 @@ sharp move makes a bet more or less likely to land, and only added if it clearly
 
 `team-news.mjs` runs after every snapshot and writes `teamnews/news.json` on the `teamnews` branch. For every match in the
 next 5 days it lists players who are banned (sent off in an earlier match of the same kind of competition; a straight red
-is followed for up to three matches), injured (named in a story from the last 7 days and not in a squad since), or regular
+is followed for up to three matches; five yellow cards in the leagues that ban for it), injured (named in a story from the last 7 days and not in a squad since), or regular
 starters who haven't been in the matchday squad for two matches or more. The site shows the list and reads it when it opens.
 
 There is no free official injury list for these leagues, so an injury nobody has reported can still be missed.
