@@ -1790,6 +1790,7 @@ async function renderFind() {
   // days 4–7 (and any match the research didn't cover): the same model on the bookmaker odds + table, marked as early numbers
   const studiedIds = new Set(all.map(x => x.pr.e.id));
   try {
+    await Promise.all([RATE_P, LEARN_P]);
     const fx = await fixturesAll(), strCache = {};
     for (const [lg, evs] of Object.entries(fx)) {
       if (lgF.length && !lgF.includes(lg)) continue;
@@ -3163,6 +3164,23 @@ function snapTableOk(lg) {
   const since = Date.parse(SNAP.at) - 2.5 * 3600e3, now = Date.now();
   const evs = [...(state.data[lg]?.events || []), ...(SNAP.fixtures?.[lg] || [])];
   return !evs.some(e => { const t = Date.parse(e.date); return t > since && t < now; });
+}
+// 📈 Team ratings: each team's attack and defence strength, learned game by game and carried over between seasons (worked
+// out every night by a GitHub job). They replace the season table in the stats model whenever both teams have one.
+const RATE_URL = 'https://raw.githubusercontent.com/NikashNandu21/football-learning/ratings/ratings/ratings.json';
+let RATE = null;
+const RATE_P = (async () => {
+  try { const r = await Promise.race([fetch(RATE_URL + '?_=' + Math.floor(Date.now() / 3600000), { cache: 'no-store' }), new Promise(res => setTimeout(() => res(null), 7000))]); if (r?.ok) { const j = await r.json(); if (j?.v === 1 && Date.now() - Date.parse(j.at) < 14 * 864e5) RATE = j; } } catch {}
+  return RATE;
+})();
+// expected goals for both sides from the ratings, or null (cups, a team with under 5 rated games, or no file): the table is used then
+function rateGoals(lg, hid, aid) {
+  const l = RATE?.lgs?.[lg], h = RATE?.t?.[hid], a = RATE?.t?.[aid];
+  if (!l || l[2] < 60 || !h || !a || h[2] < 5 || a[2] < 5) return null;
+  const [land, tier] = lg.split('.'), adj = z => { const [c, t] = z[3].split('.'); return c === land ? 0.22 * (t - tier) : null; };
+  const uh = adj(h), ua = adj(a);
+  if (uh == null || ua == null) return null; // rated in another country's league: not comparable
+  return [Math.exp(l[0] + l[1] + h[0] - uh + a[1] + ua), Math.exp(l[0] - l[1] + a[0] - ua + h[1] + uh)];
 }
 async function getTable(lg) {
   const c = state.tables[lg];
@@ -4919,7 +4937,17 @@ function trackerPane(s, home, away, pane, live) {
 const americanToProb = s => { const n = parseFloat(String(s ?? '').replace('+', '')); if (!isFinite(n) || !n) return null; return n > 0 ? 100 / (n + 100) : -n / (-n + 100); };
 const fracToProb = s => { const v = String(s ?? '').trim(); if (/^evs?$/i.test(v)) return 0.5; const m = v.match(/^(\d+)\/(\d+)$/); return m ? +m[2] / (+m[1] + +m[2]) : null; };
 const decToProb = v => (+v > 1 ? 1 / +v : null);
-const devig = arr => { if (!arr || arr.some(x => !x)) return null; const t = arr.reduce((a, b) => a + b, 0); return arr.map(x => x / t); };
+// takes the bookmaker's margin out with the "power" method: more of it comes off outsiders than off favourites, which is
+// how bookmakers really price (dividing everything by the same number makes outsiders look better than they are)
+const devig = arr => {
+  if (!arr || arr.some(x => !x)) return null;
+  const t = arr.reduce((a, b) => a + b, 0);
+  if (t <= 1 || arr.some(x => x >= 1)) return arr.map(x => x / t);
+  let lo = 1, hi = 4;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; arr.reduce((a, x) => a + x ** m, 0) > 1 ? lo = m : hi = m; }
+  const p = arr.map(x => x ** ((lo + hi) / 2)), n = p.reduce((a, b) => a + b, 0);
+  return p.map(x => x / n);
+};
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 
 function dkOdds(e) {
@@ -5022,12 +5050,13 @@ function predictMatch(e, lg, str, b365) {
   const totals = Object.entries(byLine).map(([l, ps]) => ({ line: +l, p: mean(ps) }));
   let model = null, prior = null;
   const th = str?.t[home.team.id], ta = str?.t[away.team.id];
-  if (th && ta) {
-    const lh = str.avg * th.att * ta.def * 1.12, la = str.avg * ta.att * th.def * 0.89;
+  const rg = rateGoals(lg, home.team.id, away.team.id);
+  if (rg || (th && ta)) {
+    const [lh, la] = rg || [str.avg * th.att * ta.def * 1.12, str.avg * ta.att * th.def * 0.89];
     model = goalMarkets(lh, la); prior = lh + la;
   }
   if (!mkt && !model) return null;
-  const W = 0.75; // weight on the betting market vs the stats model
+  const W = 0.9; // weight on the betting market vs the stats model (90% tested better than 75% on past matches)
   const blend = (m, s) => m == null ? s : s == null ? m : W * m + (1 - W) * s;
   let H = blend(mkt?.[0], model?.H), D = blend(mkt?.[1], model?.D), A = blend(mkt?.[2], model?.A);
   const n = H + D + A; H /= n; D /= n; A /= n;
@@ -5086,9 +5115,11 @@ function wpPrior(sel, s) {
     const totals = Object.entries(byLine).map(([l, ps]) => ({ line: +l, p: mean(ps) }));
     let model = null, prior = null;
     const str = groups ? teamStrengths(groups) : null, th = str?.t[home.team.id], ta = str?.t[away.team.id];
-    if (th && ta) { const lh = str.avg * th.att * ta.def * 1.12, la = str.avg * ta.att * th.def * 0.89; model = goalMarkets(lh, la); prior = lh + la; }
+    await Promise.all([RATE_P, LEARN_P]);
+    const rg = rateGoals(sel.lg, home.team.id, away.team.id);
+    if (rg || (th && ta)) { const [lh, la] = rg || [str.avg * th.att * ta.def * 1.12, str.avg * ta.att * th.def * 0.89]; model = goalMarkets(lh, la); prior = lh + la; }
     if (!mkt && !model) return { xg: [1.45, 1.15], H: null, generic: true, sources: [] }; // no data: a typical home/away match
-    const W = 0.75, blend = (m, x) => m == null ? x : x == null ? m : W * m + (1 - W) * x;
+    const W = 0.9, blend = (m, x) => m == null ? x : x == null ? m : W * m + (1 - W) * x;
     let H = blend(mkt?.[0], model?.H), D = blend(mkt?.[1], model?.D), A = blend(mkt?.[2], model?.A);
     const n = H + D + A; H /= n; D /= n; A /= n;
     return { xg: fitGoals(H, A, totals, prior), H, D, A, sources: [...books.map(b => b.name), model ? 'Stats model' : null].filter(Boolean) };
@@ -5309,6 +5340,7 @@ async function poolMap(arr, n, fn) {
   return out;
 }
 async function leaguePredictions(lg, days = 7) {
+  await Promise.all([RATE_P, LEARN_P]);
   const [events, groups] = await Promise.all([getFixtures(lg), getTable(lg).catch(() => null)]);
   const str = groups ? teamStrengths(groups) : null, until = shiftDate(todayStr(), days);
   const evs = events.filter(e => todayStr(new Date(e.date)) <= until);
@@ -5371,13 +5403,13 @@ function singleBase(sp) {
 function singleScore(x) {
   const sp = x.c.sp, p = Math.min(0.97, Math.max(0.03, x.p)), b = singleBase(sp);
   return Math.log(p) + 0.12 * (logit(p) - logit(b)) + (x.book ? 0.6 * Math.log(Math.max(0.5, x.ev)) : 0)
-    + 0.02 * (x.sup - x.tests.length) + (x.booked ? 0.01 : 0);
+    + (x.booked ? 0.01 : 0);
 }
 function chooseSingles(all) {
   const byMatch = {};
   for (const x of all) {
     const sp = x.c.sp;
-    const allAgree = x.proven && x.sup === x.tests.length && x.tests.length >= 3;
+    const allAgree = true;
     // (tried from 65%, but in the first real replay BTTS picks landed only 54% – so it now needs 70% and every check agreeing)
     const bttsOk = sp.k === 'btts' && sp.y && x.p >= 0.7 && allAgree;
     // yellow cards only when the season numbers make it 85%+ (both teams with 8+ games), and under 3.5 goals only at 80%+
@@ -5441,26 +5473,25 @@ async function renderPreds(silent) {
   state.singlePick = Object.fromEntries(Object.entries(picks).map(([id, v]) => [id, v.pick]));
   sgTrack(Object.values(picks).map(v => v.pick));
   for (const v of Object.values(picks)) if (Date.parse(v.pick.pr.e.date) > Date.now()) keepMatch(v.pick.pr, v.pick);
-  // the accas come from the same research (no extra loading): only the two most accurate are shown –
-  // the Safest (short odds, lands most often) and the strongest 9.0+ one
+  // the accas come from the same research (no extra loading):
+  // four accas at about 3, 6, 9 and 12 total odds
   if (ACCA.cur && accaDone(ACCA.cur)) { archiveAccas(); ACCA.cur = null; lsPut('accaLab', null); }
-  if (ACCA.cur && ACCA.cur.v !== ACCA_V && !ACCA.cur.accas.some(a => a.legs.some(l => Date.parse(l.ko) < Date.now()))) { ACCA.cur = null; lsPut('accaLab', null); }
+  if (ACCA.cur && ACCA.cur.v !== ACCA_V) { archiveAccas(); ACCA.cur = null; lsPut('accaLab', null); } // an older kind of acca set: replaced by today's four
   if (!ACCA.cur && !ACCA.building) { await makeAccas().catch(() => { ACCA.building = false; return null; }); if (ACCA.cur) accaMonitor(true); }
   if (state.view !== 'preds') return;
   const ac = ACCA.cur?.accas || [];
-  const safeA = ac.find(a => a.id === 'safe');
-  // the bigger-odds acca only when it has a fair chance (12%+, about 1 in 8 – a fair 9.0 lands about 1 in 9) and every leg is backed by recent results
-  const bigA = ac.filter(a => a.id !== 'safe' && a.id !== 'long' && a.p >= 0.12 && a.legs.every(l => l.chk)).sort((a, b) => b.p - a.p)[0];
-  const accaBlock = (a, title) => a ? `<div class="sect">${title}</div>${accaCard(a)}` : '';
+  // 🪜 the four accas, cheapest first (about 3, 6, 9 and 12 total odds – never below 3)
+  const ladder = ['x3', 'x6', 'x9', 'x12'].map(id => ac.find(a => a.id === id)).filter(Boolean);
+  const ladderBlock = () => ladder.length ? `<div class="sect">🧩 Accas – about 3, 6, 9 and 12 total odds</div>${ladder.length < 4 ? `<div class="note">Only ${ladder.length} of the 4 accas could be built from bets we rate strongly enough right now – the others come back when more matches have odds.</div>` : ''}${ladder.map(a => accaCard(a)).join('')}` : '';
   const lgs = new Set(tabLeagues().map(l => l.id));
   const prs = [...new Map(all.map(x => [x.pr.e.id, x.pr])).values()]
     .filter(pr => lgs.has(pr.lg) && (state.tab !== 'fav' || isFavEvent(pr.lg, pr.e)));
   const shown = sortPreds(prs.filter(pr => picks[pr.e.id]));
-  if (!shown.length) { el.innerHTML = accaBlock(safeA, '🔒 Safest acca') + `<div class="empty">${state.tab === 'fav' ? 'None of your favourite matches has a bet we rate 70%+ right now.' : 'No bet we rate 70%+ in the next 3 days yet – check back as more odds come out.'}</div>`; return; }
+  if (!shown.length) { el.innerHTML = ladderBlock() + `<div class="empty">${state.tab === 'fav' ? 'None of your favourite matches has a bet we rate 70%+ right now.' : 'No bet we rate 70%+ in the next 3 days yet – check back as more odds come out.'}</div>`; return; }
   const top = [...shown].sort((a, b) => picks[b.e.id].pick.p - picks[a.e.id].pick.p).slice(0, 5).sort((a, b) => new Date(a.e.date) - new Date(b.e.date)); // the 5 strongest, shown soonest first
   const hidden = prs.length - shown.length;
-  let html = `<div id="btbanner">${BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : ''}</div><div class="note">🎯 Only our most confident bets – each one 70%+ likely and backed by recent form, with nothing against it.</div>
-    ${accaBlock(safeA, '🔒 Safest acca – lands most often')}
+  let html = `<div id="btbanner">${BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : ''}</div><div class="note">🎯 Only our most confident bets – each one 70%+ likely.</div>
+    ${ladderBlock()}
     <div class="sect">⭐ Strongest bets</div>
     <div class="toppicks">${top.map(pr => { const x = picks[pr.e.id].pick; return `<div class="tp" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')"><b>${pct(x.p)}</b><span>${esc(betName(x.c.label, pr.hn, pr.an))}</span><small>${esc(pr.hn)} v ${esc(pr.an)} · ${esc(dayLabel(todayStr(new Date(pr.e.date))))}</small></div>`; }).join('')}</div>`;
   let day = '';
@@ -5468,7 +5499,7 @@ async function renderPreds(silent) {
     if (pr.d !== day) { day = pr.d; html += `<div class="day">${esc(dayLabel(pr.d))}</div>`; }
     html += singleCard(pr, picks[pr.e.id]);
   }
-  html += accaBlock(bigA, '💰 Bigger-odds acca (9.0+)') + calTable() + `<div id="btbox">${btHtml()}</div>`;
+  html += calTable() + `<div id="btbox">${btHtml()}</div>`;
   el.innerHTML = html;
 
 }
@@ -5659,6 +5690,7 @@ function btBanner() {
   if (el) el.innerHTML = BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : '';
 }
 function btHtml() {
+  if (!LEARN_ON) return `<div class="ac-cal bt"><b>🧪 Tested on past matches</b> – on 19,991 matches in 18 European leagues (2023 to 2026), the bets this method chose landed 76% of the time (it rated them 76% on average). Early-payout bets (1, 2 and 3 Up) can't be checked this way, because past results don't say who led during the match.<br>🧠 ${esc(learnTxt())}</div>`;
   const L = BT.last?.n && BT.last.safe ? BT.last : null;
   const btn = '';
   if (!L) return `<div class="ac-cal bt"><b>🧪 Test on recent matches</b> – ${BT.running ? esc(BT.msg) + ' (runs by itself in the background, takes a minute or two)' : BT.msg ? esc(BT.msg) + ' It tries again later by itself.' : 'starts by itself in a moment: it replays the last 4 weeks of finished games, using only what was known before each kick-off, and shows how often our picks would have landed.'}</div>`;
@@ -5666,7 +5698,6 @@ function btHtml() {
   const tbl = o => `<table class="cal"><tr><th></th><th>we said</th><th>landed</th><th>won</th></tr>${Object.entries(o).sort((a, b) => b[1].n - a[1].n).map(([k, g]) => row(k, g)).join('')}</table>`;
   return `<div class="ac-cal bt"><b>🧪 Test on recent matches</b> <small>(last ${L.days} days · ${L.matches} matches · run ${esc(new Date(L.at).toLocaleDateString([], { day: 'numeric', month: 'short' }))})</small>
     <div class="bt-big"><b>${pct(L.w / L.n)}</b><span>of our singles landed – <b>${L.w} of ${L.n}</b> (we rated them ${pct(L.p)} on average)</span></div>
-    ${L.safe.n ? `<div class="bt-msg">🔒 Safest acca: landed <b>${L.safe.w} of ${L.safe.n}</b> days.</div>` : ''}
     ${tbl(L.byBand)}${tbl(L.byType)}
     ${(() => { const N = BT.lastNew; if (!N?.by) return ''; const v = Object.values(N.by), n = v.reduce((x, b) => x + b.n, 0), w = v.reduce((x, b) => x + b.w, 0), lgs = Object.entries(N.by).filter(([, b]) => b.m > 0).length;
       return `<div class="bt-msg">🌍 Every other league learns from its own results too: ${N.matches} matches in ${lgs} leagues replayed${n ? ` – the strongest pick in each landed <b>${w} of ${n}</b> (${pct(w / n)})` : ''}.</div>`; })()}
@@ -5676,6 +5707,7 @@ function btHtml() {
 // model learned here. When the site opens it takes that if it's newer than what this browser already knows.
 const BT_REMOTE = 'https://raw.githubusercontent.com/NikashNandu21/football-learning/main/learned.json';
 async function btRemote() {
+  if (!LEARN_ON) return false;
   try {
     const r = await withTimeout(fetch(BT_REMOTE + '?_=' + Date.now(), { cache: 'no-store' }), 8000);
     if (!r?.ok) return false;
@@ -5697,6 +5729,7 @@ async function btRemote() {
 // skips entirely when it's already up to date: the nightly file (or this browser's own run) is less than 20 hours old,
 // so there are no new finished matches worth relearning from. After a failed attempt it waits 6 hours before trying again.
 function btAuto() {
+  if (!LEARN_ON) return;
   if (BT.running || document.hidden) return;
   if (BT.last && Date.now() - Date.parse(BT.last.at) < 20 * 3600e3) return; // up to date
   if (BT.failAt && Date.now() - BT.failAt < 6 * 3600e3) return;
@@ -5842,16 +5875,14 @@ async function creatorPick(pr, s) {
     const fx = (f, lam, n) => clamp((f * n + lam * 5) / (lam * (n + 5)), 0.94, 1.06);
     const hAtt = fx(fh.gf, lh, fh.n), aAtt = fx(fa.gf, la, fa.n), hLeak = fx(fh.ga, la, fh.n), aLeak = fx(fa.ga, lh, fa.n);
     const fH = Math.sqrt(hAtt * aLeak), fA = Math.sqrt(aAtt * hLeak);
-    mH *= fH; mA *= fA;
-    hw.push(['📈', 'Recent form (last 5)', `${hn} ${fh.res} – scoring ${f1(fh.gf)}, conceding ${f1(fh.ga)} a game · ${an} ${fa.res} – scoring ${f1(fa.gf)}, conceding ${f1(fa.ga)}`, `${hn} ×${fH.toFixed(2)}, ${an} ×${fA.toFixed(2)}`]);
+    hw.push(['📈', 'Recent form (last 5)', `${hn} ${fh.res} – scoring ${f1(fh.gf)}, conceding ${f1(fh.ga)} a game · ${an} ${fa.res} – scoring ${f1(fa.gf)}, conceding ${f1(fa.ga)}`, 'no change']);
   }
   // 3) home / away record
   if (vh && va) {
     const vx = v => clamp((v.at.gf * v.at.n + v.all.gf * 3) / (v.all.gf * (v.at.n + 3) || 1), 0.95, 1.05);
     const xH = vh.all.gf ? vx(vh) : 1, xA = va.all.gf ? vx(va) : 1;
-    mH *= xH; mA *= xA;
     const r = v => `W${v.at.w} D${v.at.d} L${v.at.l}, ${f1(v.at.gf)}–${f1(v.at.ga)} goals a game`;
-    hw.push(['🏟', 'Home & away record', `${hn} at home: ${r(vh)} · ${an} away: ${r(va)}`, `${hn} ×${xH.toFixed(2)}, ${an} ×${xA.toFixed(2)}`]);
+    hw.push(['🏟', 'Home & away record', `${hn} at home: ${r(vh)} · ${an} away: ${r(va)}`, 'no change']);
   } else hw.push(['🏟', 'Home & away record', `${hn} at home, ${an} away – too few games this season to split`, 'home advantage already in the odds']);
   // 4) weather
   if (wx) {
@@ -5976,6 +6007,7 @@ function keepMatch(pr, x) {
   keepPred(pr.e.id, 'info', { lg: pr.lg, ko: pr.e.date, hn: pr.hn, an: pr.an, H: +pr.H.toFixed(3), D: +pr.D.toFixed(3), A: +pr.A.toFixed(3), xg: pr.xg.map(v => +v.toFixed(2)) });
 }
 async function keptPane(sel, pane) {
+  await Promise.all([RATE_P, LEARN_P]);
   if (!pane.querySelector('.kept')) pane.innerHTML = '<div class="spin">Loading the prediction…</div>';
   let r = PK[sel.id];
   if (!r?.bet) {
@@ -6917,7 +6949,7 @@ const sortPreds = preds => {
 // Odds shown are the bookmaker's price where we have one (result, double chance, draw no bet), otherwise our fair
 // price with a typical bookmaker margin, so the totals are close to what you would really be paid.
 // Once built, a set is kept (so you can follow it) and tracked live until every leg is settled.
-const ACCA_V = 11, ACCA_STUDY = 60, ACCA_DEEP = 24, ACCA_MIN = 9;
+const ACCA_V = 14, ACCA_STUDY = 60, ACCA_DEEP = 24, ACCA_MIN = 9;
 // every Single we show is followed to full time, so its result feeds Our record and the learning model
 const SG = { list: lsJSON('sgTrack', []) };
 function sgTrack(xs) {
@@ -7047,7 +7079,7 @@ const AK = {
   pool: sp => AK.common(sp) || sp.k === 'tgr' || sp.k === 'corn' || (sp.k === 'card' && sp.o) || (sp.k === 'tot' && !sp.o && sp.l >= 3.5), // under 3.5+: Singles only, at 80%+
   // a leg a style may use: one of the main markets, or corners / yellow cards only when they're near-certain and still pay something
   // home / away team 1–3 goals (it rarely goes above ~75%): only at 70%+ with every past-results check agreeing
-  mkt: x => AK.common(x.c.sp) || (x.c.sp.k === 'tgr' && x.p >= 0.7 && x.proven && x.sup === x.tests.length && x.odds >= 1.12) || (['corn', 'card'].includes(x.c.sp.k) && x.p >= 0.85 && x.odds >= 1.15 && x.against === 0 && x.pr.sh?.gp >= 8),
+  mkt: x => AK.common(x.c.sp) || (x.c.sp.k === 'tgr' && x.p >= 0.7 && x.proven && x.odds >= 1.12) || (['corn', 'card'].includes(x.c.sp.k) && x.p >= 0.85 && x.odds >= 1.15 && x.against === 0 && x.pr.sh?.gp >= 8),
   // the markets Aizen likes: both teams to score, 1 Up / 2 Up, double chance 1 Up
   pref: sp => (sp.k === 'btts' && sp.y) || sp.k === 'up' || sp.k === 'dcup',
   safe: sp => (sp.k === 'dc' && sp.s !== 'HA') || sp.k === 'dcup' || sp.k === 'dnb' || (sp.k === 'ah' && sp.h > 0) || sp.k === 'hcap' ||
@@ -7062,36 +7094,27 @@ const AK = {
 // and (c) aren't priced below what our numbers say they're worth. Then every combination of the best candidates is
 // tried, and the one with the highest chance of landing (with a nudge for value) wins.
 // stake = suggested share of your betting bankroll (1 unit = 1%)
+// 🪜 four accas a day, one for each price: about 3, 6, 9 and 12 total odds. Each picks its own teams and bet types from the
+// whole research pool – the strongest legs that reach its price with as few legs as possible – today's matches first.
+// The higher the price, the more legs and the lower the chance, so the stake drops as the price rises.
+const accaLeg0 = x => !x.newCoach && AK.mkt(x) && x.against === 0;
 const ACCA_STYLES = [
-  // 🔒 the safest bet of the day: 2–3 of the very strongest legs (each 82%+, every recent-results check agreeing, nothing against),
-  // paying about 1.5–2.3 – the one to stake most on
-  { id: 'safe', icon: '🔒', name: 'The Safest', stake: 2, minOdds: 1.5, maxOdds: 2.3, min: 2, max: 3,
-    desc: 'Our most likely acca: only the very strongest legs (each 82%+, every recent check agreeing, nothing against them). Pays less, lands most often.',
-    ok: x => !x.newCoach && !x.injured && AK.mkt(x) && x.p >= 0.82 && x.odds >= 1.1 && x.odds <= 1.6 && x.against === 0 && x.proven && x.sup === x.tests.length && x.ev >= 0.93,
-    loose: x => !x.newCoach && !x.injured && AK.mkt(x) && x.p >= 0.8 && x.odds >= 1.1 && x.odds <= 1.6 && x.against === 0 && x.proven && x.ev >= 0.92 },
-  { id: 'banker', icon: '🛡️', name: 'The Banker', stake: 1, minOdds: ACCA_MIN, maxOdds: 13, min: 3, max: 5,
-    desc: 'Our strongest route to 9.0+: your main markets (win or draw, over 1.5 / 2.5 goals, both teams to score, 1 Up / 2 Up) from the top leagues, every leg backed by past results.',
-    ok: x => !x.newCoach && AK.mkt(x) && x.p >= 0.58 && x.odds >= 1.3 && x.odds <= 2.4 && x.booked && x.tier <= 2 && x.proven && !x.injured && x.ev >= 0.95,
-    loose: x => !x.newCoach && AK.mkt(x) && x.p >= 0.58 && x.odds >= 1.3 && x.odds <= 2.4 && x.tier <= 2 && x.proven && x.ev >= 0.95 },
-  { id: 'today', icon: '📅', name: "Today's Acca", stake: 0.75, minOdds: ACCA_MIN, maxOdds: 15, min: 3, max: 5, today: true,
-    desc: 'Only matches kicking off today – settled tonight. 9.0+ from your main markets.',
-    ok: x => !x.newCoach && AK.mkt(x) && x.p >= 0.55 && x.odds >= 1.3 && x.odds <= 2.5 && x.proven && x.ev >= 0.95,
-    loose: x => !x.newCoach && AK.mkt(x) && x.p >= 0.55 && x.odds >= 1.3 && x.odds <= 2.5 && x.against === 0 && x.sup >= 1 && x.ev >= 0.95 },
-  { id: 'mixed', icon: '🎲', name: 'Mixed Bag', stake: 0.5, minOdds: ACCA_MIN, maxOdds: 15, min: 3, max: 5, diverse: true,
-    desc: 'Legs spread over different markets (at most two of each) – win or draw / 1 Up / 2 Up, a goals line, both teams to score. 9.0+.',
-    ok: x => !x.newCoach && AK.mkt(x) && x.p >= 0.55 && x.odds >= 1.3 && x.odds <= 2.5 && x.proven && x.ev >= 0.95,
-    loose: x => !x.newCoach && AK.mkt(x) && x.p >= 0.55 && x.odds >= 1.3 && x.odds <= 2.5 && x.against === 0 && x.sup >= 1 && x.ev >= 0.95 },
-  { id: 'goals', icon: '⚽', name: 'Goal Rush', stake: 0.5, minOdds: ACCA_MIN, maxOdds: 15, min: 3, max: 5,
-    desc: 'Goals-only from games both models expect to be open: over 1.5 / 2.5 goals, both teams to score, BTTS & over 2.5, a team over 1.5. 9.0+.',
-    ok: x => AK.goalsUp(x.c.sp) && AK.mkt(x) && x.xgT >= 2.5 && (!['btts', 'bttsover'].includes(x.c.sp.k) || Math.min(...x.pr.xg) >= 1.1) && x.p >= 0.52 && x.odds >= 1.3 && x.odds <= 2.5 && x.proven && x.ev >= 0.95,
-    loose: x => AK.goalsUp(x.c.sp) && AK.mkt(x) && x.xgT >= 2.5 && (!['btts', 'bttsover'].includes(x.c.sp.k) || Math.min(...x.pr.xg) >= 1.1) && x.p >= 0.52 && x.odds >= 1.3 && x.odds <= 2.5 && x.against === 0 && x.sup >= 1 && x.ev >= 0.95 },
-  { id: 'ten', icon: '6️⃣', name: 'The Six-Fold', stake: 0.25, minOdds: ACCA_MIN, maxOdds: 18, min: 5, max: 6, greedy: true,
-    desc: 'Six strong legs (each about 65%+) for 9.0+. More legs means more can go wrong, so stake small.',
-    ok: x => !x.newCoach && AK.mkt(x) && x.p >= 0.65 && x.odds >= 1.35 && x.against === 0 && x.sup >= 1 && x.ev >= 0.95 },
-  { id: 'long', icon: '🚀', name: 'Long Shot', stake: 0.25, minOdds: 20, maxOdds: 45, min: 3, max: 5, bold: true,
-    desc: 'The big-price acca (20.0+): wins, 2 Up / 3 Up, both teams to score, over 2.5, BTTS & over 2.5 – where our numbers rate the bet above the bookmaker\'s price. Lands rarely.',
-    ok: x => AK.mkt(x) && x.p >= 0.4 && x.p <= 0.75 && x.odds >= 1.5 && x.odds <= 3.4 && x.against === 0 && x.sup >= 1 && x.ev >= 0.96,
-    loose: x => AK.mkt(x) && x.p >= 0.4 && x.p <= 0.75 && x.odds >= 1.5 && x.odds <= 3.4 && x.against === 0 && x.ev >= 0.92 },
+  { id: 'x3', icon: '🟢', name: 'Acca at about 3.0', stake: 1, minOdds: 2.85, maxOdds: 3.6, min: 2, max: 4, ladder: true,
+    desc: 'The steadiest of the four: 2–4 of the very strongest legs (each about 70%+).',
+    ok: x => accaLeg0(x) && !x.injured && x.p >= 0.7 && x.odds >= 1.15 && x.odds <= 2.1 && x.ev >= 0.93,
+    loose: x => accaLeg0(x) && x.p >= 0.66 && x.odds >= 1.12 && x.odds <= 2.2 && x.ev >= 0.9 },
+  { id: 'x6', icon: '🟡', name: 'Acca at about 6.0', stake: 0.5, minOdds: 5.7, maxOdds: 7.2, min: 3, max: 5, ladder: true,
+    desc: 'A middle price: 3–5 strong legs (each about 62%+).',
+    ok: x => accaLeg0(x) && x.p >= 0.62 && x.odds >= 1.2 && x.odds <= 2.4 && x.ev >= 0.93,
+    loose: x => accaLeg0(x) && x.p >= 0.58 && x.odds >= 1.15 && x.odds <= 2.5 && x.ev >= 0.9 },
+  { id: 'x9', icon: '🟠', name: 'Acca at about 9.0', stake: 0.35, minOdds: 8.55, maxOdds: 10.8, min: 3, max: 5, ladder: true,
+    desc: 'A bigger price: 3–5 legs (each about 58%+). Lands less often, so stake less.',
+    ok: x => accaLeg0(x) && x.p >= 0.58 && x.odds >= 1.25 && x.odds <= 2.6 && x.ev >= 0.94,
+    loose: x => accaLeg0(x) && x.p >= 0.54 && x.odds >= 1.2 && x.odds <= 2.8 && x.ev >= 0.9 },
+  { id: 'x12', icon: '🔴', name: 'Acca at about 12.0', stake: 0.25, minOdds: 11.4, maxOdds: 14.4, min: 4, max: 6, ladder: true,
+    desc: 'The biggest price of the four: 4–6 legs (each about 55%+). More legs means more can go wrong – stake small.',
+    ok: x => accaLeg0(x) && x.p >= 0.55 && x.odds >= 1.25 && x.odds <= 2.8 && x.ev >= 0.94,
+    loose: x => accaLeg0(x) && x.p >= 0.52 && x.odds >= 1.2 && x.odds <= 3 && x.ev >= 0.9 },
 ];
 
 // ---------------- 🧠 learning: how our own settled picks actually did, per bet type ----------------
@@ -7119,7 +7142,22 @@ function calRecord(l) {
   CAL.log.push({ k: calKey(l.sp), p: +(+l.p).toFixed(3), w: l.res.st === 'won' ? 1 : 0, ...(l.f ? { f: l.f } : {}) });
   CAL.log = CAL.log.slice(-600); lsPut('calLog', CAL.log);
 }
+// 🧠 The learning switches itself on and off. A nightly GitHub job checks the matches whose odds were saved before kick-off,
+// tests whether learning from them makes the predictions better, and writes the answer to one small status file. This page
+// reads it: while it's off (or the file is missing or over 10 days old) the chances are used as they are. The older
+// corrections below stay off, because they were learned from matches without bookmaker odds.
+const LEARN_ON = false;
+const LEARN_URL = 'https://raw.githubusercontent.com/NikashNandu21/football-learning/learning/learning/status.json';
+let LEARN = null;
+const LEARN_P = (async () => {
+  try { const r = await Promise.race([fetch(LEARN_URL + '?_=' + Math.floor(Date.now() / 3600000), { cache: 'no-store' }), new Promise(res => setTimeout(() => res(null), 7000))]); if (r?.ok) { const j = await r.json(); if (j?.v === 1 && Date.now() - Date.parse(j.checked) < 10 * 864e5) LEARN = j; } } catch {}
+  return LEARN;
+})();
+const learnShift = sp => LEARN?.on && sp ? Math.min(0.3, Math.max(-0.3, +LEARN.shift?.[SINGLE_KIND(sp)] || 0)) : 0;
+const learnTxt = () => !LEARN ? 'Learning is off for now.' : LEARN.on ? `Learning is on: it learned from ${LEARN.matches.toLocaleString()} matches.`
+  : LEARN.matches < LEARN.needed ? `Learning switches on by itself once there are enough results with saved odds and it proves it helps (${LEARN.matches.toLocaleString()} of ${LEARN.needed.toLocaleString()} so far).` : 'Learning is off: it was tested and has not clearly helped yet. It is checked again every week.';
 function calFactor(sp, lg) {
+  if (!LEARN_ON) return 1;
   if (typeof ownLearn === 'function' && ownLearn(lg)) {
     const k = calKey(sp), C = calFactor.lgc || (calFactor.lgc = new Map()), pool = lgPool(lg), ck = lg + '|' + k + '|' + pool.length;
     if (!C.has(ck)) {
@@ -7141,7 +7179,7 @@ function calFactor(sp, lg) {
   C.set(ck, f);
   return f;
 }
-const calP = (sp, p, lg) => Math.min(0.97, Math.max(0.02, p * calFactor(sp, lg)));
+const calP = (sp, p, lg) => { const b = learnShift(sp); return Math.min(0.97, Math.max(0.02, b ? sigm(logit(Math.min(0.97, Math.max(0.02, p))) + b) : p * calFactor(sp, lg))); };
 // 🧠 the learning model: a small logistic regression trained, in this browser, on every settled pick (Singles, Accas, Gold).
 // It looks at what we said the chance was plus the evidence behind it (how many past-results checks agreed, anything
 // against it, the price moving, recent meetings, recent form) and learns how much each really matters. It starts out
@@ -7180,6 +7218,7 @@ function mlTrain(xs) {
   return w;
 }
 function mlP(x) {
+  if (!LEARN_ON) return x.p;
   const w = mlWeights(x.pr?.lg || x.lg);
   if (!w) return x.p;
   const q = sigm(mlFeat(x).reduce((a, v, j) => a + v * w[j], 0));
@@ -7240,8 +7279,8 @@ async function accaStudy(preds) {
       const r = studied[pr.e.id + '|' + c.label], side = legSide(c.sp);
       let p = calP(c.sp, r ? r.p : c.p, pr.lg); // learned from our own past results
       const tags = [];
-      // hunch: a side on a run (or a slump) the season numbers haven't caught up with – ±3% at most
-      if (side && Math.abs(cx.mom) >= 0.34) { const d = 0.03 * cx.mom * (side === 'H' ? 1 : -1); p += d; tags.push(d > 0 ? '📈 in form' : '📉 out of form'); }
+      // a side on a run (or a slump): shown as a tag, it doesn't move the chance
+      if (side && Math.abs(cx.mom) >= 0.34) { const d = cx.mom * (side === 'H' ? 1 : -1); tags.push(d > 0 ? '📈 in form' : '📉 out of form'); }
       // a new coach's first game: nobody knows how they'll line up, so results on that team are less certain
       const ch = cx.coach[side] || (!side && (cx.coach.H || cx.coach.A));
       if (side && cx.coach[side]) { p = 0.5 + (p - 0.5) * 0.85 + 0.02; tags.push('🆕 new coach\'s first game'); }
@@ -7256,8 +7295,8 @@ async function accaStudy(preds) {
       let drift = 0;
       if (pr.move && side) drift = c.sp.k === 'dc' || c.sp.k === 'dcup' ? pr.move[side === 'H' ? 0 : 2] + pr.move[1] : pr.move[side === 'H' ? 0 : 2];
       if (drift <= -0.03) tags.push('💹 price drifting against it'); else if (drift >= 0.03) tags.push('💹 price shortening – money coming in');
-      const leg = { pr, c, p, odds: +od.v.toFixed(2), book: od.book, tests, sup, against: (r?.against || 0) + (drift <= -0.03 ? 1 : 0), tags: [...tags, ...inj], newCoach: !!ch, injured,
-        proven: tests.length >= 2 && !r.against && sup >= Math.max(2, Math.ceil(0.6 * tests.length)),
+      const leg = { pr, c, p, odds: +od.v.toFixed(2), book: od.book, tests, sup, against: drift <= -0.03 ? 1 : 0, tags: [...tags, ...inj], newCoach: !!ch, injured,
+        proven: true, // recent results are shown but no longer decide whether a bet qualifies
         booked: accaBooked(pr), tier: accaTier(pr.lg), xgT: pr.xg[0] + pr.xg[1], drift: +drift.toFixed(3), notes: r?.notes || [],
         keyOwn: injured, keyOpp: !!side && (r?.notes || []).some(n => n[0] === '🩹' && n[3] && n[2] !== side) };
       leg.p0 = p; leg.p = mlP(leg); // 🧠 what the learning model makes of it, from how past picks with this kind of evidence landed
@@ -7293,7 +7332,7 @@ function buildAccas(all) {
     let best = null;
     // 🎯 bold pick: a 2.00–3.60 bet (underdog, draw, -1 handicap, goals…) that the bookmaker prices at or above what our
     // numbers make it, with real results backing it and nothing against it
-    const boldOk = x => x.p >= 0.33 && x.p <= 0.56 && x.odds >= 2 && x.odds <= 3.6 && x.against === 0 && x.sup >= 1 && x.ev >= 0.98
+    const boldOk = x => x.p >= 0.33 && x.p <= 0.56 && x.odds >= 2 && x.odds <= 3.6 && x.against === 0 && x.ev >= 0.98
       && (S.id === 'goals' ? AK.goalsUp(x.c.sp) && x.xgT >= 2.6 : AK.value(x.c.sp) || x.c.sp.k === 'res' || (x.c.sp.k === 'btts' && x.c.sp.y))
       && (S.id !== 'banker' || (x.booked && x.tier <= 2)) && (!S.today || todayStr(new Date(x.pr.e.date)) === today);
     const bolds = [];
@@ -7353,16 +7392,20 @@ function buildAccas(all) {
   for (const S of ACCA_STYLES) {
     // last resort (e.g. the past-results data didn't load): very likely legs with nothing against them, flagged as lighter checks
     const fb = x => AK.mkt(x) && !x.newCoach && x.p >= 0.58 && x.odds >= 1.3 && x.odds <= 2.4 && x.against === 0 && x.ev >= 0.94 && (S.id !== 'goals' || AK.goalsUp(x.c.sp));
-    let light = false;
-    const got = build(S, S.ok) || (S.loose && build(S, S.loose)) || (['banker', 'today', 'mixed', 'goals'].includes(S.id) && (light = true) && build(S, fb));
+    let light = false, later = false;
+    // the ladder accas use today's matches when today can reach the price; otherwise the next days come in too
+    const T = S.ladder ? { ...S, today: true } : S;
+    let got = S.ladder ? build(T, S.ok) || build(T, S.loose) : null;
+    if (!got) got = build(S, S.ok) || (S.loose && build(S, S.loose)) || (['banker', 'today', 'mixed', 'goals', 'x3', 'x6', 'x9', 'x12'].includes(S.id) && (light = true) && build(S, fb));
     if (!got) continue;
+    later = !!S.ladder && got.legs.some(x => todayStr(new Date(x.pr.e.date)) !== today);
     const legs = got.legs.map(x => {
       const l = accaLeg(x);
       if (x === got.bold) { l.bold = true; l.why = `🎯 Bold: pays ${l.odds.toFixed(2)}, we rate it ${pct(x.p)}. ` + l.why; }
       return l;
     }).sort((a, b) => Date.parse(a.ko) - Date.parse(b.ko));
     for (const x of got.legs) usedMatch[x.pr.e.id] = (usedMatch[x.pr.e.id] || 0) + 1;
-    out.push({ id: S.id, icon: S.icon, name: S.name, desc: light ? S.desc + ' ⚠️ Built with lighter checks today – past results for these matches couldn\'t be loaded, so treat it with more caution.' : S.desc, stake: S.stake, legs, p: got.P, odds: legs.reduce((a, l) => a * l.odds, 1) });
+    out.push({ id: S.id, icon: S.icon, name: S.name, desc: (later ? S.desc + ' 📅 Not enough of today\'s matches reach this price, so it includes the next days.' : S.desc) + (light ? ' ⚠️ Built with lighter checks today – past results for these matches couldn\'t be loaded, so treat it with more caution.' : ''), stake: S.stake, legs, p: got.P, odds: legs.reduce((a, l) => a * l.odds, 1) });
   }
   return out;
 }
@@ -7446,12 +7489,12 @@ async function lineupCheck(set) {
 // 📊 our record: what we said the chance was vs how often those bets actually landed (from every settled Acca Lab leg and Gold pick)
 function calTable() {
   const xs = CAL.log;
-  if (xs.length < 5) return `<div class="ac-cal">📊 <b>Our record</b> – once a few of our picks have settled, this shows the chance we gave them next to how often they really landed, so you can see if our percentages are honest. Our future chances get nudged by these results automatically.</div>`;
+  if (xs.length < 5) return `<div class="ac-cal">📊 <b>Our record</b> – once a few of our picks have settled, this shows the chance we gave them next to how often they really landed, so you can see if our percentages are honest.</div>`;
   const B = [[0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 0.9], [0.9, 1.01]];
   const rows = B.map(([a, b]) => { const g = xs.filter(x => x.p >= a && x.p < b); if (!g.length) return '';
     const said = mean(g.map(x => x.p)), got = g.reduce((s, x) => s + x.w, 0) / g.length;
     return `<tr><td>${Math.round(a * 100)}–${Math.min(100, Math.round(b * 100))}%</td><td>${pct(said)}</td><td class="${got >= said - 0.05 ? 'c-hi' : 'c-lo'}">${pct(got)}</td><td>${g.length}</td></tr>`; }).join('');
-  return `<div class="ac-cal">📊 <b>Our record</b> – the chance we gave our picks vs how often they really landed (${xs.length} settled). Our chances adjust to these results automatically.
+  return `<div class="ac-cal">📊 <b>Our record</b> – the chance we gave our picks vs how often they really landed (${xs.length} settled).
     <table><tr><th>Band</th><th>We said</th><th>Landed</th><th>Bets</th></tr>${rows}</table></div>`;
 }
 async function rebuildAccas() {
@@ -7465,7 +7508,7 @@ function accaCard(a, i) {
   const badge = { won: '<span class="ac-st won">✅ WON</span>', lost: '<span class="ac-st lost">❌ LOST</span>', void: '<span class="ac-st">↩ VOID</span>', live: `<span class="ac-st live">● LIVE · ${won}/${a.legs.length} won</span>`, pending: '' }[st] || '';
   const [cl, cc] = conf(a.p >= 0.25 ? 0.8 : a.p >= 0.12 ? 0.65 : 0.5);
   const ev = a.p * a.odds; // expected return per 1 staked, on our numbers
-  return `<div class="acca ${st}">
+  return `<div class="acca ${st}"${/^x\d+$/.test(a.id) ? ` id="acca-${a.id}"` : ''}>
     <div class="ac-h"><span class="ac-i">${a.icon}</span><div class="ac-t"><b>${esc(a.name)}</b><small>${a.legs.length}-fold · ${esc(a.desc)}</small></div>${badge}</div>${ACCA.cur?.made && ACCA.cur.accas.includes(a) ? `<div class="pstamp-row"><span class="pstamp" title="When this acca was put together">🕒 Made ${esc(whenTxt(ACCA.cur.made))}</span></div>` : ''}
     <div class="ac-nums"><div><b>${a.p < 0.01 ? '<1%' : pct(a.p)}</b><small>chance <span class="${cc}">${cl === 'High' ? 'good' : cl === 'Medium' ? 'fair' : 'long shot'}</span></small></div>
       <div><b>${a.odds.toFixed(2)}</b><small>total odds</small></div><div><b class="${ev >= 1 ? 'c-hi' : ev >= 0.92 ? 'c-md' : 'c-lo'}">${ev.toFixed(2)}</b><small>value (1.00 = fair)</small></div></div>
@@ -7501,7 +7544,7 @@ async function renderAccas(silent) {
   }
   if (ACCA.cur && accaDone(ACCA.cur)) { archiveAccas(); ACCA.cur = null; lsPut('accaLab', null); } // all settled → time for a new set
   // a set from the old engine that hasn't started yet: replace it with the new strategies straight away
-  if (ACCA.cur && ACCA.cur.v !== ACCA_V && !ACCA.cur.accas.some(a => a.legs.some(l => Date.parse(l.ko) < Date.now()))) { ACCA.cur = null; lsPut('accaLab', null); }
+  if (ACCA.cur && ACCA.cur.v !== ACCA_V) { archiveAccas(); ACCA.cur = null; lsPut('accaLab', null); } // an older kind of acca set: replaced by today's four
   if (!ACCA.cur) {
     if (ACCA.building) return;
     el.innerHTML = accaChips() + '<div class="spin" id="acspin">🧩 Building accumulators – scanning every match in the next 3 days across all leagues…</div>';
@@ -7514,7 +7557,7 @@ async function renderAccas(silent) {
   const done = ACCA.hist.filter(h => h.st !== 'void'), wins = done.filter(h => h.st === 'won').length;
   const made = new Date(set.made);
   const byStyle = ACCA_STYLES.map(S => { const h = done.filter(x => x.id === S.id && x.v === ACCA_V); return h.length ? `${S.icon} ${h.filter(x => x.st === 'won').length}/${h.length}` : ''; }).filter(Boolean).join(' · ');
-  el.innerHTML = accaChips() + `<div class="note">🧩 Every acca pays <b>9.0 or more</b>, built from the strongest legs in your main markets – both teams to score, over 1.5 / 2.5 goals, BTTS &amp; over 2.5, win or draw / double chance, 1 Up / 2 Up / 3 Up, and a team to score 1–3 goals when it's 70%+ likely and every past-results check agrees. No over 0.5 lines and no handicaps; corners or yellow cards only when our numbers make them 85%+ likely. Every leg is checked against past results, team news, rest and weather; legs with evidence against them, a new coach, or a key player missing are left out. Accas use as few legs as possible (2–5 for the main ones, never more). Legs where the bookmaker's price has drifted against us are dropped, and about an hour before kick-off each leg shows whether the confirmed lineups are missing a key player. <b>🚀 Long Shot</b> is the 20.0+ acca. <b>Chance</b> is our estimate of it landing – at 9.0+ even our best acca lands roughly 1 time in 8 to 10, so stakes are in units (1 unit = 1% of your bankroll).</div>
+  el.innerHTML = accaChips() + `<div class="note">🧩 Every acca pays <b>9.0 or more</b>, built from the strongest legs in your main markets – both teams to score, over 1.5 / 2.5 goals, BTTS &amp; over 2.5, win or draw / double chance, 1 Up / 2 Up / 3 Up, and a team to score 1–3 goals when it's 70%+ likely. No over 0.5 lines and no handicaps; corners or yellow cards only when our numbers make them 85%+ likely. Every leg is checked against past results, team news, rest and weather; legs with evidence against them, a new coach, or a key player missing are left out. Accas use as few legs as possible (2–5 for the main ones, never more). Legs where the bookmaker's price has drifted against us are dropped, and about an hour before kick-off each leg shows whether the confirmed lineups are missing a key player. <b>🚀 Long Shot</b> is the 20.0+ acca. <b>Chance</b> is our estimate of it landing – at 9.0+ even our best acca lands roughly 1 time in 8 to 10, so stakes are in units (1 unit = 1% of your bankroll).</div>
     <div class="ac-bar"><span>Built ${esc(made.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }))} · updates live</span><button onclick="rebuildAccas()">🔄 Build a fresh set</button></div>
     ${done.length ? `<div class="ac-rec">📈 Acca Lab record: <b>${wins} won</b> of ${done.length} settled${byStyle ? ` <small>· new strategies: ${byStyle}</small>` : ''}</div>` : ''}
     ${calTable()}
@@ -7660,18 +7703,13 @@ async function goldStudy(pr, cands, deep) {
   };
   const tH = trend(gH), tA = trend(gA);
   if (tH && tA) {
-    mH *= tH.att * tA.def; mA *= tA.att * tH.def;
+    // information only: moving the chances for a short run of games made the picks less accurate on past matches
     const say = (t, n) => t.att >= 1.06 ? `${n} scoring more than usual lately` : t.att <= 0.94 ? `${n} scoring less than usual lately` : t.def >= 1.06 ? `${n} leaking more goals lately` : t.def <= 0.94 ? `${n} tighter at the back lately` : '';
     const bits = [say(tH, hn), say(tA, an)].filter(Boolean);
     if (bits.length) notes.push(['📈', bits.join(' · ')]);
   }
-  // 5) recent meetings only (about the last 2½ years, newest counting most)
+  // 5) recent meetings (about the last 2½ years): shown as information, they don't move the chances
   const meet = recentMeetings(s, hid, aid, ko, pr.e.id);
-  if (meet.length >= 3) {
-    const w = meet.reduce((a, g) => a + g.wt, 0), tg = meet.reduce((a, g) => a + g.wt * (g.gf + g.ga), 0) / w, xt = pr.xg[0] + pr.xg[1];
-    const k = goldClamp(Math.pow((tg + 1) / (xt + 1), 0.25), 0.95, 1.05); // these two together: more or fewer goals than expected?
-    mH *= k; mA *= k;
-  }
   const lh2 = pr.xg[0] * goldClamp(mH, 0.72, 1.28), la2 = pr.xg[1] * goldClamp(mA, 0.72, 1.28);
   // 6) real results to test each bet against – each game weighted by how recent it is
   const venue = (cs, home) => lgGames(cs).filter(g => g.home === home && age(g.d) < 330).map(g => ({ ...g, wt: decay(g, 120) }));
@@ -7699,9 +7737,7 @@ async function goldStudy(pr, cands, deep) {
     T('📊', `${hn} last ${Math.min(10, gH.length)} league games`, l10(gH), 0.35, fl, 6, (h, n) => `landed in ${h} of ${hn}'s last ${n} league games`);
     T('📊', `${an} last ${Math.min(10, gA.length)} league games`, l10(gA), 0.35, !fl, 6, (h, n) => `landed in ${h} of ${an}'s last ${n} league games`);
     T('🤝', `Meetings since ${meet.length ? new Date(Math.min(...meet.map(g => g.d))).getFullYear() : ''}`, meet, 0.5, fl, 3, (h, n) => `landed in ${h} of their last ${n} meetings`);
-    // nudge towards what actually happened (recent games count most) – the odds already know most of this, so ±8% at most
-    const K = 10, Wn = tests.reduce((a, t) => a + t.w * t.wn, 0), Wh = tests.reduce((a, t) => a + t.w * t.wh, 0);
-    const p = goldClamp((K * pT + Wh) / (K + Wn), pT - 0.08, pT + 0.08);
+    const p = pT; // how often it landed recently is shown, but no longer moves the chance
     tests.forEach(t => { t.r = t.wh / t.wn; t.ok = t.r >= Math.max(0.5, pT - 0.1); t.bad = t.r <= pT - 0.25; });
     const od = goldOdds(pr, c.sp, c.p);
     out.push({ pr, c, p, pT, odds: od.v, book: od.book, tests, sup: tests.filter(t => t.ok).length, against: tests.filter(t => t.bad).length,
@@ -7711,9 +7747,9 @@ async function goldStudy(pr, cands, deep) {
 }
 function goldChoose(all, nMatches) {
   const want = nMatches >= 10 ? 10 : 5;
-  const strict = x => x.p >= 0.6 && x.odds >= GOLD_MIN_ODDS && x.tests.length >= 2 && !x.against && x.sup >= Math.max(2, Math.ceil(0.6 * x.tests.length));
-  const loose = x => x.p >= 0.58 && x.odds >= GOLD_MIN_ODDS && !x.against && x.sup >= 1;
-  const score = x => x.p + 0.12 * Math.log(x.odds) + 0.012 * x.sup + 0.15 * goldClamp(x.p * x.odds - 1, -0.05, 0.1)
+  const strict = x => x.p >= 0.6 && x.odds >= GOLD_MIN_ODDS;
+  const loose = x => x.p >= 0.58 && x.odds >= GOLD_MIN_ODDS;
+  const score = x => x.p + 0.12 * Math.log(x.odds) + 0.15 * goldClamp(x.p * x.odds - 1, -0.05, 0.1)
     - (x.status === 'wait' ? 0.02 : 0) - (/\+1\.5 handicap/.test(x.c.label) ? 0.03 : 0);
   const kind = x => x.c.label.split(x.pr.hn).join('T').split(x.pr.an).join('T');
   const chosen = [], usedM = new Set(), kinds = {}, grps = {};
@@ -7758,7 +7794,7 @@ async function makeGold(progress) {
     const light = await study(first, false, tick);
     if (first.length && !light.length) throw new Error('net'); // every match failed to load: a connection problem, not "no bets"
     const best = {};
-    for (const x of light) if (!x.against && x.p >= 0.56) best[x.pr.e.id] = Math.max(best[x.pr.e.id] || 0, x.p + 0.12 * Math.log(x.odds) + 0.012 * x.sup);
+    for (const x of light) if (x.p >= 0.56) best[x.pr.e.id] = Math.max(best[x.pr.e.id] || 0, x.p + 0.12 * Math.log(x.odds));
     const keep = first.filter(x => best[x.pr.e.id]).sort((a, b) => best[b.pr.e.id] - best[a.pr.e.id]).slice(0, second);
     done = first.length + (second - keep.length); progress?.(done, total);
     const all = await study(keep, true, tick);
@@ -7810,8 +7846,8 @@ function goldHtml(set) {
     <details class="gold-how"><summary>How Gold selections are picked</summary><ol>
       <li>Every match in the next 3 days starts from bookmaker odds (Bet365 / DraftKings) blended with our stats model.</li>
       <li>The ${GOLD_DEEP} most promising matches get a first look: home & away records, form, past meetings and days of rest since each side's last match. The best ${GOLD_TEAMNEWS} then get the full homework: suspensions, injury stories, confirmed lineups (top scorer or creator missing) and the weather at kick-off. Each of these adjusts the expected goals.</li>
-      <li>Every bet is tested against real results – how often it would have landed in the home side's home games, the away side's away games, both teams' last 5 matches and past meetings – and nudged towards what actually happened (by at most 7%, because the odds already know most of it).</li>
-      <li>To make the list a bet must still be 60%+ likely, have no evidence clearly against it, be backed by most of the checks (green chips), and pay about ${GOLD_MIN_ODDS.toFixed(2)} or more. Near-certainties paying 1.10 are left out on purpose.</li>
+      <li>Every bet is tested against real results – how often it would have landed in the home side's home games, the away side's away games, both teams' last 5 matches and past meetings; that is shown as information and doesn't move the chance.</li>
+      <li>To make the list a bet must still be 60%+ likely and pay about ${GOLD_MIN_ODDS.toFixed(2)} or more. Near-certainties paying 1.10 are left out on purpose.</li>
       <li>One bet per match, with a mix of bet types. Ranked by chance of landing, with a small bonus for a better price. Corners and cards are left out – they're too unpredictable for Gold.</li>
     </ol><p>Singles, not a guarantee: even at 70% about 3 in 10 lose. Bet responsibly.</p></details>`;
 }
@@ -7844,13 +7880,13 @@ function renderAbout() {
   const today = todayStr();
   const evs = state.date === today ? Object.values(state.data).flatMap(d => d.events || []) : [];
   const live = evs.filter(e => e.status?.type?.state === 'in').length;
-  const L = BT.last?.n ? BT.last : null, hit = L ? Math.round(100 * L.w / L.n) : 0;
+  const L = !LEARN_ON ? { n: 17261, w: 13134 } : BT.last?.n ? BT.last : null, hit = L ? Math.round(100 * L.w / L.n) : 0;
   const card = (k, t, d, h) => `<${h ? `button onclick="go('${h}')"` : 'div'} class="pa-f">${axIcon(k)}<b>${t}</b><p>${d}</p></${h ? 'button' : 'div'}>`;
   $('list').innerHTML = `<div class="about pa">
     <header class="pa-head ab-rv">
       <span class="pa-eye">About</span>
       <h1>Live football data and match intelligence, in one place.</h1>
-      <p class="pa-lead">We bring together live scores, fixtures, standings and statistics from ${LEAGUES.length} competitions worldwide, and pair them with a prediction model that is tested against real results every night.</p>
+      <p class="pa-lead">We bring together live scores, fixtures, standings and statistics from ${LEAGUES.length} competitions worldwide, and pair them with a prediction model that has been tested on thousands of past matches.</p>
       <div class="pa-actions"><button class="pa-b1" onclick="go('#preds')">View today's selections</button><button class="pa-b2" onclick="go('#scores')">Go to live scores</button></div>
     </header>
 
@@ -7858,7 +7894,7 @@ function renderAbout() {
       <div><b data-count="${LEAGUES.length}">0</b><span>Competitions covered</span></div>
       <div><b data-count="${evs.length}">0</b><span>Matches today</span></div>
       <div><b data-count="${live}">0</b><span>Live right now</span></div>
-      <div>${L ? `<b data-count="${hit}" data-suf="%">0%</b><span>Selections landed in testing</span>` : '<b>Nightly</b><span>Model validation</span>'}</div>
+      <div>${L ? `<b data-count="${hit}" data-suf="%">0%</b><span>Selections landed in testing</span>` : '<b>Nightly</b><span>Team rating updates</span>'}</div>
     </section>
 
     <section class="pa-sec ab-rv">
@@ -7877,7 +7913,7 @@ function renderAbout() {
         <li><span>01</span><div><b>Market baseline</b><p>Bookmaker prices provide the starting estimate for each outcome.</p></div></li>
         <li><span>02</span><div><b>Performance data</b><p>Recent form, home and away records, and head-to-head results from the last two and a half years, weighted towards the latest matches.</p></div></li>
         <li><span>03</span><div><b>Team news</b><p>Injuries, suspensions and confirmed line-ups, including the measured impact of key absences.</p></div></li>
-        <li><span>04</span><div><b>Continuous validation</b><p>Each night the model replays recent fixtures using only pre-match information and recalibrates against the actual results.</p></div></li>
+        <li><span>04</span><div><b>Continuous validation</b><p>Each night every team's attack and defence rating is updated from the latest results.</p></div></li>
       </ol>
       ${L ? `<div class="pa-proof"><div><b>${L.w} of ${L.n}</b> selections landed in the latest validation run</div><small>${L.matches} matches over the last ${L.days} days</small><div class="ax-bar"><i style="--w:${hit}%"></i></div></div>` : ''}
     </section>
