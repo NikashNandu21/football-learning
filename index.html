@@ -171,26 +171,6 @@
   .lx-coach small { display: block; font-size: 11px; color: var(--muted); }
   .lx-k { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); }
   @media (max-width: 640px) { .lx-grid { grid-template-columns: 1fr; } .cchip > span:last-child { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
-  .pitch { position: relative; width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 68 / 105; border-radius: 10px; overflow: hidden;
-    background: repeating-linear-gradient(0deg, #1f6b3a 0 7.14%, #237541 7.14% 14.28%); border: 2px solid rgba(255,255,255,.25); }
-  .pitch .ln { position: absolute; border: 2px solid rgba(255,255,255,.28); }
-  .pl { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; width: 74px; }
-  .pl .shirt { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 2px 4px rgba(0,0,0,.4); }
-  .pl .nm { font-size: 11px; margin-top: 3px; text-align: center; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 74px; }
-  .pl .badges { position: absolute; top: -6px; right: -14px; display: flex; gap: 1px; font-size: 10px; z-index: 2; }
-  /* player photos: round crop zoomed on the face, white inner ring + team-colour outer ring, shirt number as a tag */
-  .pl .shirt .ph { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #f4f6f9, #c4cad3); }
-  .pl .shirt .ph img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 20%; transform-origin: 50% 18%; filter: contrast(1.06) saturate(1.08); }
-  .pl .shirt .ph img.tall { object-position: 50% 8%; transform: scale(1.3); transform-origin: 50% 10%; }
-  .pl .shirt .ph img.sq { transform: scale(1.12); }
-  .pl .shirt .ph img.wide { object-position: 50% 25%; transform: scale(1.08); }
-  .pl .shirt.has-photo { width: 46px; height: 46px; border: 2px solid #fff; box-shadow: 0 0 0 2.5px var(--ring, #888), 0 4px 10px rgba(0,0,0,.55); }
-  .pl .shirt.home-c { --ring: var(--home); } .pl .shirt.away-c { --ring: var(--away); }
-  .pl .shirt.gk.home-c { --ring: #f0b429; } .pl .shirt.gk.away-c { --ring: #b36bff; }
-  .pl .shirt.has-photo .num { position: absolute; bottom: -6px; left: -9px; z-index: 2; font-size: 9.5px; line-height: 1; padding: 2px 4px; border-radius: 6px; background: var(--ring, #000); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.6); min-width: 12px; text-align: center; }
-  .pl .shirt.away-c:not(.gk).has-photo .num { color: #062312; }
-  @media (max-width: 640px) { .pl .shirt.has-photo { width: 38px; height: 38px; } }
-  .pl .shirt.has-photo + .nm { margin-top: 6px; background: rgba(8,12,18,.72); padding: 1px 6px; border-radius: 6px; font-weight: 600; text-shadow: none; }
   .chips.small button { padding: 4px 10px; font-size: 12px; }
 
   /* simplified header + navigation */
@@ -299,12 +279,6 @@
   .pc-src { font-size: 11px; color: var(--muted); margin-top: 6px; }
 
   /* substitutes headings */
-  .bench-h { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; margin-bottom: 4px; font-size: 13px; }
-  .bench-h img { width: 18px; height: 18px; object-fit: contain; }
-  .bench-h small { margin-left: auto; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .5px; }
-  .bench-h.home { background: rgba(59,140,255,.14); border-left: 3px solid var(--home); }
-  .bench-h.away { background: rgba(47,210,122,.12); border-left: 3px solid var(--away); }
-  @media (max-width: 560px) { .bench { grid-template-columns: 1fr !important; } }
 
   /* team news */
   .tn-team { background: var(--panel2); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
@@ -744,14 +718,8 @@
   .tk-banner.goal { background: var(--goal); color: #1b1600; font-size: 18px; animation: pulse .5s 4; }
   .mom { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--panel2); }
   .mom i { display: block; height: 100%; transition: width .6s; }
-  .pl .badges .yc, .pl .badges .rc { width: 7px; height: 10px; }
   .home-c { background: var(--home); color: #fff; } .away-c { background: var(--away); color: #062312; }
   .gk.home-c { background: #f0b429; color: #1b1600; } .gk.away-c { background: #b36bff; color: #fff; }
-  .bench { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; font-size: 13px; }
-  .bench ul { list-style: none; padding: 0; margin: 0; }
-  .bench li { padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
-  .bench li .n { color: var(--muted); width: 20px; text-align: right; font-variant-numeric: tabular-nums; }
-  .bench li .p { color: var(--muted); font-size: 11px; margin-left: auto; }
 
   /* table */
   table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -842,7 +810,6 @@
     .back { display: inline-block; }
   }
   @media (max-width: 560px) {
-    .pl { width: 60px; } .pl .nm { font-size: 10px; max-width: 60px; } .pl .shirt { width: 26px; height: 26px; font-size: 11px; }
     .hide-sm { display: none; }
   }
 
@@ -928,7 +895,8 @@
   .bs-days button.active { background: rgba(46,230,166,.14); border-color: rgba(46,230,166,.5); color: #b8ffe5; }
   .bs-note { margin-bottom: 8px; }
   .bs-row { cursor: pointer; }
-  .bs-row.weak { opacity: .55; }
+  .bs-band small { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 8px; }
+  .bs-hi .bs-p b { color: #4ade80; } .bs-md .bs-p b { color: #fbbf24; } .bs-lo .bs-p b { color: #f87171; }
   .bs-syn { font-size: 11px; color: var(--muted); margin-top: 4px; }
   .bs-m { display: flex; align-items: center; gap: 12px; }
   .bs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -1118,35 +1086,47 @@
   }
   .lgsel button.active { background: rgba(46,230,166,.14); border-color: rgba(46,230,166,.55); color: #b8ffe5; }
 
-  /* ===== lineups: a proper pitch, kit colours, clean player tokens ===== */
-  .lu2 { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto; }
-  .lu2-team { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--line); position: relative; overflow: hidden; }
-  .lu2-kit { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-  .lu2-team.home .lu2-kit { background: var(--hc); } .lu2-team.away .lu2-kit { background: var(--ac); }
-  .lu2-team img { width: 30px; height: 30px; object-fit: contain; }
-  .lu2-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .lu2-n b { font-family: "Space Grotesk", Inter, sans-serif; font-size: 15px; }
-  .lu2-n .lu-coach { font-size: 11.5px; color: var(--muted); }
-  .lu2-f { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; font-size: 14px; padding: 5px 10px; border-radius: 10px; letter-spacing: .02em; }
-  .lu2-team.home .lu2-f { background: color-mix(in srgb, var(--hc) 22%, transparent); border: 1px solid color-mix(in srgb, var(--hc) 55%, transparent); }
-  .lu2-team.away .lu2-f { background: color-mix(in srgb, var(--ac) 22%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 55%, transparent); }
-  .pitch.pitch2 { max-width: 480px; width: 100%; border: 0; border-radius: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08);
-    background: radial-gradient(120% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.35) 100%), repeating-linear-gradient(180deg, #1d7a45 0 6.25%, #1a6e3e 6.25% 12.5%), #1b7341; }
-  .pitch2 .pitch-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .pitch2 .pl { width: 78px; z-index: 1; }
-  .pitch2 .pl .shirt { width: 34px; height: 34px; font-size: 12.5px; font-weight: 800; font-family: "Space Grotesk", Inter, sans-serif; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 4px 10px rgba(0,0,0,.45); }
-  .pitch2 .pl .shirt.home-c { background: var(--hc); color: var(--hct); --ring: var(--hc); }
-  .pitch2 .pl .shirt.away-c { background: var(--ac); color: var(--act); --ring: var(--ac); }
-  .pitch2 .pl .shirt.gk { background: #f0b429; color: #1d1405; --ring: #f0b429; }
-  .pitch2 .pl .shirt.gk.away-c { background: #b36bff; color: #fff; --ring: #b36bff; }
-  .pitch2 .pl .shirt.has-photo { width: 46px; height: 46px; background: #e9edf2; }
-  .pitch2 .pl .shirt.has-photo .num { color: var(--hct); } .pitch2 .pl .shirt.away-c.has-photo .num { color: var(--act); }
-  .pitch2 .pl .nm, .pitch2 .pl .shirt.has-photo + .nm { margin-top: 5px; padding: 2px 7px; border-radius: 7px; background: rgba(6,10,16,.72); backdrop-filter: blur(4px); font-size: 11px; font-weight: 600; text-shadow: none; color: #f2f5f9; max-width: 82px; }
-  @media (max-width: 640px) { .pitch.pitch2 { aspect-ratio: 68 / 118; } .pitch2 .pl { width: 60px; } .pitch2 .pl .shirt { width: 26px; height: 26px; font-size: 10.5px; } .pitch2 .pl .shirt.has-photo { width: 34px; height: 34px; } .pitch2 .pl .nm, .pitch2 .pl .shirt.has-photo + .nm { margin-top: 3px; font-size: 9.5px; max-width: 60px; padding: 1px 5px; overflow: hidden; text-overflow: ellipsis; } }
+  /* ===== lineups: both teams side by side as matching rows, or one team in formation ===== */
+  .lu4 { container-type: inline-size; max-width: 600px; margin: 0 auto; border-radius: 20px; background: #10151d; border: 1px solid rgba(255,255,255,.07); overflow: hidden; }
+  .lu4-sw { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; margin: 12px; padding: 4px; border-radius: 14px; background: #0a0e14; }
+  .lu4-sw button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 11px; background: none; color: #9aa6b6; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .lu4-sw button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lu4-sw button.on { background: #232c3a; color: #fff; }
+  .lu4 .crest { width: 26px; height: 26px; padding: 3px; box-sizing: border-box; object-fit: contain; flex: none; border-radius: 50%; background: #eef2f7; } /* light disc: navy and black badges vanish on dark */
+  .lu4-v { display: none; padding: 4px 14px 18px; }
+  .lu4[data-v="both"] .v-both, .lu4[data-v="home"] .v-home, .lu4[data-v="away"] .v-away { display: block; }
+  .lu4-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+  .lu4-t { padding: 6px 0 10px; border-bottom: 3px solid var(--k); font-size: 15px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .lu4-t small { font-size: 13px; font-weight: 600; color: #9aa6b6; white-space: nowrap; }
+  .lu4 .h { --k: var(--hr); } .lu4 .a { --k: var(--ar); }
+  .lu4-g { margin: 18px 0 6px; font-size: 12.5px; font-weight: 600; color: #8794a6; }
+  .lu4-p { display: flex; align-items: center; gap: 11px; min-height: 60px; }
+  .lu4-p .tx { min-width: 0; }
+  .lu4-p b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.2; color: #f1f4f8; overflow: hidden; text-overflow: ellipsis; }
+  .lu4 .mt { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12.5px; line-height: 1.2; color: #8794a6; white-space: nowrap; }
+  .lu4 .mt .badges { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+  .lu4 .mt .yc, .lu4 .mt .rc { width: 8px; height: 11px; }
+  /* one picture tile for everyone: the face is centred and scaled by placeFace(), a plain figure stands in until there is one */
+  .lu4 .shirt { position: relative; flex: none; width: 48px; height: 48px; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, #2c3747, #1e2632); }
+  .lu4 .shirt > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #56657a; }
+  .lu4 .shirt.has-photo > svg { display: none; }
+  .lu4 .shirt img { position: absolute; max-width: none; display: block; }
+  .lu4-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px 14px; font-size: 13.5px; color: #9aa6b6; min-height: 30px; }
+  .lu4-f > b { font-size: 18px; color: #f1f4f8; }
+  .lu4-r { display: flex; justify-content: space-evenly; gap: 4px; padding: 11px 0; }
+  .lu4-x { flex: 0 1 112px; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .lu4-x .shirt { width: min(72px, 100%); height: auto; aspect-ratio: 1; border-radius: 20px; }
+  .lu4-x b { margin-top: 7px; max-width: 100%; font-size: 13px; font-weight: 600; line-height: 1.2; color: #f1f4f8; overflow: hidden; text-overflow: ellipsis; }
+  .lu4-b .lu4-p { min-height: 40px; } .lu4-b .no { flex: none; width: 24px; text-align: right; font-size: 13px; font-weight: 600; color: #8794a6; }
+  .lu4-b b { font-size: 13.5px; font-weight: 500; }
+  @media (max-width: 640px) {
+    .lu4-v { padding: 2px 12px 16px; } .lu4-2 { gap: 0 14px; } .lu4-sw { margin: 8px; } .lu4-sw button { padding: 6px 8px; font-size: 13.5px; }
+    .lu4-p { gap: 8px; min-height: 56px; } .lu4-p b { font-size: 13.5px; } .lu4-p b.long { font-size: min(12.5px, 4cqi); } .lu4 .shirt { width: 42px; height: 42px; border-radius: 13px; }
+    .lu4-x .shirt { width: min(64px, 100%); height: auto; border-radius: 18px; } .lu4-x b { font-size: 12px; } .lu4-x b.long { font-size: min(11.5px, 3.5cqi); } .lu4-r.five { gap: 2px; } .lu4-r.five b { font-size: 10.5px; letter-spacing: -.1px; } .lu4-r.five b.long { font-size: min(9.5px, 3cqi); }
+    .lu4-b .lu4-p { gap: 7px; } .lu4-b b { font-size: 12.5px; }
+  }
+  @container (max-width: 330px) { .lu4-sw .crest { display: none; } }
   .lu-badge { border-radius: 14px; }
-  .bench { gap: 12px; }
-  .bench > div { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
-  .bench li:last-child { border-bottom: 0; }
   .bt .bt-msg { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   .bt .bt-run { margin-top: 10px; }
   .bt-ban { border-color: rgba(58,160,255,.4); background: rgba(58,160,255,.08); color: #cfe3ff; }
@@ -1191,6 +1171,29 @@
     .m-odds { margin: 2px 4px -2px; }
   }
   @media (prefers-reduced-motion: reduce) { .m-live i { animation: none; } .match.m2:hover { transform: none; } }
+  /* ===== price moves ===== */
+  .om-tag { grid-column: 1 / -1; justify-self: center; margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: rgba(47,210,122,.12); color: #8fe3b4; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .om-w { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; }
+  .om-w.bad { background: rgba(255,159,67,.13); border: 1px solid rgba(255,159,67,.45); color: #ffcf9e; }
+  .om-box { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.035); }
+  .om-box summary { cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 6px; list-style: none; min-height: 28px; }
+  .om-box summary::-webkit-details-marker { display: none; }
+  .om-box summary::after { content: '▾'; margin-left: auto; color: var(--muted); } .om-box[open] summary::after { content: '▴'; }
+  .om-box p { margin: 6px 0 4px; font-size: 12.5px; color: var(--muted); }
+  .om-r { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; font-size: 13.5px; }
+  .om-r > div { min-width: 0; } .om-r small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .om-r > span { white-space: nowrap; font-variant-numeric: tabular-nums; color: #c9ced6; } .om-r > span b { color: #8fe3b4; }
+  .om-l { margin-top: 5px; line-height: 1.45; } .om-r .om-l { color: #c9ced6; } .om-l b { font-weight: 600; }
+  .om-why { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: rgba(47,210,122,.08); border: 1px solid rgba(47,210,122,.25); font-size: 13.5px; line-height: 1.5; }
+  .om-why ul { margin: 8px 0 0; padding-left: 18px; color: #c9ced6; font-size: 13px; } .om-why li { margin-top: 5px; }
+  .om-why small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; } .om-why a { text-decoration: underline; }
+  .om-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .om-t th { font-size: 11.5px; font-weight: 500; color: var(--muted); text-align: right; padding: 4px 6px; }
+  .om-t td { text-align: right; padding: 8px 6px; border-top: 1px solid var(--line); } .om-t td:first-child { text-align: left; }
+  .om-t td.om-c { color: var(--muted); font-size: 12px; white-space: nowrap; } .om-t td.om-c.up { color: #8fe3b4; } .om-t td.om-c.dn { color: #ffb877; }
+  .toast.goal.om { border-color: rgba(47,210,122,.35); border-left-color: #2fd27a; }
+  /* phone: a long league name can't push the Bets page sideways, and "10:40 AM" wraps instead of running into the position */
+  @media (max-width: 640px) { .layout { grid-template-columns: minmax(0, 1fr); } .pc-top { flex-wrap: wrap; gap: 4px 8px; } .match.m2 .m-ko { white-space: normal; line-height: 1.15; } }
   /* ===== league table v2: zone tint, hover, clear points ===== */
   #tbl table tbody tr { transition: background-color .15s; }
   #tbl table tbody tr:hover { background: rgba(255,255,255,.04); }
@@ -1552,7 +1555,7 @@ function qTeams(q, idx) {
 }
 const sqTeams = (q, idx) => qTeams(q, idx).teams.slice(0, 2);
 // ---------- ✍️ spelling: "arsnal", "tomorow", "premeir league" → the word that was meant ----------
-const Q_VOCAB = 'live scores score results result upcoming fixtures predictions prediction lineups lineup standings table tomorrow yesterday today tonight weekend finished favourites favourite alerts matches leagues league championship bundesliga premier champions europa postponed goalless monday tuesday wednesday thursday friday saturday sunday morning afternoon evening statistics stats notifications previous clear refresh about head spain spanish england english germany german italy italian france french scotland scottish portugal africa african south saudi over under corners cards double chance handicap correct clean sheet both teams ending finishing starting kicking winning leading losing behind ahead yellow report issue problem contact email website player players manager scorer scorers'.split(' ');
+const Q_VOCAB = 'live scores score results result upcoming fixtures predictions prediction lineups lineup standings table tomorrow yesterday today tonight weekend finished favourites favourite alerts risky matches leagues league championship bundesliga premier champions europa postponed goalless monday tuesday wednesday thursday friday saturday sunday morning afternoon evening statistics stats notifications previous clear refresh about head spain spanish england english germany german italy italian france french scotland scottish portugal africa african south saudi over under corners cards double chance handicap correct clean sheet both teams ending finishing starting kicking winning leading losing behind ahead yellow report issue problem contact email website player players manager scorer scorers'.split(' ');
 const Q_STOP = 'show me the all any every match matches match game games fixture fixtures what whats who whos which when where is are was were do does did at in on for of with that have has had been playing play plays played score scores scored offs kickoffs my mine please pls find get give see look search want wanna need list only just football soccer and or to there kick kickoff off time times team teams goal goals so far between this day a an i can could you u we it its from by us how many there league leagues cup cups open go take view check now then than some not yet still next'.split(' ');
 function qDist(a, b, max) { // edits between two words (a swapped pair of letters counts as one)
   if (Math.abs(a.length - b.length) > max) return 9;
@@ -1764,9 +1767,12 @@ function qCommands(q, qt) {
     else if (state.sel && state.summary && n.split(' ').length <= 4) add(ic, `${t} for this match`, 'The match you have open', () => setDTab(k));
     break;
   }
+  // 🎲 the risky bets on the Bets tab
+  const risky = !qt.teams.length && has(/\b(risky|risk|high risk|big odds|long ?shots?|outsiders?)\b/);
+  if (risky) add('🎟', 'Risky bets', 'On the Bets tab', () => qAcca('acca-risky'));
   // 🎟 the accas on the Bets tab, by their total odds ("acca 6 odds", "12 odds accumulator")
   const od = n.match(/\b(\d{1,2})(?: \d)?\s*(?:x|total|to 1)?\s*(?:odds?|accas?|accumulators?)\b|\b(?:odds?|accas?|accumulators?)\b.*?\b(\d{1,2})\b/);
-  if (!qt.teams.length && (has(/\b(accas?|accumulators?|combos?|multis?)\b/) || (od && has(/\bodds?\b/)))) {
+  if (!risky && !qt.teams.length && (has(/\b(accas?|accumulators?|combos?|multis?)\b/) || (od && has(/\bodds?\b/)))) {
     const x = od ? [3, 6, 9, 12].sort((a, b) => Math.abs(a - (od[1] || od[2])) - Math.abs(b - (od[1] || od[2])))[0] : null;
     for (const k of x ? [x] : [3, 6, 9, 12]) add('🎟', `Acca at about ${k} total odds`, 'On the Bets tab', () => qAcca(k));
   }
@@ -1843,7 +1849,7 @@ function qAcca(k) {
   go('#preds');
   const t0 = Date.now(), look = () => {
     if (state.view !== 'preds' || state.sel || Date.now() - t0 > 90000) return;
-    const el = $('acca-x' + k) || (document.querySelector('#list [id^="acca-x"]'));
+    const el = $(typeof k === 'string' ? k : 'acca-x' + k) || (document.querySelector('#list [id^="acca-x"]'));
     if (el) return el.scrollIntoView({ block: 'center', behavior: STILL.matches ? 'auto' : 'smooth' });
     setTimeout(look, 400);
   };
@@ -1851,7 +1857,7 @@ function qAcca(k) {
 }
 // ideas for the tab you're on, shown when the search bar is empty
 function qIdeas(all) {
-  const run = t => ({ run: t }), S = [['🔴', 'Live now'], ['⏱', 'Starting soon'], ['🏁', 'Finished'], ['🏆', 'Premier League today']], F = [['📅', 'Tomorrow'], ['🗓', 'This weekend'], ['🌙', 'Tomorrow after 8pm'], ['🏆', 'Champions League fixtures']],
+  const run = t => ({ run: t }), S = [['🔴', 'Live now'], ['⏱', 'Starting soon'], ['🏁', 'Finished'], ['🏆', 'Premier League today']], F = [['📅', 'Tomorrow'], ['🗓', 'This weekend'], ['🌙', 'Tomorrow after 20:00'], ['🏆', 'Champions League fixtures']],
     B = [['🎯', 'Best bet today'], ['⚽', 'Over 2.5 goals'], ['🥅', 'Both teams to score'], ['🎟', 'Accas']], M = [['📊', 'Premier League table'], ['🔔', 'Goal alerts'], ['⭐', 'Favourites']];
   const v = state.view, list = all ? [...S.slice(0, 2), ...F.slice(0, 3), ...B.slice(0, 2), ...M] : v === 'fixtures' ? [...F, M[0]] : ['preds', 'find'].includes(v) ? [...B, M[0]] : [...S, M[0]];
   return list.map(([ic, t]) => ({ ic, t, sub: '', ...run(t) }));
@@ -1863,7 +1869,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !e.ctrlKey && !
 // a table for an answer: the live one if it comes quickly, otherwise the saved one
 const sqTable = async lg => (await Promise.race([getTable(lg).catch(() => null), new Promise(r => setTimeout(() => r(null), 1200))])) || (SNAP?.tables?.[lg]?.children || []).map(ch => ({ entries: ch.standings?.entries || [] }));
 const sqStat = (e, n) => e.stats?.find(x => x.name === n)?.value;
-const sqWhen = t => { const d = new Date(t); return (todayStr(d) === todayStr() ? 'today' : todayStr(d) === shiftDate(todayStr(), 1) ? 'tomorrow' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })) + ' at ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+const sqWhen = t => { const d = new Date(t); return (todayStr(d) === todayStr() ? 'today' : todayStr(d) === shiftDate(todayStr(), 1) ? 'tomorrow' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })) + ' at ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
 // every match the site knows about for a team: today's list (live / finished) + upcoming fixtures
 async function sqTeamGames(tid) {
   const out = new Map();
@@ -1992,7 +1998,7 @@ async function teamSearch(q) {
     if (list.length) { head(list.length > 5 ? 'First matches' : 'Matches'); list.slice(0, 5).forEach(match); }
     if (teamOnly) all();
   };
-  const showBets = () => { if (!bets.length || two || cmds.some(c => c.ic === '🎟') || (qt.teams.length && !bets.some(b => b.k !== 'all')) || /\b(is|are|did|has|have) .*(winning|win|won|losing)\b/.test(n)) return; head(`Predictions – ${bsDayTxt(bets[0].day)}, soonest first`); for (const b of bets) item({ bet: b }, '🎯', BS_CAT[b.k].t, bsDayTxt(b.day) + (b.lgs.length ? ' · ' + b.lgs.map(l => LG[l].name).join(', ') : ''), ' ts-bet'); };
+  const showBets = () => { if (!bets.length || two || cmds.some(c => c.ic === '🎟') || (qt.teams.length && !bets.some(b => b.k !== 'all')) || /\b(is|are|did|has|have) .*(winning|win|won|losing)\b/.test(n)) return; head(`Predictions – ${bsDayTxt(bets[0].day)}, highest chance first`); for (const b of bets) item({ bet: b }, '🎯', BS_CAT[b.k].t, bsDayTxt(b.day) + (b.lgs.length ? ' · ' + b.lgs.map(l => LG[l].name).join(', ') : ''), ' ts-bet'); };
   cmds.forEach(c => item(c, c.ic, c.t, c.sub, ' ts-ans'));
   if (betsTab && f.ok && f.lgs.length && !f.teams.length && !f.st && !f.cond.length && !bets.length) { const d = f.date > todayStr() ? f.date : f.date ? 'today' : 'all'; item({ act: () => go(`#find/all/${d}/${f.lgs.join('+')}`) }, '🎯', `Predictions: ${f.bits.join(' · ')}`, bsDayTxt(d), ' ts-bet'); }
   ans.forEach(a => item(a, a.ic, a.t, a.sub, ' ts-ans'));
@@ -2039,7 +2045,7 @@ function teamSearchKey(ev) {
 // ---------- 🔎 smart bet search: type a bet ("over 2.5", "ova 1.5", "BTTS", "home win"…) → every prediction of that type ----------
 // Uses the same research as the Bets page (no extra requests once that's loaded) for the next 3 days, and for days 4–7
 // the same model on the bookmaker odds + table from the GitHub snapshot (no extra requests either): every match up to 7 days ahead,
-// one line per match with how likely we rate that bet, soonest kick-off first.
+// one line per match with how likely we rate that bet, highest chance first.
 const BS_LINES = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5];
 const BS_CAT = (() => {
   const c = {};
@@ -2077,6 +2083,10 @@ const BS_CAT = (() => {
   add('dcup', 'Double chance 1 Up', sp => sp.k === 'dcup', ['double chance 1 up', 'dc 1 up']);
   add('redc', 'Red card in the match', sp => sp.k === 'redc', ['red card', 'red cards', 'sending off']);
   add('cscore', 'Correct score', sp => sp.k === 'cscore', ['correct score', 'exact score', 'cs score']);
+  // the whole family: each match's likeliest line
+  add('corn', 'Corners – likeliest line per match', sp => sp.k === 'corn', ['corners', 'corner bets', 'total corners']);
+  add('card', 'Yellow cards – likeliest line per match', sp => sp.k === 'card', ['cards', 'yellow cards', 'bookings']);
+  add('fh', 'First-half goals – likeliest line per match', sp => sp.k === 'fh', ['first half', 'first half goals', 'ht goals']);
   add('all', 'Every prediction', () => true, ['all predictions', 'predictions', 'all bets', 'bets', 'tips', 'picks']);
   return c;
 })();
@@ -2138,6 +2148,7 @@ function betSearch(q) {
   // any bet type whose wording starts with / contains what was typed
   if (t && !((isO || isU) && out.length)) {
     const words = Object.values(BS_CAT).flatMap(c => c.words.map(w => [bsNorm(w), c.k]));
+    if (/^(corners|cards|first half)$/.test(t)) push({ corners: 'corn', cards: 'card' }[t] || 'fh');
     for (const [w, k] of words) if (w === t) push(k);
     if (t.length >= 2) for (const [w, k] of words) if (w.startsWith(t) || (t.length >= 4 && w.includes(t)) || (t.length >= 4 && t.includes(w) && w.length >= 3)) push(k);
   }
@@ -2150,10 +2161,42 @@ const bsUntil = () => new Date(shiftDate(todayStr(), 7) + 'T23:59:59.999').getTi
 // a results page left open past midnight moves its range on by itself
 setInterval(() => { if (state.view === 'find' && state.findDay && state.findDay !== todayStr() && !document.hidden) renderFind(); }, 60000);
 const bsDayOf = d => d === 'today' ? todayStr() : d === 'tomorrow' ? shiftDate(todayStr(), 1) : /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+// every bet type for a match, worked out from its expected goals (and both teams' season corner / card averages when known),
+// so a bet search never comes back empty just because the full research doesn't price that market
+function bsPool(pr, sh, sa) {
+  const [lh, la] = pr.xg, N = 9, out = [], add = (label, p, fam) => { if (p > 0) out.push({ label, p, fam }); };
+  let base = []; const q = { ...pr, sh, sa };
+  for (const fn of [() => candidatesFor(q, { fh: null, fa: null, h2h: null, rk: {}, sh, sa }), () => extraCands(q), () => cpExtraCands(q), () => accaExtraCands(q)]) try { base = base.concat(fn()); } catch {}
+  let rH = 0, rD = 0, rA = 0; const raw = (i, j) => pois(lh, i) * pois(la, j);
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const p = raw(i, j); if (i > j) rH += p; else if (i === j) rD += p; else rA += p; }
+  const cell = (i, j) => raw(i, j) * (i > j ? pr.H / rH : i === j ? pr.D / rD : pr.A / rA), sum = f => { let s = 0; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) if (f(i, j)) s += cell(i, j); return s; };
+  add('Draw', pr.D); add('Both teams score & over 2.5 goals', sum((i, j) => i && j && i + j > 2));
+  for (const [nm, P, d] of [[pr.hn, pr.H, (i, j) => i - j], [pr.an, pr.A, (i, j) => j - i]]) {
+    add(`${nm} to win`, P); add(`${nm} or draw`, P + pr.D);
+    add(`${nm} to win & both teams score`, sum((i, j) => d(i, j) > 0 && i && j)); add(`${nm} to win & over 2.5 goals`, sum((i, j) => d(i, j) > 0 && i + j > 2));
+    add(`${nm} to win by 2+ goals`, sum((i, j) => d(i, j) > 1)); add(`${nm} +1.5 handicap`, sum((i, j) => d(i, j) > -2));
+  }
+  let top = null; for (let i = 0; i <= 5; i++) for (let j = 0; j <= 5; j++) { const p = cell(i, j); if (!top || p > top.p) top = { i, j, p }; }
+  add(`Correct score: ${pr.hn} ${top.i}–${top.j} ${pr.an}`, top.p);
+  const lf = (lh + la) * 0.45; // about 45% of goals come before half-time
+  for (const L of [0.5, 1.5, 2.5]) { const o = poisOver(lf, L); add(`Over ${L} first-half goals`, o); add(`Under ${L} first-half goals`, 1 - o); }
+  const seen = new Set();
+  return base.concat(out).filter(c => !seen.has(c.label) && seen.add(c.label)).map(c => ({ ...c, sp: c.sp || specFromLabel(c.label, pr.hn, pr.an) })).filter(c => c.sp);
+}
+// season corner and card averages by team: from the research, plus the soonest other matches (asked for a few at a time and kept)
+const BS_STATS = new Map(), BS_NEEDS_STATS = /^(corn|card|redc)/;
+async function bsMoreStats(f, prs) {
+  if (state.bsStatsBusy || (state.bsAsked || 0) >= 120) return; // at most 120 teams a visit, so ESPN is never flooded
+  const todo = [...new Map(prs.flatMap(pr => [pr.home, pr.away].map(t => [t.team.id, { lg: pr.lg, id: t.team.id }]))).values()].filter(t => !BS_STATS.has(t.id)).slice(0, 40);
+  if (!todo.length) return;
+  state.bsStatsBusy = true; state.bsAsked = (state.bsAsked || 0) + todo.length;
+  try { await poolMap(todo, 4, async t => { BS_STATS.set(t.id, await withTimeout(teamSeasonStats(t.lg, t.id), 8000).catch(() => null)); }); } finally { state.bsStatsBusy = false; }
+  if (state.view === 'find' && !state.sel && state.find === f) { const y = scrollY; await renderFind(); scrollTo(0, y); }
+}
 async function renderFind() {
   const el = $('list'), f = state.find || { k: 'all', d: 'all' }, cat = BS_CAT[f.k] || BS_CAT.all;
   const lgF = (f.l || []).filter(x => LG[x]), lgPart = lgF.length ? ` in ${lgF.map(x => LG[x].name).join(', ')}` : '', lgSeg = lgF.length ? '/' + lgF.join('+') : '';
-  const head = `<div class="bs-head"><h2>🔎 ${esc(cat.t)}</h2><p>Our predictions${esc(lgPart)} for ${esc(bsDayTxt(f.d))}, soonest kick-off first.${lgF.length ? ` <a href="#find/${f.k}/${f.d}">Show every league</a>` : ''}</p></div>`;
+  const head = `<div class="bs-head"><h2>🔎 ${esc(cat.t)}</h2><p>Our predictions${esc(lgPart)} for ${esc(bsDayTxt(f.d))}, highest chance first.${lgF.length ? ` <a href="#find/${f.k}/${f.d}">Show every league</a>` : ''}</p></div>`;
   if (!state.study) el.innerHTML = head + '<div class="spin">🔬 Researching every match – the same checks as the Bets page…</div>';
   let all = null;
   try { all = await studyAll(); } catch {}
@@ -2172,6 +2215,7 @@ async function renderFind() {
   }
   // days 4–7 (and any match the research didn't cover): the same model on the bookmaker odds + table, marked as early numbers
   const studiedIds = new Set(all.map(x => x.pr.e.id));
+  for (const x of all) for (const [t, s] of [[x.pr.home, x.pr.sh], [x.pr.away, x.pr.sa]]) if (s) BS_STATS.set(t.team.id, s);
   try {
     await Promise.all([RATE_P, LEARN_P]);
     const fx = await fixturesAll(), strCache = {};
@@ -2183,7 +2227,7 @@ async function renderFind() {
       for (const e of far) {
         let pr = null; try { pr = predictMatch(e, lg, strCache[lg], null); } catch {}
         if (!pr) continue;
-        let cs = []; try { cs = candidatesFor(pr, { fh: null, fa: null, h2h: null, rk: {}, sh: null, sa: null }).concat(extraCands(pr)); } catch {}
+        const cs = bsPool(pr, BS_STATS.get(pr.home.team.id), BS_STATS.get(pr.away.team.id));
         for (const c of cs) {
           const sp = c.sp || specFromLabel(c.label, pr.hn, pr.an); if (!sp || !cat.f(sp)) continue;
           const p = calP(sp, c.p, lg), o = best.get(e.id);
@@ -2207,23 +2251,37 @@ async function renderFind() {
       best.set(id, { pr, c: { label, sp: specFromLabel(label, pr.hn, pr.an) }, p: Math.min(0.97, Math.max(0.03, p)), odds: 1 / Math.max(0.03, p), book: false, synth: true, early: !studiedIds.has(id) });
     }
   }
-  const rows = [...best.values()].sort((a, b) => Date.parse(a.pr.e.date) - Date.parse(b.pr.e.date) || b.p - a.p);
+  // any other bet the research didn't price for a match: the same model's own numbers, so every match is listed
+  const inRange = pr => { const t = Date.parse(pr.e.date); return t > now && t <= until && (!want || todayStr(new Date(t)) === want) && (!lgF.length || lgF.includes(pr.lg)); };
+  const prsAll = [...new Map(all.map(x => [x.pr.e.id, x.pr])).values()].filter(pr => pr.xg && inRange(pr)).sort((a, b) => Date.parse(a.e.date) - Date.parse(b.e.date));
+  for (const pr of prsAll) {
+    if (best.has(pr.e.id)) continue;
+    for (const c of bsPool(pr, BS_STATS.get(pr.home.team.id), BS_STATS.get(pr.away.team.id))) {
+      if (!cat.f(c.sp)) continue;
+      const p = calP(c.sp, c.p, pr.lg), o = best.get(pr.e.id);
+      if (!o || p > o.p) best.set(pr.e.id, { pr, c, p, odds: 1 / Math.max(0.03, p), book: false, synth: true, early: !studiedIds.has(pr.e.id) });
+    }
+  }
+  const statBet = BS_NEEDS_STATS.test(f.k), noStats = statBet ? prsAll.filter(pr => !best.has(pr.e.id)) : [];
+  if (noStats.length) setTimeout(() => bsMoreStats(f, noStats), 0);
+  const rows = [...best.values()].sort((a, b) => Math.round(b.p * 100) - Math.round(a.p * 100) || Date.parse(a.pr.e.date) - Date.parse(b.pr.e.date)); // highest chance first; the same % → soonest kick-off
   // day chips: all three days, or one of them
   const days = [...new Set(all.map(x => todayStr(new Date(x.pr.e.date))).filter(d => { const t = Date.parse(d + 'T23:59:59'); return t > now && Date.parse(d + 'T00:00:00') < until; }))].sort();
   const chip = (d, label) => `<button class="${f.d === d || (want && want === d) ? 'active' : ''}" onclick="go('#find/${f.k}/${d}${lgSeg}', true)">${esc(label)}</button>`;
   const chips = `<div class="bs-days">${chip('all', 'All 7 days')}${days.map(d => chip(d, d === todayStr() ? 'Today' : d === shiftDate(todayStr(), 1) ? 'Tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }))).join('')}</div>`;
-  const strong = rows.filter(x => x.p >= HIGH_P && !x.early).length, early = rows.filter(x => x.early).length;
-  let html = head + chips + (rows.length ? `<div class="note bs-note">${rows.length} match${rows.length > 1 ? 'es' : ''} · <b>${strong}</b> rated ${pct(HIGH_P)}+ after the full research (strong enough to bet). Lower ones are faded so they don't look like tips.${early ? ` ${early} further out ${early > 1 ? 'are' : 'is'} marked ⏳ early numbers.` : ''}</div>` : '');
-  let day = '';
+  const early = rows.filter(x => x.early).length;
+  const BAND = [[HIGH_P, `🟢 Strong – ${pct(HIGH_P)} or more`, 'hi'], [0.5, `🟡 Could go either way – 50% to ${Math.round(HIGH_P * 100) - 1}%`, 'md'], [0, '🔴 Unlikely – under 50%', 'lo']], bandOf = p => BAND.find(b => Math.round(p * 100) >= Math.round(b[0] * 100));
+  let html = head + chips + (early ? `<div class="note bs-note">⏳ ${early} match${early > 1 ? 'es haven’t' : ' hasn’t'} had the full research yet (it runs closer to kick-off), so the number can still change.</div>` : '') + (noStats.length ? `<div class="note bs-note">${noStats.length} more match${noStats.length > 1 ? 'es aren’t' : ' isn’t'} listed: we need both teams' season averages for this bet${state.bsStatsBusy || (state.bsAsked || 0) < 120 ? ', and are loading more now' : ''}.</div>` : '');
+  let band = null;
   for (const x of rows) {
-    const pr = x.pr, d = todayStr(new Date(pr.e.date));
-    if (d !== day) { day = d; html += `<div class="day">${esc(dayLabel(d))}</div>`; }
-    const [cl, cc] = conf(x.p), ours = state.singlePick?.[pr.e.id]?.c?.label === x.c.label;
-    const t = new Date(pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    html += `<div class="pcard bs-row${x.p < HIGH_P ? ' weak' : ''}${x.early ? ' early' : ''}" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
-      <div class="pc-top"><span>${esc(t)} · ${esc(LG[pr.lg]?.name || '')}</span><span class="pc-tr">${stampHtml(pr.e.id + ':bs:' + x.c.label, x.c.label, state.study?.at)}</span></div>
+    const pr = x.pr, bd = bandOf(x.p);
+    if (bd !== band) { band = bd; html += `<div class="day bs-band">${esc(bd[1])}<small>${rows.filter(r => bandOf(r.p) === bd).length}</small></div>`; }
+    const ours = state.singlePick?.[pr.e.id]?.c?.label === x.c.label;
+    const t = new Date(pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    html += `<div class="pcard bs-row bs-${bd[2]}" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
+      <div class="pc-top"><span>${esc(dayLabel(todayStr(new Date(pr.e.date))).replace(/^(\w{3})\w*,? (\d+ \w{3})\w*$/, '$1 $2'))} ${esc(t)} · ${esc(LG[pr.lg]?.name || '')}</span><span class="pc-tr">${stampHtml(pr.e.id + ':bs:' + x.c.label, x.c.label, state.study?.at)}</span></div>
       <div class="bs-m"><div class="bs-t"><b>${esc(pr.hn)} v ${esc(pr.an)}</b><span>${esc(betName(x.c.label, pr.hn, pr.an))}</span>${ours ? '<i class="bs-ours">✅ Our pick for this match</i>' : ''}</div>
-        <div class="bs-p"><b>${pct(x.p)}</b><small class="${cc}">${x.early ? (x.p >= HIGH_P ? 'Early – looks strong' : 'Early estimate') : x.p >= HIGH_P ? cl : x.p >= 0.6 ? 'Under our bar' : 'Unlikely'}</small><small>${x.synth || x.early ? 'fair odds' : x.book ? 'odds' : 'about'} ${(+x.odds).toFixed(2)}</small></div></div>${x.early ? `<div class="bs-syn">⏳ Early numbers – ${x.pr.odds ? 'bookmaker odds' : 'no bookmaker odds yet, table only'}${x.pr.odds ? ' and the table' : ''}. The full research (form, team news, past results) runs within 3 days of kick-off.</div>` : x.synth ? '<div class="bs-syn">From our expected-goals numbers (this line isn\'t in the full research)</div>' : ''}</div>`;
+        <div class="bs-p"><b>${pct(x.p)}</b><small>${x.synth || x.early ? 'fair odds' : x.book ? 'odds' : 'about'} ${(+x.odds).toFixed(2)}</small></div></div>${x.early ? `<div class="bs-syn">⏳ Early numbers – ${x.pr.odds ? 'bookmaker odds' : 'no bookmaker odds yet, table only'}${x.pr.odds ? ' and the table' : ''}. The full research (form, team news, past results) runs within 3 days of kick-off.</div>` : x.synth ? `<div class="bs-syn">${statBet ? 'From both teams’ averages this season' : 'From our expected-goals numbers'}</div>` : ''}</div>`;
   }
   if (!rows.length) html += `<div class="empty">No ${esc(cat.t.toLowerCase())} predictions for ${esc(bsDayTxt(f.d))}.<br>Try another day above, or another bet in the search bar.</div>`;
   el.innerHTML = html;
@@ -2511,7 +2569,7 @@ async function setAlertMode(next) {
   }
   localStorage.setItem('alertMode', next); localStorage.setItem('sound', state.sound ? '1' : '0'); localStorage.setItem('notify', state.notify ? '1' : '0');
   syncToggles();
-  infoToast({ off: '🔕 Goal alerts off', all: '🔔 Goal alerts on for all matches', fav: '⭐ Goal alerts for your favourites only' }[next]);
+  infoToast({ off: '🔕 Goal and price alerts off', all: '🔔 Goal alerts on for all matches, price alerts for your matches', fav: '⭐ Goal and price alerts for your favourites only' }[next]);
 }
 function syncToggles() {
   const b = $('alerts'), m = state.alertMode;
@@ -2641,8 +2699,8 @@ async function refresh() {
   const anyLive = Object.values(state.data).some(d => d.events.some(e => e.status?.type?.state === 'in'));
   if (failed < todo.length || !todo.length) state.lastOk = Date.now();
   $('status').textContent = failed && failed >= todo.length && state.lastOk
-    ? `⚠ ESPN isn't responding – showing scores from ${new Date(state.lastOk).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, retrying automatically`
-    : (failed ? `⚠ ${failed} league(s) failed · ` : '') + `Updated ${new Date().toLocaleTimeString()}` + (anyLive ? ' · LIVE' : '');
+    ? `⚠ ESPN isn't responding – showing scores from ${new Date(state.lastOk).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}, retrying automatically`
+    : (failed ? `⚠ ${failed} league(s) failed · ` : '') + `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })}` + (anyLive ? ' · LIVE' : '');
   $('status').title = `All times are shown in your time zone${TZ.zone ? `: ${TZ.zone}` : ''}`;
   const mt = $('ab-mt'); // About page counter
   if (mt && state.date === todayStr()) { const n = Object.values(state.data).reduce((a, d) => a + (d.events || []).length, 0); mt.dataset.count = n; if (mt.closest('.in')) mt.textContent = n; }
@@ -2901,7 +2959,7 @@ setInterval(() => { if (!document.hidden) updateCountdowns(); }, 1000);
 
 // ---------------- match list ----------------
 function statusText(st, e) {
-  if (st.state === 'pre') return st.name === 'STATUS_POSTPONED' ? 'Postp.' : new Date(e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).replace(/[  ]/g, ' '); // normal space so "PM" can wrap on phones
+  if (st.state === 'pre') return st.name === 'STATUS_POSTPONED' ? 'Postp.' : new Date(e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(/[  ]/g, ' '); // normal space so "PM" can wrap on phones
   if (st.state === 'in') return st.name === 'STATUS_HALFTIME' ? 'HT' : (e.status.displayClock || 'LIVE');
   return st.shortDetail || 'FT';
 }
@@ -2951,7 +3009,7 @@ function heroHtml() {
       <div class="hs${live ? ' live' : ''}"><b>${live}</b><small>${live ? '<i class="hs-dot"></i>' : ''}Live now</small></div>
       <div class="hs"><b>${evs.length}</b><small>Matches ${isToday ? 'today' : 'this day'}</small></div>
       <div class="hs"><b>${done}</b><small>Finished</small></div>
-      ${next ? `<div class="hs hs-next" onclick="openMatch('${next.lg}','${next.e.id}')"><b>${esc(new Date(next.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</b><small>Next: ${esc(nm(next))}</small></div>` : ''}
+      ${next ? `<div class="hs hs-next" onclick="openMatch('${next.lg}','${next.e.id}')"><b>${esc(new Date(next.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))}</b><small>Next: ${esc(nm(next))}</small></div>` : ''}
     </div>
     ${best}
   </section>`;
@@ -3036,7 +3094,7 @@ function matchRow(lg, e) {
     <div class="time${live ? ' live' : ''}">${starMatch(lg, e)}${live ? `<span class="m-live"><i></i>${stat}</span>` : post ? `<span class="m-ft">${stat}</span>` : `<span class="m-ko">${stat}</span>`}${rowCountdown(lg, e)}</div>
     ${team(home, 'home')}
     <div class="score${pre ? ' pre' : ''}">${pre ? 'vs' : `<span class="${post && hs > as ? 'w' : ''}">${hs}</span><em>–</em><span class="${post && as > hs ? 'w' : ''}">${as}</span>`}</div>
-    ${team(away, 'away')}${bar}${state.tab === 'fav' ? betBox(lg, e) : ''}</div>`;
+    ${team(away, 'away')}${bar}${pre ? omTag(e) : ''}${state.tab === 'fav' ? betBox(lg, e) : ''}</div>`;
 }
 // ---------- "My bet" note box (Favourites tab only): what you bet on this match, saved in this browser ----------
 const MYBETS = lsJSON('myBetNotes', {});
@@ -3256,7 +3314,7 @@ function mbStatusHtml(id) {
   const all = betStatus({ legs: legs.map(l => ({ res: { st: l.st === 'unknown' ? 'pending' : l.st } })) });
   const overall = legs.some(l => l.st === 'unknown') ? '' : { won: '<b class="mb-o won">✅ WON</b>', lost: '<b class="mb-o lost">❌ LOST</b>', void: '<b class="mb-o">↩ VOID</b>',
     live: `<b class="mb-o live">${legs.every(l => l.st === 'won' || l.html.includes(' ok')) ? '🟢 ON TRACK' : '🔴 NOT YET'}</b>`, pending: '' }[all] || '';
-  return overall + legs.map(l => l.html).join('');
+  return overall + legs.map(l => l.html).join('') + (e.status?.type?.state === 'pre' ? specs.map(x => omBetHtml(x.sp, e.id, e, hn, an)).join('') : ''); // a price moving against your bet
 }
 // ---------- My bet suggestions: as you type, offer the standard bets for this match (tap to fill in) ----------
 // Free text is always kept: anything not in the list is saved as typed and checked the same way.
@@ -3572,6 +3630,201 @@ function rateGoals(lg, hid, aid) {
   if (uh == null || ua == null) return null; // rated in another country's league: not comparable
   return [Math.exp(l[0] + l[1] + h[0] - uh + a[1] + ua), Math.exp(l[0] - l[1] + a[0] - ua + h[1] + uh)];
 }
+// 💹 Price moves: a GitHub job keeps every bookmaker price seen before kick-off. The site compares those with the price
+// right now and says so when one moves sharply, so a pick can be double-checked before betting. Without that file only the
+// opening price is known, and the same check runs on that.
+const OM_URL = 'https://raw.githubusercontent.com/NikashNandu21/football-learning/odds/history/now.json';
+const OM_DAY = 0.04, OM_OPEN = 0.05; // "sharp": the chance behind the price moved 4 points in a day, or 5 since it opened
+const OM_BET = 0.03; // a bet you may already be looking at is warned about sooner
+let OM = null, omAt = 0;
+// 🔎 Why a price moved. Two files, both optional: reasons looked up in the news and written down match by match (with links),
+// and GitHub's list of who is banned, injured or missing. A written reason always wins; the list is only a possible reason.
+const OM_WHY_URL = 'https://raw.githubusercontent.com/NikashNandu21/football-learning/why/why/why.json';
+const OM_TN_URL = 'https://raw.githubusercontent.com/NikashNandu21/football-learning/teamnews/teamnews/news.json';
+let OMW = null, OMT = null;
+const omGet = async u => { try { const r = await Promise.race([fetch(u + '?_=' + Math.floor(Date.now() / 300000), { cache: 'no-store' }), new Promise(res => setTimeout(() => res(null), 7000))]); if (r?.ok) { const j = await r.json(); if (j?.v === 1 && j.matches) return j; } } catch {} return null; };
+async function omLoad() {
+  if (Date.now() - omAt < 20 * 60000) return;
+  omAt = Date.now();
+  const extra = Promise.all([omGet(OM_WHY_URL), omGet(OM_TN_URL)]).then(([w, t]) => { OMW = w || OMW; OMT = t || OMT; });
+  try { const r = await Promise.race([fetch(OM_URL + '?_=' + Math.floor(Date.now() / 300000), { cache: 'no-store' }), new Promise(res => setTimeout(() => res(null), 7000))]); if (r?.ok) { const j = await r.json(); if (j?.v === 1 && j.matches) OM = j; } } catch {}
+  await extra;
+}
+const omTxt = x => typeof x === 'string' ? x : '';
+// which way the match itself moved: 'H' / 'A' / 'D', or 'O' / 'U' for goals (a bet's own price can move the other way)
+const omDir = m => { const flip = { H: 'A', A: 'H', O: 'U', U: 'O', HD: 'A', AD: 'H', HA: 'D' }; return m.dp > 0 ? m.k[0] : flip[m.k] || null; };
+const OM_POS = p => !p ? '' : /^G/.test(p) ? 'goalkeeper' : /^(CD|CB|LB|RB|D|LWB|RWB|SW)/.test(p) ? 'defender' : /^(F|CF|ST|S|LW|RW|LF|RF)\b/.test(p) ? 'forward' : 'midfielder';
+// { sure, text, more: [lines], src: [[name, url]], at } – never empty: when nothing is found it says exactly that
+function omWhy(id, m, hn, an) {
+  const dir = omDir(m), w = OMW?.matches?.[id];
+  if (w && w.side === dir && Date.now() - Date.parse(w.at) < 4 * 864e5 && omTxt(w.why))
+    return { sure: w.sure, text: w.why, more: (w.more || []).map(omTxt).filter(Boolean), src: (w.src || []).filter(x => safeUrl(x?.[1])), at: w.at };
+  const t = OMT && Date.now() - Date.parse(OMT.at) < 36 * 3600e3 ? OMT.matches[id] : null, outs = s => (t?.[s]?.out || []).filter(x => (x.reg || x.key) && x.kind !== 'doubt');
+  const line = x => `${x.p}${OM_POS(x.pos) ? ` (${OM_POS(x.pos)}${x.key ? `, top ${x.key}` : ''})` : ''}: ${x.kind === 'inj' ? 'injured' : x.kind === 'ban' ? 'suspended' : 'missing'}, ${x.txt}`;
+  const list = (s, n) => outs(s).slice(0, 4).map(x => `${n} – ${line(x)}`);
+  const none = m.k === 'O' || m.k === 'U' ? 'We found no team news that explains it. It can simply be a lot of money going on that side.' : `We found no team news that explains it. It can simply be a lot of money going on ${dir === 'H' ? hn : dir === 'A' ? an : 'the draw'}.`;
+  if (dir === 'H' || dir === 'A') {
+    const them = dir === 'H' ? 'a' : 'h', us = dir === 'H' ? 'h' : 'a', tn = dir === 'H' ? an : hn, un = dir === 'H' ? hn : an;
+    // only what was known before the price last changed can have moved it
+    const end = (OM?.matches?.[id]?.p?.at(-1)?.[0] || Infinity) * 1000, x = outs(them).filter(o => !o.at || Date.parse(o.at) <= end);
+    const more = [...list(them, tn), ...list(us, un)];
+    if (x.length) return { sure: 'maybe', text: `${tn} look weaker: ${x.slice(0, 3).map(o => o.p).join(', ')} ${x.length > 1 ? 'are' : 'is'} missing.`, more, src: [] };
+    return { sure: 'none', text: t?.[them]?.n ? none : `${none.split('.')[0]} yet.`, more, src: [] };
+  }
+  const more = [...list('h', hn), ...list('a', an)];
+  return { sure: 'none', text: none, more, src: [] };
+}
+const OM_SURE = { likely: 'Most likely why', part: 'Part of the reason', maybe: 'Possible reason', none: 'Why' };
+const omWhyLine = (id, m, hn, an) => { const w = omWhy(id, m, hn, an); return `<b>${OM_SURE[w.sure] || 'Possible reason'}:</b> ${esc(w.text)}`; };
+// the full story, for the match page
+function omWhyBox(id, m, hn, an) {
+  const w = omWhy(id, m, hn, an);
+  return `<div class="om-why"><div>${omWhyLine(id, m, hn, an)}</div>${w.more.length ? `<ul>${w.more.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${w.src.length ? `<small>From ${w.src.map(([n, u]) => `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}${w.at ? ` · checked ${esc(ago(w.at))}` : ''}</small>` : ''}</div>`;
+}
+// one price as [time, chances (home, draw, away), prices (home, draw, away), goal line, over chance, over price, under price]
+function omPoint(t, a) {
+  const r = devig(a.slice(0, 3).map(americanToProb)), g = devig([americanToProb(a[4]), americanToProb(a[5])]);
+  return { t, r, d: a.slice(0, 3).map(americanToDec), l: g ? a[3] : null, o: g ? g[0] : null, od: americanToDec(a[4]), ud: americanToDec(a[5]) };
+}
+const omRaw = (o, k) => { const m = o?.moneyline, t = o?.total, q = x => x?.[k]?.odds; return [q(m?.home), q(m?.draw), q(m?.away), parseFloat(String(t?.over?.[k]?.line ?? (k === 'close' ? o?.overUnder : '')).replace(/^[ou]/i, '')), q(t?.over), q(t?.under)]; };
+// every price we know for a match, oldest first: opening, saved ones, and the one on screen now
+function omSeries(id, e) {
+  const h = OM?.matches?.[id], o = e?.competitions?.[0]?.odds?.[0], out = [];
+  const open = h?.open || (o && omRaw(o, 'open'));
+  if (open) out.push(omPoint(0, open));
+  for (const p of h?.p || []) out.push(omPoint(p[0] * 1000, p.slice(1)));
+  // the match list straight from ESPN is newer than the saved prices; a copy from the snapshot isn't
+  if (o && !(h && (SNAP?.fixtures?.[h.lg] || []).includes(e))) { const n = omRaw(o, 'close'); if (n.slice(0, 3).every(Boolean) || (n[4] && n[5])) out.push(omPoint(Date.now(), n)); }
+  return out;
+}
+const omEvent = (lg, id) => (state.data[lg]?.events || []).find(x => x.id === id) || (SNAP?.fixtures?.[lg] || []).find(x => x.id === id);
+// change in chance and price for one side since it opened and over the last day (or since a given time)
+// k: 'H' | 'D' | 'A' | 'HD' | 'AD' | 'HA' | 'O' (over the goal line) | 'U'
+function omSince(s, k, from) {
+  const goals = k === 'O' || k === 'U', val = p => goals ? (p.o == null ? null : k === 'O' ? p.o : 1 - p.o) : p.r ? [...k].reduce((a, c) => a + p.r['HDA'.indexOf(c)], 0) : null;
+  const dec = p => goals ? (k === 'O' ? p.od : p.ud) : p.d['HDA'.indexOf(k[0])];
+  const ok = s.filter(p => val(p) != null), now = ok[ok.length - 1];
+  if (!now || !now.t) return null; // nothing newer than the opening price
+  const was = from ? ok.filter(p => p.t && p.t <= from).pop() : ok[0];
+  if (!was || was === now || (goals && was.l !== now.l)) return null; // a different goal line can't be compared
+  const dp = val(now) - val(was), a = dec(was), b = dec(now);
+  if (!a || !b || a.toFixed(2) === b.toFixed(2) || (k.length < 2 && (dp > 0) !== (b < a))) return null;
+  return { k, dp, from: a, to: b, now: val(now), l: now.l, since: from ? 'day' : 'open' };
+}
+// the bigger of the two windows, if it's sharp
+function omSharp(s, k, dayMin = OM_DAY, openMin = OM_OPEN) {
+  const d = omSince(s, k, Date.now() - 864e5), o = omSince(s, k), big = [d && Math.abs(d.dp) >= dayMin && d, o && Math.abs(o.dp) >= openMin && o].filter(Boolean);
+  return big[0] || null;
+}
+// a match's sharpest move, told from the side the money is on: { k, from, to, dp, since } or null
+function omMove(id, e) {
+  if (e && e.status?.type?.state !== 'pre') return null;
+  const s = omSeries(id, e);
+  if (s.length < 2) return null;
+  const all = ['H', 'D', 'A', 'O', 'U'].map(k => omSharp(s, k)).filter(m => m && m.dp > 0).sort((a, b) => b.dp - a.dp);
+  return all.find(m => 'HDA'.includes(m.k)) || all[0] || null;
+}
+const omName = (m, hn, an) => m.k === 'H' ? hn : m.k === 'A' ? an : m.k === 'D' ? 'Draw' : `${m.k === 'O' ? 'Over' : 'Under'} ${m.l} goals`;
+const omWhen = m => m.since === 'day' ? 'in the last day' : m.since === 'pick' ? 'since we picked it' : 'since it opened';
+const omTag = e => { const m = omMove(e.id, e); if (!m) return ''; const { home, away } = sides(e), n = t => t.team.shortDisplayName || t.team.displayName;
+  return `<div class="om-tag" title="${esc(`The bookmaker's price moved sharply ${omWhen(m)}`)}">💹 <b>${esc(omName(m, n(home), n(away)))}</b> ${m.from.toFixed(2)} → ${m.to.toFixed(2)}</div>`; };
+// which price tells us about this bet (null when none does, e.g. both teams to score or corners)
+function omSide(sp) {
+  if (!sp) return null;
+  if (sp.k === 'tot') return sp.o ? 'O' : 'U';
+  if (sp.k === 'line') return sp.what !== 'goals' ? null : sp.side ? (sp.o ? sp.side : null) : sp.o ? 'O' : 'U';
+  if (sp.k === 'dc') return sp.s;
+  if (sp.k === 'dcup') return sp.s + 'D';
+  return ['res', 'dnb', 'up', 'ah', 'hc', 'hcap', 'margin', 'wtn', 'wbtts', 'wover', 'cs', 'tg', 'tgr', 'first', 'htres'].includes(sp.k) && ['H', 'D', 'A'].includes(sp.s) ? sp.s : null;
+}
+// how the price behind one bet has moved: since `made` (when we picked it) if that's known, otherwise in a day / since it opened
+function omBet(sp, id, e, made) {
+  if (typeof made === 'string') made = Date.parse(made);
+  const k = omSide(sp);
+  if (!k || (e && e.status?.type?.state !== 'pre')) return null;
+  const s = omSeries(id, e), m = made && omSince(s, k, made);
+  if (m && Math.abs(m.dp) >= OM_BET) return { ...m, since: 'pick' };
+  return omSharp(s, k, OM_BET, OM_DAY);
+}
+// a warning when the price moved AGAINST a bet (a move towards it needs no action, so it says nothing)
+function omBetHtml(sp, id, e, hn, an, made) {
+  const m = omBet(sp, id, e, made);
+  if (!m || m.dp > 0) return '';
+  const what = m.k.length > 1 ? (m.k === 'HA' ? `${hn} win` : `${m.k[0] === 'H' ? hn : an} win`) : m.k === 'D' ? 'Draw' : 'HA'.includes(m.k) ? `${omName(m, hn, an)} win` : omName(m, hn, an);
+  const p = `${esc(what)} ${m.from.toFixed(2)} → ${m.to.toFixed(2)} ${omWhen(m)}`;
+  return `<div class="om-w bad">⚠️ <b>Price moved against this bet.</b> ${p}.<div class="om-l">${omWhyLine(id, m, hn, an)}</div></div>`;
+}
+// match page: opening price, a day ago and now, for home / draw / away and the goal line
+function omPanel(id, e, hn, an) {
+  const s = omSeries(id, e).filter(p => p.r), now = s[s.length - 1];
+  if (s.length < 2 || !now.t) return '';
+  const day = s.filter(p => p.t && p.t <= Date.now() - 864e5).pop(), open = s[0].t ? null : s[0], m = omMove(id, e);
+  const cols = [open && ['Opened', open], day && day !== now && ['A day ago', day], ['Now', now]].filter(Boolean);
+  if (cols.length < 2) return '';
+  const first = cols[0][1];
+  const row = (n, i) => { const d = now.r[i] - first.r[i], c = d >= OM_BET ? 'up' : d <= -OM_BET ? 'dn' : '';
+    return `<tr><td>${esc(n)}</td>${cols.map(([, p]) => `<td>${p.d[i] ? p.d[i].toFixed(2) : '–'}</td>`).join('')}<td class="om-c ${c}">${c ? (d > 0 ? '▲ more likely' : '▼ less likely') : 'steady'}</td></tr>`; };
+  return `<div class="sect">💹 Bookmaker's price</div>
+    ${m ? `<div class="note">Sharp move: <b>${esc(omName(m, hn, an))}</b> went from ${m.from.toFixed(2)} to ${m.to.toFixed(2)} ${omWhen(m)}.</div>${omWhyBox(id, m, hn, an)}` : ''}
+    <table class="om-t"><tr><th></th>${cols.map(([n]) => `<th>${n}</th>`).join('')}<th></th></tr>${[hn, 'Draw', an].map(row).join('')}</table>`;
+}
+// every upcoming match in the next 3 days with a sharp move, biggest first
+function omList(keep) {
+  const now = Date.now(), out = [];
+  const ids = new Map(Object.entries(OM?.matches || {}).map(([id, x]) => [id, x.lg]));
+  for (const x of Object.values(SNAP?.fixtures || {}).length && !OM ? Object.entries(SNAP.fixtures).flatMap(([lg, es]) => es.map(e => [e.id, lg])) : []) ids.set(...x);
+  for (const [id, lg] of ids) {
+    if (!LG[lg]) continue;
+    const e = omEvent(lg, id), ko = Date.parse(e?.date || OM?.matches?.[id]?.ko);
+    if (!e || !(ko > now && ko < now + 72 * 3600e3) || (keep && !keep(lg, e))) continue;
+    const m = omMove(id, e);
+    if (m) { const { home, away } = sides(e), n = t => t.team.shortDisplayName || t.team.displayName; out.push({ id, lg, e, m, ko, hn: n(home), an: n(away) }); }
+  }
+  return out.sort((a, b) => b.m.dp - a.m.dp);
+}
+// Bets page: the big moves in one folded line
+function omStrip() {
+  const lgs = new Set(tabLeagues().map(l => l.id)), xs = omList((lg, e) => lgs.has(lg) && (state.tab !== 'fav' || isFavEvent(lg, e)));
+  if (!xs.length) return '';
+  return `<details class="om-box"${state.omOpen ? ' open' : ''} ontoggle="state.omOpen = this.open"><summary>💹 <b>Big price moves</b><span class="sc-n">${xs.length}</span></summary>
+    <p>The bookmaker's price changed sharply. Tap a match for the full story.</p>
+    ${xs.slice(0, 12).map(x => `<div class="om-r" onclick="openMatch('${x.lg}','${x.id}','pred')"><div><b>${esc(omName(x.m, x.hn, x.an))}</b><small>${esc(x.hn)} v ${esc(x.an)} · ${esc(new Date(x.ko).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))}</small><small class="om-l">${omWhyLine(x.id, x.m, x.hn, x.an)}</small></div><span>${x.m.from.toFixed(2)} → <b>${x.m.to.toFixed(2)}</b></span></div>`).join('')}</details>`;
+}
+// 🔔 pop-up when a price moves sharply in a match you follow: a favourite, one with a "My bet" note, or one in our accas.
+// Uses the same bell as goal alerts. Each move is told once, and again only if it goes 3 points further.
+const omSeen = lsJSON('omSeen', {});
+function omToast(title, body, act) {
+  const t = document.createElement('div');
+  t.className = 'toast goal om';
+  t.innerHTML = `<button class="toast-x" aria-label="Dismiss" title="Dismiss">✕</button>💹 ${esc(title)}<small>${esc(body)}</small>`;
+  t.onclick = () => { act(); dismissToast(t); };
+  t.querySelector('.toast-x').onclick = e => { e.stopPropagation(); dismissToast(t); };
+  $('toasts').appendChild(t);
+  setTimeout(() => dismissToast(t), 12000);
+  if (state.notify) try { new Notification('💹 ' + title, { body }); } catch {}
+}
+function omAlerts() {
+  if (state.alertMode === 'off') return;
+  const legs = new Set((ACCA.cur?.accas || []).flatMap(a => a.legs.map(l => l.ev)));
+  const mine = (lg, e) => isFavEvent(lg, e) || isFavMatch(e.id) || MYBETS[e.id] || (state.alertMode === 'all' && legs.has(e.id));
+  const fresh = omList(mine).filter(x => { const o = omSeen[x.id]; return !o || o.k !== x.m.k || x.m.now - o.p >= OM_BET; });
+  for (const [id, o] of Object.entries(omSeen)) if (o.ko < Date.now()) delete omSeen[id];
+  for (const x of fresh) omSeen[x.id] = { k: x.m.k, p: +x.m.now.toFixed(3), ko: x.ko };
+  if (!fresh.length) return;
+  lsPut('omSeen', omSeen);
+  const say = x => omToast(`${omName(x.m, x.hn, x.an)} ${x.m.from.toFixed(2)} → ${x.m.to.toFixed(2)}`, `${x.hn} v ${x.an}: ${omWhy(x.id, x.m, x.hn, x.an).text}`, () => openMatch(x.lg, x.id, 'pred'));
+  if (fresh.length <= 2) fresh.forEach(say);
+  else omToast(`${fresh.length} big price moves in your matches`, fresh.slice(0, 3).map(x => `${x.hn} v ${x.an}`).join(', ') + (fresh.length > 3 ? '…' : ''), () => { state.omOpen = true; go('#preds'); });
+}
+async function omTick() {
+  const had = OM?.at;
+  await omLoad();
+  if (OM?.at !== had && ['scores', 'fixtures'].includes(state.view) && !document.activeElement?.matches?.('input, textarea, select')) renderList();
+  omAlerts();
+}
+setTimeout(omTick, 4000);
+setInterval(() => { if (!document.hidden || state.notify) omTick(); }, 5 * 60000);
+
 async function getTable(lg) {
   const c = state.tables[lg];
   if (c && Date.now() - c.at < 5 * 60000) return c.groups;
@@ -3632,7 +3885,7 @@ function renderDetail(keepScroll) {
   const sentOff = t => reds.filter(k => k.team?.id === t.team.id).map(k => `🟥 ${esc(k.participants?.[0]?.athlete?.displayName || 'Player')} ${esc(k.clock?.displayValue || '')}`).join('<br>');
   const scorers = t => goals.filter(g => g.team?.id === t.team.id).map(g =>
     `${esc(g.participants?.[0]?.athlete?.displayName || '')} ${esc(g.clock?.displayValue || '')}${/own/i.test(g.type?.text) ? ' (OG)' : /pen/i.test(g.type?.text) ? ' (P)' : ''}`).join('<br>');
-  const stText = pre ? new Date(comp.date).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const stText = pre ? new Date(comp.date).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     : live ? (st.name === 'STATUS_HALFTIME' ? 'Half-time' : comp.status.displayClock) : (st.detail || 'Full-time');
   const hasLineups = (s.rosters || []).some(r => r.roster?.length);
   const hasStats = (s.boxscore?.teams || []).some(t => t.statistics?.length);
@@ -3870,34 +4123,6 @@ const shortName = a => { const n = a?.lastName || a?.shortName || a?.displayName
 function lineupsPane(rosters, home, away, opt = {}) {
   const R = id => rosters.find(r => r && r.team?.id === id) || { roster: [] };
   const rh = R(home.team.id), ra = R(away.team.id);
-  let dots = '';
-  const place = (rows, isHome) => {
-    const n = rows.length;
-    rows.forEach((row, ri) => {
-      // home attacks downward (top half), away attacks upward (bottom half)
-      const y = isHome ? 3.5 + ri * (40 / Math.max(n - 1, 1)) : 92.5 - ri * (39 / Math.max(n - 1, 1)); // name chip sits under each shirt, so the rows are nudged up to keep the keepers' names inside the pitch
-      row.forEach((p, i) => {
-        let x = (i + 1) / (row.length + 1) * 100;
-        if (isHome) x = 100 - x;
-        const gk = ri === 0 ? ' gk' : '';
-        // tooltip: name + shirt number only – ESPN's position names are slot names (a holding midfielder can be
-        // called "Left Midfielder"), so the pitch position itself is the accurate guide
-        dots += `<div class="pl" style="left:${x}%;top:${y}%" title="${esc(p.athlete?.displayName)}${p.jersey ? ` · #${esc(p.jersey)}` : ''}">
-          <div class="shirt ${isHome ? 'home-c' : 'away-c'}${gk}" data-pid="${esc(p.athlete?.id || '')}" data-pname="${esc(p.athlete?.fullName || p.athlete?.displayName || '')}" data-dname="${esc(p.athlete?.displayName || '')}"><span class="num">${esc(p.jersey ?? '')}</span><span class="badges">${playerBadges(p, opt)}</span></div>
-          <div class="nm">${esc(shortName(p.athlete))}</div></div>`;
-      });
-    });
-  };
-  if (rh.roster.length) place(buildRows(rh.roster, rh.formation), true);
-  if (ra.roster.length) place(buildRows(ra.roster, ra.formation), false);
-  // full-size pitch markings to scale (68 × 105 m)
-  const lines = `<svg class="pitch-svg" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".35">
-    <rect x="1.5" y="1.5" width="65" height="102" rx=".6"/><line x1="1.5" y1="52.5" x2="66.5" y2="52.5"/><circle cx="34" cy="52.5" r="9.15"/>
-    <rect x="13.84" y="1.5" width="40.32" height="16.5"/><rect x="24.84" y="1.5" width="18.32" height="5.5"/><path d="M26.7 18a9.15 9.15 0 0 0 14.6 0"/>
-    <rect x="13.84" y="87" width="40.32" height="16.5"/><rect x="24.84" y="98" width="18.32" height="5.5"/><path d="M26.7 87a9.15 9.15 0 0 1 14.6 0"/>
-    <path d="M1.5 2.5a1 1 0 0 0 1-1M65.5 1.5a1 1 0 0 0 1 1M1.5 102.5a1 1 0 0 1 1 1M65.5 103.5a1 1 0 0 1 1-1"/>
-    <rect x="30.34" y=".3" width="7.32" height="1.2"/><rect x="30.34" y="103.5" width="7.32" height="1.2"/></g>
-    <g fill="rgba(255,255,255,.6)"><circle cx="34" cy="52.5" r=".45"/><circle cx="34" cy="12.5" r=".4"/><circle cx="34" cy="92.5" r=".4"/></g></svg>`;
   // each side in its own kit colour (ESPN team colours); if both kits clash, the away side wears its second colour
   const hx = c => /^[0-9a-f]{6}$/i.test(c || '') ? '#' + c : null;
   const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
@@ -3905,20 +4130,47 @@ function lineupsPane(rosters, home, away, opt = {}) {
   const hc = hx(home.team.color) || '#3b8cff';
   let ac = hx(away.team.color) || '#2fd27a';
   if (dist(hc, ac) < 90) ac = hx(away.team.alternateColor) && dist(hc, hx(away.team.alternateColor)) >= 90 ? hx(away.team.alternateColor) : (lum(hc) > 0.6 ? '#1b2b4a' : '#f2f4f7');
-  const kit = `--hc:${hc};--hct:${lum(hc) > 0.62 ? '#0b1220' : '#fff'};--ac:${ac};--act:${lum(ac) > 0.62 ? '#0b1220' : '#fff'}`;
-  const bench = r => (r.roster || []).filter(p => !p.starter).map(p =>
-    `<li><span class="n">${esc(p.jersey ?? '')}</span>${p.subbedIn ? '<span class="in">↑</span>' : ''}${esc(p.athlete?.displayName)} ${playerBadges(p)}${p.subbedIn ? '<span class="p">came on</span>' : ''}</li>`).join('') || '<li style="color:var(--muted)">—</li>';
-  const lg = t => t.team.logos?.[0]?.href || t.team.logo || '';
-  const head = (t, r, side) => `<div class="lu2-team ${side}"><span class="lu2-kit"></span><img src="${esc(lg(t))}" alt=""><div class="lu2-n"><b>${esc(t.team.shortDisplayName || t.team.displayName)}</b><span class="lu-coach" data-tid="${esc(t.team.id)}">${coachChip(coachCached(t.team.id))}</span></div>${r.formation ? `<span class="lu2-f">${esc(r.formation)}</span>` : ''}</div>`;
-  return `<div class="lu2" style="${kit}">${head(home, rh, 'home')}
-    <div class="pitch pitch2">${lines}${dots}</div>
-    ${head(away, ra, 'away')}</div>
-    ${opt.predicted ? '' : `<div class="sect">Substitutes</div>
-    <div class="bench">
-      <div><div class="bench-h home"><img src="${esc(lg(home))}" alt=""><b>${esc(home.team.shortDisplayName || home.team.displayName)}</b><small>home · bench</small></div><ul>${bench(rh)}</ul></div>
-      <div><div class="bench-h away"><img src="${esc(lg(away))}" alt=""><b>${esc(away.team.shortDisplayName || away.team.displayName)}</b><small>away · bench</small></div><ul>${bench(ra)}</ul></div>
-    </div>`}`;
+  // very dark kits are lightened so their rings still show on the dark panel
+  const lift = h => lum(h) >= 0.2 ? h : '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.62 + 255 * 0.38).toString(16).padStart(2, '0')).join('');
+  const kit = `--hr:${lift(hc)};--ar:${lift(ac)}`;
+  const lg = t => t.team.logos?.[0]?.href || t.team.logo || '', nameOf = t => esc(t.team.shortDisplayName || t.team.displayName);
+  // tooltip: name only – ESPN's position names are slot names (a holding midfielder can be called
+  // "Left Midfielder"), so the place in the formation is the accurate guide
+  const tile = p => `<div class="shirt" title="${esc(p.athlete?.displayName)}" data-pid="${esc(p.athlete?.id || '')}" data-pname="${esc(p.athlete?.fullName || p.athlete?.displayName || '')}" data-dname="${esc(p.athlete?.displayName || '')}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="19" r="8.5"/><path d="M7 48c0-11 7-17 17-17s17 6 17 17z"/></svg></div>`;
+  const meta = p => `<span class="mt">${esc(p.jersey ?? '')}<span class="badges">${playerBadges(p, opt)}</span></span>`;
+  // a long surname gets slightly smaller letters on phones, so it isn't cut off
+  const nm = p => { const n = shortName(p.athlete); return `<b${n.split(/[\s-]/).some(w => w.length > 8) ? ' class="long"' : ''}>${esc(n)}</b>`; };
+  const row = p => `<div class="lu4-p">${tile(p)}<div class="tx">${nm(p)}${meta(p)}</div></div>`;
+  const lines = [rh, ra].map(r => r.roster.length ? buildRows(r.roster, r.formation) : []);
+  const NONE = '<div class="empty">No lineup available for this team.</div>';
+  // both teams: keeper, defence, midfield (every line in between) and attack, level with each other
+  const parts = lines.map(l => l.length < 3 ? [l[0] || [], l.slice(1).flat(), [], []] : [l[0], l[1], l.slice(2, -1).flat(), l.length > 2 ? l[l.length - 1] : []]);
+  const both = ['Goalkeeper', 'Defenders', 'Midfielders', 'Attackers'].map((g, i) => parts.some(p => p[i].length)
+    ? `<div class="lu4-g">${g}</div><div class="lu4-2">${parts.map(p => `<div>${p[i].map(row).join('')}</div>`).join('')}</div>` : '').join('');
+  const title = (t, r, c) => `<div class="lu4-t ${c}"><span>${nameOf(t)}</span><small>${esc(r.formation || '')}</small></div>`;
+  // one team: its formation, attack at the top and keeper at the bottom
+  const shape = (t, r, l) => `<div class="lu4-f"><b>${esc(r.formation || nameOf(t))}</b><span class="lu-coach" data-tid="${esc(t.team.id)}">${coachChip(coachCached(t.team.id))}</span></div>${l.length ? l.slice().reverse().map(x =>
+    `<div class="lu4-r${x.length > 4 ? ' five' : ''}">${x.map(p => `<div class="lu4-x">${tile(p)}${nm(p)}${meta(p)}</div>`).join('')}</div>`).join('') : NONE}`;
+  const bench = r => r.roster.filter(p => !p.starter).sort((a, b) => !!b.subbedIn - !!a.subbedIn).map(p =>
+    `<div class="lu4-p"><span class="no">${esc(p.jersey ?? '')}</span><b>${esc(p.athlete?.displayName)}</b>${p.subbedIn ? '<span class="in" title="Came on">↑</span>' : ''}${playerBadges(p)}</div>`).join('');
+  const v = state.luView || 'both', tab = (id, html) => `<button type="button" data-luv="${id}" class="${v === id ? 'on' : ''}" aria-pressed="${v === id}">${html}</button>`;
+  const crest = t => `<img class="crest" src="${esc(lg(t))}" alt="">`;
+  return `<div class="lu4" data-v="${v}" style="${kit}">
+    <div class="lu4-sw">${tab('home', `${crest(home)}<span>${nameOf(home)}</span>`)}${tab('both', 'Both')}${tab('away', `${crest(away)}<span>${nameOf(away)}</span>`)}</div>
+    <div class="lu4-v v-both"><div class="lu4-2">${title(home, rh, 'h')}${title(away, ra, 'a')}</div>${both || NONE}
+      ${opt.predicted ? '' : `<div class="lu4-g">Substitutes</div><div class="lu4-2 lu4-b"><div>${bench(rh)}</div><div>${bench(ra)}</div></div>`}</div>
+    <div class="lu4-v v-home">${shape(home, rh, lines[0])}</div>
+    <div class="lu4-v v-away">${shape(away, ra, lines[1])}</div></div>`;
 }
+// Both / one team; the choice stays while scores refresh
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-luv]');
+  if (!b) return;
+  state.luView = b.dataset.luv;
+  const box = b.closest('.lu4');
+  box.dataset.v = state.luView;
+  box.querySelectorAll('[data-luv]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+});
 
 // --- Commentary
 function commPane(s) {
@@ -3956,7 +4208,7 @@ async function fillTable(lg, highlight) {
     }).join('');
     return `${groups.length > 1 ? `<div class="sect">${esc(g.name)}</div>` : ''}<table><thead><tr><th>#</th><th style="text-align:left">Team</th><th>P</th><th class="hide-sm">W</th><th class="hide-sm">D</th><th class="hide-sm">L</th><th class="hide-sm">Goals</th><th>GD</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>`;
   }).join('') + (notes.size ? `<div class="legend">${[...notes].map(([d, c]) => `<span style="--zc:${esc(c)}"><i></i>${esc(d)}</span>`).join('')}</div>` : '');
-  if (state.tableSaved?.[lg]) t.insertAdjacentHTML('afterbegin', `<div class="note">📦 ESPN isn't responding right now, so this is the saved table from ${esc(new Date(state.tableSaved[lg]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}.</div>`);
+  if (state.tableSaved?.[lg]) t.insertAdjacentHTML('afterbegin', `<div class="note">📦 ESPN isn't responding right now, so this is the saved table from ${esc(new Date(state.tableSaved[lg]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))}.</div>`);
 }
 
 // ---------------- team page: every fixture and result, all competitions (opened from a league table) ----------------
@@ -4004,7 +4256,7 @@ function teamPaint(lg, tid) {
   const logo = team?.logos?.[0]?.href || team?.logo || '';
   const row = r => {
     const res = r.done && isFinite(r.gf) && isFinite(r.ga) ? (r.gf > r.ga ? 'W' : r.gf < r.ga ? 'L' : 'D') : '';
-    const when = new Date(r.d).toLocaleString([], r.done ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = new Date(r.d).toLocaleString([], r.done ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const can = LG[r.sl], ha = r.me.homeAway === 'home' ? 'H' : 'A', opId = r.op.team?.id;
     const opName = esc(r.op.team?.shortDisplayName || r.op.team?.displayName || '');
     return `<div class="tp-row${can ? ' go' : ''}"${can ? ` onclick="openMatch('${r.sl}','${esc(r.e.id)}')"` : ''}>
@@ -4077,7 +4329,7 @@ async function h2hPage(lg, a, b) {
   const tlg = t => (TS.idx || []).find(x => x.id === t)?.lgs?.find(l => !/^uefa\./.test(l)) || lg;
   const row = m => {
     const can = LG[m.sl];
-    const when = new Date(m.d).toLocaleString([], m.done ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = new Date(m.d).toLocaleString([], m.done ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const sc = m.done || m.live ? `${isFinite(m.hs) ? m.hs : '–'}–${isFinite(m.ws) ? m.ws : '–'}` : 'v';
     const res = m.done && isFinite(m.hs) && isFinite(m.ws) ? (m.hs === m.ws ? 'D' : (m.hs > m.ws ? m.h.id : m.w.id) === a ? 'W' : 'L') : '';
     return `<div class="tp-row h2-row${can ? ' go' : ''}"${can ? ` onclick="openMatch('${m.sl}','${esc(m.id)}')"` : ''}>
@@ -4548,67 +4800,149 @@ async function fillLineupExtras(s, home, away) {
 
 // ---------------- player photos ----------------
 // Wikipedia first (best coverage, freely licensed), then ESPN's own headshot, else the shirt number stays.
-const PHOTO_KEY = 'photos_v1', PHOTO_TTL = 14 * 864e5;
+const PHOTO_KEY = 'photos_v2', PHOTO_TTL = 14 * 864e5;
 let photoCache = {};
 try { photoCache = JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}'); } catch {}
-const photoPending = {};
+try { localStorage.removeItem('photos_v1'); } catch {} // small copies, and players wrongly saved as having no picture
 function savePhotos() { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photoCache)); } catch {} }
-async function wikiPhoto(title) {
-  try {
-    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')));
-    if (!r.ok) return '';
-    const j = await r.json();
-    const ok = j.type === 'standard' && /football|soccer|goalkeeper/i.test(j.description || '');
-    if (!ok) return '';
-    // ask for a sharper copy (330px is one of Wikimedia's standard sizes) when the original is big enough
-    let u = safeUrl(j.thumbnail?.source) || '';
-    if (u && (j.thumbnail?.width || 0) < 330 && (j.originalimage?.width || 0) >= 330) u = u.replace(/\/\d+px-/, '/330px-');
-    return u;
-  } catch { return ''; }
+// One request covers up to 50 names (asking name by name got some of them refused as "too many requests").
+// 500px is one of Wikimedia's standard sizes and stays sharp on a 3x phone screen even after zooming in on the face.
+async function wikiPhotos(titles) {
+  const out = new Map();
+  for (let i = 0; i < titles.length; i += 50) {
+    const r = await fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: 2, origin: '*', redirects: 1,
+      prop: 'pageimages|description', piprop: 'thumbnail', pithumbsize: 500, pilimit: 50, titles: titles.slice(i, i + 50).join('|') }));
+    if (!r.ok) throw new Error('photos ' + r.status);
+    const q = (await r.json()).query;
+    if (!q) throw new Error('photos: no answer');
+    const hop = new Map([...(q.normalized || []), ...(q.redirects || [])].map(x => [x.from, x.to]));
+    const pages = new Map((q.pages || []).map(p => [p.title, p]));
+    for (const t of titles.slice(i, i + 50)) {
+      let k = t; for (let n = 0; n < 3 && hop.has(k); n++) k = hop.get(k);
+      const p = pages.get(k);
+      if (p && /football|soccer|goalkeeper/i.test(p.description || '')) out.set(t, safeUrl(p.thumbnail?.source) || '');
+    }
+  }
+  return out;
 }
-function photoFor(id, full, short) {
-  const k = id || full;
-  const c = photoCache[k];
-  if (c && Date.now() - c.t < PHOTO_TTL) return Promise.resolve(c.u);
-  if (photoPending[k]) return photoPending[k];
-  return photoPending[k] = (async () => {
-    const tries = [...new Set([full, short].filter(Boolean))].flatMap(n => [n, n + ' (footballer)']);
-    let u = '';
-    for (const t of tries) { u = await wikiPhoto(t); if (u) break; }
-    photoCache[k] = { u, t: Date.now() }; savePhotos();
-    delete photoPending[k];
-    return u;
+// fills photoCache for these players; a failed request saves nothing, so it is simply tried again next time
+async function findPhotos(players) {
+  let left = players.filter(p => { const c = photoCache[p.k]; return !(c && Date.now() - c.t < PHOTO_TTL); });
+  for (const tail of ['', ' (footballer)']) {
+    if (!left.length) break;
+    const got = await wikiPhotos([...new Set(left.flatMap(p => p.names.map(n => n + tail)))]);
+    left = left.filter(p => {
+      const u = p.names.map(n => got.get(n + tail)).find(Boolean);
+      if (u) photoCache[p.k] = { u, t: Date.now() };
+      return !u;
+    });
+  }
+  for (const p of left) photoCache[p.k] = { u: '', t: Date.now() };
+}
+// ---------------- centring faces ----------------
+// Finds the face in a photo so every player is shown at the same size, looking out of the middle of the tile.
+// The finder is pico by Nenad Markuš (MIT licence); its 240 KB data file is only fetched when lineups are opened.
+const FACE_DATA = ['https://cdn.jsdelivr.net/gh/nenadmarkus/pico@c2e81f9d23cc11d1a612fd21e4f9de0921a5d0d9/rnt/cascades/facefinder', 'https://raw.githubusercontent.com/nenadmarkus/pico/c2e81f9d23cc11d1a612fd21e4f9de0921a5d0d9/rnt/cascades/facefinder'];
+let faceFinder = null;
+function getFaceFinder() {
+  return faceFinder ||= (async () => {
+    for (const u of FACE_DATA) {
+      try { const r = await fetch(u); if (r.ok) return unpackFaces(await r.arrayBuffer()); } catch {}
+    }
+    faceFinder = null; // try again with the next lineup
+    return null;
   })();
 }
-function setPhoto(el, url, onFail) {
-  const img = new Image();
-  img.alt = ''; img.referrerPolicy = 'no-referrer';
-  img.decoding = 'async';
-  img.onload = () => {
-    if (el.querySelector('img')) return;
-    // frame the face: Wikipedia photos are often half-body shots, so zoom towards the top of tall pictures
-    const r = img.naturalHeight / Math.max(img.naturalWidth, 1);
-    img.className = r > 1.15 ? 'tall' : r < 0.85 ? 'wide' : 'sq';
-    const ph = document.createElement('span'); ph.className = 'ph'; ph.appendChild(img);
-    el.prepend(ph); el.classList.add('has-photo');
+function unpackFaces(buf) {
+  const dv = new DataView(buf), depth = dv.getInt32(8, true), n = dv.getInt32(12, true), leaves = 2 ** depth;
+  const codes = new Int8Array(n * leaves * 4), preds = new Float32Array(n * leaves), thr = new Float32Array(n);
+  let p = 16;
+  for (let t = 0; t < n; t++) {
+    codes.set(new Int8Array(buf, p, 4 * leaves - 4), t * leaves * 4 + 4); p += 4 * leaves - 4;
+    for (let i = 0; i < leaves; i++, p += 4) preds[t * leaves + i] = dv.getFloat32(p, true);
+    thr[t] = dv.getFloat32(p, true); p += 4;
+  }
+  // how sure it is that a face of size s sits at row r, column c (-1: no)
+  return (r, c, s, px, w) => {
+    r *= 256; c *= 256;
+    let o = 0;
+    for (let t = 0; t < n; t++) {
+      const at = t * leaves * 4;
+      let i = 1;
+      for (let d = 0; d < depth; d++) {
+        const k = at + 4 * i;
+        i = 2 * i + (px[((r + codes[k] * s) >> 8) * w + ((c + codes[k + 1] * s) >> 8)] <= px[((r + codes[k + 2] * s) >> 8) * w + ((c + codes[k + 3] * s) >> 8)]);
+      }
+      o += preds[t * leaves + i - leaves];
+      if (o <= thr[t]) return -1;
+    }
+    return o - thr[n - 1];
   };
-  img.onerror = () => onFail && onFail();
+}
+// → [centre x, centre y, size] as shares of the picture's width / height / width, or null when no clear face is found
+function findFace(img, look) {
+  const k = Math.min(1, 384 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h);
+  for (let i = 0; i < px.length; i++) px[i] = (2 * d[4 * i] + 7 * d[4 * i + 1] + d[4 * i + 2]) / 10;
+  const hits = [];
+  for (let s = Math.min(w, h) * 0.12; s <= Math.min(w, h); s *= 1.1) {
+    const step = Math.max(s * 0.08, 1) | 0, off = (s / 2 + 1) | 0;
+    for (let r = off; r <= h - off; r += step) for (let c = off; c <= w - off; c += step) { const q = look(r, c, s, px, w); if (q > 0) hits.push([r, c, s, q]); }
+  }
+  // overlapping hits are the same face: keep the group the finder is surest about
+  let best = null;
+  hits.sort((a, b) => b[3] - a[3]);
+  while (hits.length) {
+    const a = hits[0], same = hits.filter(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.4 * a[2] && Math.max(a[2], b[2]) < 1.8 * Math.min(a[2], b[2]));
+    const sum = i => same.reduce((t, b) => t + b[i], 0), q = sum(3);
+    if (!best || q > best.q) best = { q, r: sum(0) / same.length, c: sum(1) / same.length, s: sum(2) / same.length };
+    for (const b of same) hits.splice(hits.indexOf(b), 1);
+  }
+  // side-on faces score low, so a weaker hit still counts when it is where a head should be
+  return best && (best.q >= 8 || (best.q >= 2.5 && best.r < 0.45 * h)) ? [best.c / w, best.r / h, best.s / w].map(x => +x.toFixed(4)) : null;
+}
+// sizes and shifts the picture inside its square tile; all numbers are in tile widths
+function placeFace(img, face) {
+  const ratio = img.naturalHeight / Math.max(img.naturalWidth, 1), cover = Math.max(1, 1 / ratio);
+  const w = face ? Math.max(cover, 0.54 / face[2]) : cover * (ratio > 1.15 ? 1.4 : 1.1), h = w * ratio, keep = (x, size) => Math.min(0, Math.max(1 - size, x));
+  const x = keep(0.5 - (face ? face[0] : 0.5) * w, w), y = keep(face ? 0.52 - face[1] * h : 0, h);
+  Object.assign(img.style, { width: w * 100 + '%', height: h * 100 + '%', left: x * 100 + '%', top: y * 100 + '%' });
+}
+function setPhoto(el, k, urls, again = true) {
+  const [url, ...rest] = urls;
+  if (!url) return;
+  const wiki = /wikimedia/.test(url), img = new Image();
+  img.alt = '';
+  if (wiki) img.crossOrigin = 'anonymous'; // lets the page look at the picture to find the face
+  img.referrerPolicy = 'no-referrer';
+  img.onload = async () => {
+    let face = null;
+    if (wiki) {
+      const c = photoCache[k];
+      if (c?.u === url && c.f !== undefined) face = c.f;
+      else {
+        const look = await getFaceFinder();
+        if (look) { try { face = findFace(img, look); if (c?.u === url) { c.f = face; savePhotosSoon(); } } catch {} }
+      }
+    }
+    if (!el.isConnected || el.querySelector('img')) return;
+    placeFace(img, face);
+    el.append(img); el.classList.add('has-photo');
+  };
+  // a busy picture server gets one more try before the next choice
+  img.onerror = () => again && wiki ? setTimeout(() => el.isConnected && setPhoto(el, k, urls, false), 2500) : setPhoto(el, k, rest);
   img.src = url;
 }
+let photoSave = 0;
+function savePhotosSoon() { clearTimeout(photoSave); photoSave = setTimeout(savePhotos, 500); }
 async function loadPhotos(root) {
-  const els = [...root.querySelectorAll('.shirt[data-pname]')];
-  let i = 0;
-  const worker = async () => {
-    while (i < els.length) {
-      const el = els[i++];
-      const id = el.dataset.pid, url = await photoFor(id, el.dataset.pname, el.dataset.dname);
-      if (!el.isConnected) continue;
-      const espn = id ? `https://a.espncdn.com/i/headshots/soccer/players/full/${encodeURIComponent(id)}.png` : null;
-      if (url) setPhoto(el, url, () => espn && setPhoto(el, espn));
-      else if (espn) setPhoto(el, espn);
-    }
-  };
-  await Promise.all(Array.from({ length: 6 }, worker));
+  const els = [...root.querySelectorAll('.shirt[data-pname]')].map(el => ({ el, id: el.dataset.pid, k: el.dataset.pid || el.dataset.pname, names: [...new Set([el.dataset.pname, el.dataset.dname].filter(Boolean))] }));
+  try { await findPhotos(els); } catch {}
+  savePhotos();
+  for (const { el, id, k } of els) if (el.isConnected)
+    setPhoto(el, k, [photoCache[k]?.u, id && `https://a.espncdn.com/i/headshots/soccer/players/full/${encodeURIComponent(id)}.png`].filter(Boolean));
 }
 
 // ---------------- per-half stats (counted from the play-by-play) ----------------
@@ -5762,7 +6096,7 @@ function riskRow(r, withWhy, pr) {
     <div class="pp"><b>${pct(r.p)}</b><small class="c-lo">Risky</small></div></div>`;
 }
 function predCard(pr) {
-  const t = new Date(pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const t = new Date(pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const lgo = t => t.team.logo || '';
   return `<div class="pcard" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
     <div class="pc-top"><span>${esc(t)} · ${esc(LG[pr.lg].name)}</span><span>xG ${pr.xg[0].toFixed(1)} – ${pr.xg[1].toFixed(1)}</span></div>
@@ -5848,11 +6182,11 @@ function keyReason(x) {
 }
 const singleWhy = x => keyReason(x);
 function singleCard(pr, sg) {
-  const x = sg.pick, t = new Date(pr.e.date).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const x = sg.pick, t = new Date(pr.e.date).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   return `<div class="pcard sg" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')">
     <div class="pc-top"><span>${esc(t)} · ${esc(LG[pr.lg]?.name || '')}</span><span class="pc-tr">${stampHtml(pr.e.id, x.c.label, state.study?.at)}${starMatch(pr.lg, pr.e)}</span></div>
     <div class="pc-teams"><span><img src="${esc(pr.home.team.logo || '')}" alt="">${tlink(pr.lg, pr.home.team.id, `<b class="pc-nm">${esc(pr.hn)}</b>`)}${rankTag(pr.lg, pr.home.team.id)}</span><span class="pc-aw">${rankTag(pr.lg, pr.away.team.id)}${tlink(pr.lg, pr.away.team.id, `<b class="pc-nm">${esc(pr.an)}</b>`)}<img src="${esc(pr.away.team.logo || '')}" alt=""></span></div>
-    <div class="betthis">✅ <b>Bet this:</b><b class="bt-n">${esc(betName(x.c.label, pr.hn, pr.an))}</b><small>${x.book ? 'bookmaker odds' : 'about'} ${x.odds.toFixed(2)} · we rate it <b>${pct(x.p)}</b> likely</small><div class="sg-why">${esc(singleWhy(x))}</div></div>
+    <div class="betthis">✅ <b>Bet this:</b><b class="bt-n">${esc(betName(x.c.label, pr.hn, pr.an))}</b><small>${x.book ? 'bookmaker odds' : 'about'} ${x.odds.toFixed(2)} · we rate it <b>${pct(x.p)}</b> likely</small><div class="sg-why">${esc(singleWhy(x))}</div>${omBetHtml(x.c.sp, pr.e.id, omEvent(pr.lg, pr.e.id) || pr.e, pr.hn, pr.an, state.study?.at)}</div>
     ${sg.alt ? `<div class="sg-alt">Also strong: <b>${esc(betName(sg.alt.c.label, pr.hn, pr.an))}</b> · ${pct(sg.alt.p)}</div>` : ''}</div>`;
 }
 async function renderPreds(silent) {
@@ -5881,11 +6215,12 @@ async function renderPreds(silent) {
   const lgs = new Set(tabLeagues().map(l => l.id));
   const prs = [...new Map(all.map(x => [x.pr.e.id, x.pr])).values()]
     .filter(pr => lgs.has(pr.lg) && (state.tab !== 'fav' || isFavEvent(pr.lg, pr.e)));
-  const shown = sortPreds(prs.filter(pr => picks[pr.e.id]));
+  // grouped by day (today first), and within each day the most likely bet first
+  const shown = sortPreds(prs.filter(pr => picks[pr.e.id])).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || picks[b.e.id].pick.p - picks[a.e.id].pick.p || new Date(a.e.date) - new Date(b.e.date));
   if (!shown.length) { el.innerHTML = ladderBlock() + riskyBlock() + `<div class="empty">${state.tab === 'fav' ? 'None of your favourite matches has a bet we rate 70%+ right now.' : 'No bet we rate 70%+ in the next 3 days yet – check back as more odds come out.'}</div>`; return; }
   const top = [...shown].sort((a, b) => picks[b.e.id].pick.p - picks[a.e.id].pick.p).slice(0, 5).sort((a, b) => new Date(a.e.date) - new Date(b.e.date)); // the 5 strongest, shown soonest first
   const hidden = prs.length - shown.length;
-  let html = `<div id="btbanner">${BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : ''}</div><div class="note">🎯 Only our most confident bets – each one 70%+ likely.</div>
+  let html = `<div id="btbanner">${BT.running ? '<div class="note bt-ban">📚 Catching up on the latest results and relearning – the picks below update by themselves in a minute.</div>' : ''}</div><div class="note">🎯 Only our most confident bets – each one 70%+ likely.</div>${omStrip()}
     ${ladderBlock()}${riskyBlock()}
     <div class="sect">⭐ Strongest bets</div>
     <div class="toppicks">${top.map(pr => { const x = picks[pr.e.id].pick; return `<div class="tp" onclick="openMatch('${pr.lg}','${pr.e.id}','pred')"><b>${pct(x.p)}</b><span>${esc(betName(x.c.label, pr.hn, pr.an))}</span><small>${esc(pr.hn)} v ${esc(pr.an)} · ${esc(dayLabel(todayStr(new Date(pr.e.date))))}</small></div>`; }).join('')}</div>`;
@@ -6369,7 +6704,7 @@ function pickStamp(id, label, at) {
 }
 // "14:05" today, "Mon 21 Dec, 14:05" on another day – always the viewer's own time zone
 function whenTxt(t) {
-  const d = new Date(t), tm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const d = new Date(t), tm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   return todayStr(d) === todayStr() ? tm : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + tm;
 }
 function stampHtml(id, label, at, long) {
@@ -6465,7 +6800,7 @@ async function predPane(sel, pane) {
          const odds = pr.odds?.[k] || 1 / p;
          return `<div class="qk"><span>${esc(k === 'D' ? 'Draw' : k === 'H' ? pr.hn : pr.an)}<small>${pr.odds ? 'bookmaker' : 'fair'} odds ${odds.toFixed(2)}</small></span></div>`;
        }).join('')}</div>
-       <div class="note" style="margin-top:14px">Expected goals: <b>${esc(pr.hn)} ${pr.xg[0].toFixed(2)}</b> – <b>${pr.xg[1].toFixed(2)} ${esc(pr.an)}</b> · ${esc(pr.sources.join(' · '))}</div>`
+       <div class="note" style="margin-top:14px">Expected goals: <b>${esc(pr.hn)} ${pr.xg[0].toFixed(2)}</b> – <b>${pr.xg[1].toFixed(2)} ${esc(pr.an)}</b> · ${esc(pr.sources.join(' · '))}</div>${omPanel(pr.e.id, omEvent(pr.lg, pr.e.id) || pr.e, pr.hn, pr.an)}`
     : `<div class="empty">${/^(eng\.(fa|league_cup|trophy)|ita\.(super_cup|coppa_italia)|por\.taca\.portugal|esp\.copa_del_rey|ger\.dfb_pokal|fra\.coupe_de_france)$/.test(sel.lg) ? 'No prediction for this cup match yet: cups have no league table, so we need bookmaker odds, and they aren\'t out yet. Check back closer to kick-off.' : 'No prediction available for this match yet (odds and table data not found).'}</div>`;
   if (pr) { fillCreator(pr, pane); keepMatch(pr, state.singlePick?.[pr.e.id] || bestBet(pr)); }
   // opened straight from a link (not from the Bets page): finish the full research in the background, then show the same
@@ -7070,7 +7405,7 @@ async function renderTop(silent) {
   const top = pickTop(cands, Math.max(10, Math.min(15, Math.round(preds.length * 0.8))), 2, 2);
   const more = pickTop(cands, 10, 3, 5, new Set(top))
   const card = (x, i) => {
-    const [cl, cc] = conf(x.p), t = new Date(x.pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const [cl, cc] = conf(x.p), t = new Date(x.pr.e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     return `<div class="tcard" onclick="openMatch('${x.pr.lg}','${x.pr.e.id}','pred')">
       <div class="tc-n">${i + 1}</div>
       <div class="tc-b"><div class="tc-h"><b>${starMatch(x.pr.lg, x.pr.e)}${esc(betName(x.label, x.pr.hn, x.pr.an))}</b><span class="tc-p">${pct(x.p)} <small class="${cc}">${cl}</small></span></div>
@@ -7319,9 +7654,9 @@ const LEG_ICON = { pending: '⏳', won: '✅', lost: '❌', void: '↩', unknown
 function legLine(l) {
   const r = l.res || { st: 'pending' };
   const icon = r.st === 'live' ? (r.ok === true ? '🟢' : r.ok === false ? '🔴' : '🟡') : LEG_ICON[r.st] || '⏳';
-  const state2 = r.st === 'live' ? (r.ok === true ? 'winning' : r.ok === false ? 'not yet' : 'live') : r.st === 'pending' ? new Date(l.ko).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : r.st;
+  const state2 = r.st === 'live' ? (r.ok === true ? 'winning' : r.ok === false ? 'not yet' : 'live') : r.st === 'pending' ? new Date(l.ko).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : r.st;
   return `<div class="bleg ${r.st}"><span class="bl-i">${icon}</span><div class="bl-t"><b>${starRaw(l.lg, l.ev, l.ko, `${l.hn} v ${l.an}`)}${esc(betName(l.label, l.hn, l.an))}</b>
-    <small>${esc(l.hn)} ${l.score ? `<b>${esc(l.score)}</b>` : 'v'} ${esc(l.an)}${l.clock && r.st === 'live' ? ` · ${esc(l.clock)}` : ''} · ${esc(state2)}${r.note ? ` · ${esc(r.note)}` : ''}${r.st === 'pending' && l.lu ? ` · <span class="${l.lu.ok ? 'leg-ok' : 'leg-warn'}">${esc(l.lu.t)}</span>` : ''}</small></div>
+    <small>${esc(l.hn)} ${l.score ? `<b>${esc(l.score)}</b>` : 'v'} ${esc(l.an)}${l.clock && r.st === 'live' ? ` · ${esc(l.clock)}` : ''} · ${esc(state2)}${r.note ? ` · ${esc(r.note)}` : ''}${r.st === 'pending' && l.lu ? ` · <span class="${l.lu.ok ? 'leg-ok' : 'leg-warn'}">${esc(l.lu.t)}</span>` : ''}</small>${r.st === 'pending' ? omBetHtml(l.sp, l.ev, omEvent(l.lg, l.ev), l.hn, l.an, ACCA.cur?.accas?.some(a => a.legs.includes(l)) ? ACCA.cur.made : 0) : ''}</div>
     <span class="bl-o">${(+l.odds).toFixed(2)}</span></div>`;
 }
 const sortPreds = preds => {
@@ -7454,10 +7789,10 @@ function bestBet(pr) {
 }
 const betThisHtml = pr => {
   const sx = state.singlePick?.[pr.e.id];
-  if (sx) return `<div class="betthis">${stampHtml(pr.e.id, sx.c.label, state.study?.at, true)}✅ <b>Bet this:</b><b class="bt-n">${esc(betName(sx.c.label, pr.hn, pr.an))}</b><small>${sx.book ? 'bookmaker odds' : 'about'} ${sx.odds.toFixed(2)} · we rate it ${pct(sx.p)} likely</small><div class="sg-why">${esc(singleWhy(sx))}</div></div>`;
+  if (sx) return `<div class="betthis">${stampHtml(pr.e.id, sx.c.label, state.study?.at, true)}✅ <b>Bet this:</b><b class="bt-n">${esc(betName(sx.c.label, pr.hn, pr.an))}</b><small>${sx.book ? 'bookmaker odds' : 'about'} ${sx.odds.toFixed(2)} · we rate it ${pct(sx.p)} likely</small><div class="sg-why">${esc(singleWhy(sx))}</div>${omBetHtml(sx.c.sp, pr.e.id, omEvent(pr.lg, pr.e.id) || pr.e, pr.hn, pr.an, state.study?.at)}</div>`;
   const b = bestBet(pr);
   if (!b) return '';
-  return `<div class="betthis">${stampHtml(pr.e.id, b.c.label, Date.now(), true)}✅ <b>Bet this:</b><b class="bt-n">${esc(betName(b.c.label, pr.hn, pr.an))}</b><small>${b.book ? 'bookmaker odds' : 'about'} ${b.odds.toFixed(2)} · we rate it ${pct(b.p)} likely</small></div>`;
+  return `<div class="betthis">${stampHtml(pr.e.id, b.c.label, Date.now(), true)}✅ <b>Bet this:</b><b class="bt-n">${esc(betName(b.c.label, pr.hn, pr.an))}</b><small>${b.book ? 'bookmaker odds' : 'about'} ${b.odds.toFixed(2)} · we rate it ${pct(b.p)} likely</small>${omBetHtml(b.c.sp, pr.e.id, omEvent(pr.lg, pr.e.id) || pr.e, pr.hn, pr.an)}</div>`;
 };
 // the leg as stored in the set (keeps the fields the live tracker and Gold share)
 function accaLeg(x) {
@@ -7493,6 +7828,12 @@ const AK = {
 // whole research pool – the strongest legs that reach its price with as few legs as possible – today's matches first.
 // The higher the price, the more legs and the lower the chance, so the stake drops as the price rises.
 const accaLeg0 = x => !x.newCoach && AK.mkt(x) && x.against === 0;
+// 💎 a value gem: a bigger-priced bet (2.0–4.0) on a win, a draw, both teams to score or a goals line – no handicaps – that
+// has real bookmaker odds and that our numbers rate clearly above the price (expected return 1.03+ per 1 staked).
+// It is still a bet the bookmaker thinks is less likely than not, so it lifts the acca's price more than its chance.
+const GEM_EV = 1.03;
+const accaGem = x => x.booked && !x.newCoach && !x.injured && x.against === 0 && x.odds >= 2 && x.odds <= 4 && x.p >= 0.36 && x.ev >= GEM_EV
+  && (x.c.sp.k === 'res' || (x.c.sp.k === 'btts' && x.c.sp.y) || x.c.sp.k === 'bttsover' || (x.c.sp.k === 'tot' && x.c.sp.o && x.c.sp.l >= 2.5));
 const accaRisky = x => !x.newCoach && x.against === 0 && x.odds >= 1.55 && x.odds <= 3.4 && x.p <= 0.72
   && (x.c.sp.k === 'res' || (x.c.sp.k === 'btts' && x.c.sp.y) || x.c.sp.k === 'bttsover' || (x.c.sp.k === 'tot' && x.c.sp.o && x.c.sp.l >= 2.5));
 const ACCA_STYLES = [
@@ -7504,11 +7845,11 @@ const ACCA_STYLES = [
     desc: 'A middle price: 3–5 strong legs (each about 62%+).',
     ok: x => accaLeg0(x) && x.p >= 0.62 && x.odds >= 1.2 && x.odds <= 2.4 && x.ev >= 0.93,
     loose: x => accaLeg0(x) && x.p >= 0.58 && x.odds >= 1.15 && x.odds <= 2.5 && x.ev >= 0.9 },
-  { id: 'x9', icon: '🟠', name: 'Acca at about 9.0', stake: 0.35, minOdds: 8.55, maxOdds: 10.8, min: 3, max: 5, ladder: true,
+  { id: 'x9', icon: '🟠', name: 'Acca at about 9.0', stake: 0.35, minOdds: 8.55, maxOdds: 10.8, min: 3, max: 5, ladder: true, bold: true, gem: true,
     desc: 'A bigger price: 3–5 legs (each about 58%+). Lands less often, so stake less.',
     ok: x => accaLeg0(x) && x.p >= 0.58 && x.odds >= 1.25 && x.odds <= 2.6 && x.ev >= 0.94,
     loose: x => accaLeg0(x) && x.p >= 0.54 && x.odds >= 1.2 && x.odds <= 2.8 && x.ev >= 0.9 },
-  { id: 'x12', icon: '🔴', name: 'Acca at about 12.0', stake: 0.25, minOdds: 11.4, maxOdds: 14.4, min: 4, max: 6, ladder: true,
+  { id: 'x12', icon: '🔴', name: 'Acca at about 12.0', stake: 0.25, minOdds: 11.4, maxOdds: 14.4, min: 4, max: 6, ladder: true, bold: true, gem: true,
     desc: 'The biggest price of the four: 4–6 legs (each about 55%+). More legs means more can go wrong – stake small.',
     ok: x => accaLeg0(x) && x.p >= 0.55 && x.odds >= 1.25 && x.odds <= 2.8 && x.ev >= 0.94,
     loose: x => accaLeg0(x) && x.p >= 0.52 && x.odds >= 1.2 && x.odds <= 3 && x.ev >= 0.9 },
@@ -7736,7 +8077,7 @@ function buildAccas(all) {
     let best = null;
     // 🎯 bold pick: a 2.00–3.60 bet (underdog, draw, -1 handicap, goals…) that the bookmaker prices at or above what our
     // numbers make it, with real results backing it and nothing against it
-    const boldOk = x => x.p >= 0.33 && x.p <= 0.56 && x.odds >= 2 && x.odds <= 3.6 && x.against === 0 && x.ev >= 0.98
+    const boldOk = x => S.gem ? accaGem(x) && (!S.today || todayStr(new Date(x.pr.e.date)) === today) : x.p >= 0.33 && x.p <= 0.56 && x.odds >= 2 && x.odds <= 3.6 && x.against === 0 && x.ev >= 0.98
       && (S.id === 'goals' ? AK.goalsUp(x.c.sp) && x.xgT >= 2.6 : AK.value(x.c.sp) || x.c.sp.k === 'res' || (x.c.sp.k === 'btts' && x.c.sp.y))
       && (S.id !== 'banker' || (x.booked && x.tier <= 2)) && (!S.today || todayStr(new Date(x.pr.e.date)) === today);
     const bolds = [];
@@ -7805,11 +8146,11 @@ function buildAccas(all) {
     later = !!S.ladder && got.legs.some(x => todayStr(new Date(x.pr.e.date)) !== today);
     const legs = got.legs.map(x => {
       const l = accaLeg(x);
-      if (x === got.bold) { l.bold = true; l.why = `🎯 Bold: pays ${l.odds.toFixed(2)}, we rate it ${pct(x.p)}. ` + l.why; }
+      if (x === got.bold) { l.bold = true; if (S.gem) { l.gem = true; l.why = `💎 Value gem: pays ${l.odds.toFixed(2)} – the bookmaker's price means about ${pct(1 / l.odds)}, we rate it ${pct(x.p)}. ` + l.why; } else l.why = `🎯 Bold: pays ${l.odds.toFixed(2)}, we rate it ${pct(x.p)}. ` + l.why; }
       return l;
     }).sort((a, b) => Date.parse(a.ko) - Date.parse(b.ko));
     for (const x of got.legs) usedMatch[x.pr.e.id] = (usedMatch[x.pr.e.id] || 0) + 1;
-    out.push({ id: S.id, icon: S.icon, name: S.name, desc: (later ? S.desc + ' 📅 Not enough of today\'s matches reach this price, so it includes the next days.' : S.desc) + (light ? ' ⚠️ Built with lighter checks today – past results for these matches couldn\'t be loaded, so treat it with more caution.' : ''), stake: S.stake, legs, p: got.P, odds: legs.reduce((a, l) => a * l.odds, 1) });
+    out.push({ id: S.id, icon: S.icon, name: S.name, desc: (later ? S.desc + ' 📅 Not enough of today\'s matches reach this price, so it includes the next days.' : S.desc) + (S.gem && got.bold ? ' 💎 Includes one value gem – a bigger price our numbers rate above the bookmaker\'s. Past results don\'t show these beat the bookmaker over time, so treat it as a calculated punt.' : '') + (light ? ' ⚠️ Built with lighter checks today – past results for these matches couldn\'t be loaded, so treat it with more caution.' : ''), stake: S.stake, legs, p: got.P, odds: legs.reduce((a, l) => a * l.odds, 1) });
   }
   return out;
 }
@@ -7917,7 +8258,7 @@ function accaCard(a, i) {
     <div class="ac-nums"><div><b>${a.p < 0.01 ? '<1%' : pct(a.p)}</b><small>chance <span class="${cc}">${cl === 'High' ? 'good' : cl === 'Medium' ? 'fair' : 'long shot'}</span></small></div>
       <div><b>${a.odds.toFixed(2)}</b><small>total odds</small></div><div><b class="${ev >= 1 ? 'c-hi' : ev >= 0.92 ? 'c-md' : 'c-lo'}">${ev.toFixed(2)}</b><small>value (1.00 = fair)</small></div></div>
     ${a.stake ? `<div class="ac-stake">💷 Suggested stake: <b>${a.stake} unit${a.stake === 1 ? '' : 's'}</b> (${a.stake}% of your bankroll) · 10 returns ${(10 * a.odds).toFixed(0)}${a.p ? (a.p >= 0.5 ? ` · lands about ${Math.round(a.p * 10)} times in 10` : ` · lands about 1 in ${Math.max(2, Math.round(1 / a.p))}`) : ''}</div>` : ''}
-    ${[...a.legs].sort((x, y) => Date.parse(x.ko) - Date.parse(y.ko)).map(l => `<div class="ac-leg${l.bold ? ' bold' : ''}" onclick="openMatch('${l.lg}','${l.ev}','pred')">${legLine(l)}<span class="ac-p">${l.bold ? '<b class="ac-bold">🎯 BOLD</b>' : ''}${pct(l.p)}</span></div>`).join('')}
+    ${[...a.legs].sort((x, y) => Date.parse(x.ko) - Date.parse(y.ko)).map(l => `<div class="ac-leg${l.bold ? ' bold' : ''}" onclick="openMatch('${l.lg}','${l.ev}','pred')">${legLine(l)}<span class="ac-p">${l.bold ? `<b class="ac-bold">${l.gem ? '💎 GEM' : '🎯 BOLD'}</b>` : ''}${pct(l.p)}</span></div>`).join('')}
     <details class="ac-whys"><summary>Why these legs</summary>${a.legs.map(l => `<p><b>${esc(betName(l.label, l.hn, l.an))}</b> <small>(${esc(l.hn)} v ${esc(l.an)}${l.type ? ' · ' + esc(l.type) : ''}${l.chk ? ` · ✔ ${esc(l.chk)} checks` : ''})</small> – ${esc(l.why)}</p>`).join('')}</details>
     </div>`;
 }
@@ -7962,7 +8303,7 @@ async function renderAccas(silent) {
   const made = new Date(set.made);
   const byStyle = ACCA_STYLES.map(S => { const h = done.filter(x => x.id === S.id && x.v === ACCA_V); return h.length ? `${S.icon} ${h.filter(x => x.st === 'won').length}/${h.length}` : ''; }).filter(Boolean).join(' · ');
   el.innerHTML = accaChips() + `<div class="note">🧩 Every acca pays <b>9.0 or more</b>, built from the strongest legs in your main markets – both teams to score, over 1.5 / 2.5 goals, BTTS &amp; over 2.5, win or draw / double chance, 1 Up / 2 Up / 3 Up, and a team to score 1–3 goals when it's 70%+ likely. No over 0.5 lines and no handicaps; corners or yellow cards only when our numbers make them 85%+ likely. Every leg is checked against past results, team news, rest and weather; legs with evidence against them, a new coach, or a key player missing are left out. Accas use as few legs as possible (2–5 for the main ones, never more). Legs where the bookmaker's price has drifted against us are dropped, and about an hour before kick-off each leg shows whether the confirmed lineups are missing a key player. <b>🚀 Long Shot</b> is the 20.0+ acca. <b>Chance</b> is our estimate of it landing – at 9.0+ even our best acca lands roughly 1 time in 8 to 10, so stakes are in units (1 unit = 1% of your bankroll).</div>
-    <div class="ac-bar"><span>Built ${esc(made.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }))} · updates live</span><button onclick="rebuildAccas()">🔄 Build a fresh set</button></div>
+    <div class="ac-bar"><span>Built ${esc(made.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))} · updates live</span><button onclick="rebuildAccas()">🔄 Build a fresh set</button></div>
     ${done.length ? `<div class="ac-rec">📈 Acca Lab record: <b>${wins} won</b> of ${done.length} settled${byStyle ? ` <small>· new strategies: ${byStyle}</small>` : ''}</div>` : ''}
     ${calTable()}
     ${set.accas.map(accaCard).join('')}`;
@@ -8220,7 +8561,7 @@ function regold() {
 }
 function goldCard(l, i) {
   const r = l.res || { st: 'pending' }, ko = new Date(l.ko);
-  const when = ko.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const when = ko.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const stTxt = r.st === 'won' ? `✅ Won${l.score ? ' · ' + l.score : ''}` : r.st === 'lost' ? `❌ Lost${l.score ? ' · ' + l.score : ''}` : r.st === 'void' ? '↩ Void – stake back'
     : r.st === 'live' ? `● LIVE ${l.score || ''} ${l.clock || ''} · ${r.ok === true ? 'winning' : r.ok === false ? 'not yet' : 'in play'}` : '';
   const fair = 1 / l.p, edge = l.p * l.odds - 1;
@@ -8244,7 +8585,7 @@ function goldHtml(set) {
       <small>Our top ${P.length} single bets for the next 3 days</small></div></div>
     <div class="gold-sum"><div><b>${pct(avgP)}</b><small>average chance</small></div><div><b>${avgO.toFixed(2)}</b><small>average odds</small></div>
       <div><b>${t3o.toFixed(2)}</b><small>top-3 treble odds</small></div><div><b>${pct(t3p)}</b><small>treble chance</small></div></div>
-    <div class="ac-bar"><span>Picked ${esc(new Date(set.made).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }))} · tracked live</span><button onclick="regold()">🔄 Re-check</button></div>
+    <div class="ac-bar"><span>Picked ${esc(new Date(set.made).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))} · tracked live</span><button onclick="regold()">🔄 Re-check</button></div>
     ${settled.length ? `<div class="ac-rec">🏅 Gold record: <b>${won.length} of ${settled.length} won</b> (${pct(won.length / settled.length)}) · ${units >= 0 ? '+' : ''}${units.toFixed(1)} units at level stakes</div>` : ''}
     ${P.map(goldCard).join('')}
     <details class="gold-how"><summary>How Gold selections are picked</summary><ol>
