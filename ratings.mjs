@@ -26,7 +26,9 @@ export function rate(games, onGame) {
     const c = v => Math.min(CAP, Math.max(-CAP, v)), eh = c(g.hg - lh), ea = c(g.ag - la);
     const k = z => LR * (1 + (FAST - 1) * Math.exp(-z.n / 6)), kh = k(h), ka = k(a);
     h.a += kh * eh; h.d += kh * ea; a.a += ka * ea; a.d += ka * eh; h.n++; a.n++; h.all++; a.all++;
-    l.mu += 0.002 * (eh + ea); l.ha += 0.002 * (eh - ea); l.n++;
+    // each league's home advantage moves slowly: following it faster chased luck. A separate home and away strength per team
+    // was tested too and predicted worse or no better, so every team in a league gets the same home advantage.
+    l.mu += 0.002 * (eh + ea); l.ha += 0.0005 * (eh - ea); l.n++;
   }
   return { T, L };
 }
