@@ -49,3 +49,7 @@ is followed for up to three matches), injured (named in a story from the last 7 
 starters who haven't been in the matchday squad for two matches or more. The site shows the list and reads it when it opens.
 
 There is no free official injury list for these leagues, so an injury nobody has reported can still be missed.
+
+**Why a price moved:** `why/why.json` on the `why` branch holds the reasons, looked up in the news and written down match by match
+with links. The site shows a written reason when the price moved the same way, for up to four days. Without one it uses the list of missing
+players on the `teamnews` branch as a possible reason, or says that nothing was found.
