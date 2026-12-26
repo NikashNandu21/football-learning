@@ -50,6 +50,9 @@ starters who haven't been in the matchday squad for two matches or more. The sit
 
 There is no free official injury list for these leagues, so an injury nobody has reported can still be missed.
 
-**Why a price moved:** `why/why.json` on the `why` branch holds the reasons, looked up in the news and written down match by match
-with links. The site shows a written reason when the price moved the same way, for up to four days. Without one it uses the list of missing
-players on the `teamnews` branch as a possible reason, or says that nothing was found.
+**Why a price moved:** `why.mjs` (workflow "Why prices moved", after every team news update) looks for news that came out before the price
+moved and writes `why/why.json` on the `why` branch. It needs no key and nobody has to run it. It reads the Fantasy Premier League and EFL
+Fantasy injury and ban lists, the "managerial changes" tables on Wikipedia, the BBC Sport feed of each club and the `teamnews` branch. The list is made from scratch each
+time, so old reasons disappear by themselves, and the site ignores a reason older than four days. A reason is always called "possible": the
+sources say what was known before the move, not why the bookmaker changed the price. Outside England there are no injury lists, only squad
+lists, manager changes and a few stories, and the reason then says that something may have been missed.

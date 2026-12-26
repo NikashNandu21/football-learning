@@ -1,0 +1,37 @@
+name: Why prices moved
+on:
+  workflow_run:
+    workflows: ["Team news"]   # the last job after every snapshot: the prices and the missing players are up to date then
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: why, cancel-in-progress: false }
+jobs:
+  why:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Write the reasons to the "why" branch (one commit, replaced each time so the repo stays small)
+        run: |
+          set -e
+          job=$(mktemp -d)
+          cp why.mjs "$job/"
+          for f in data:snapshot.json odds:history/now.json teamnews:teamnews/news.json teamnews:teamnews/squads.json; do
+            git fetch -q --depth 1 origin "${f%%:*}"
+            git show "FETCH_HEAD:${f#*:}" > "$job/$(basename "$f" | sed 's/.*://')"
+          done
+          SHOW=1 node "$job/why.mjs" "$job/now.json" "$job/snapshot.json" "$job/news.json" "$job/squads.json" "$job/why.json"
+          git config user.name "why"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan why-tmp
+          git rm -rfq .
+          mkdir why
+          cp "$job/why.json" why/why.json
+          git add why
+          git commit -qm "Why prices moved $(date -u +%FT%TZ)"
+          git push -fq origin HEAD:why
