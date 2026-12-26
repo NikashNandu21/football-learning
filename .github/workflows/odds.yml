@@ -20,6 +20,7 @@ jobs:
         run: |
           set -e
           cp save-odds.mjs /tmp/save-odds.mjs
+          cp track-odds.mjs /tmp/track-odds.mjs
           git config user.name "odds"
           git config user.email "actions@users.noreply.github.com"
           git fetch -q --depth 1 origin data
@@ -34,3 +35,10 @@ jobs:
           node /tmp/save-odds.mjs /tmp/snapshot.json odds
           git add odds
           git diff --cached --quiet || { git commit -qm "Odds $(date -u +%FT%RZ)"; git push -q origin HEAD:odds; }
+      - name: Keep every price in between, for the price alerts ("history" folder, same branch)
+        continue-on-error: true   # an extra: it must never stop the odds themselves from being saved
+        run: |
+          set -e
+          node /tmp/track-odds.mjs /tmp/snapshot.json history
+          git add history
+          git diff --cached --quiet || { git commit -qm "Price history $(date -u +%FT%RZ)"; git push -q origin HEAD:odds; }

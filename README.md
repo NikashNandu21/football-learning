@@ -31,3 +31,12 @@ old, the site carries on without it.
 - `site-new.html` – a copy of the site with the new prediction model, used only by the learning check. If the prediction
   model in the site changes, replace this copy too. If it's removed, the check uses `index.html`.
 - `learned.json` (`learn.mjs`) belongs to the earlier version of the site. The new model doesn't use it.
+
+## Price moves (odds alerts)
+
+`track-odds.mjs` runs right after the odds are saved and keeps **every** price seen before kick-off, in the `history` folder
+on the `odds` branch: one file per month for good, plus `now.json` with only the matches still to come. The site loads
+`now.json` to warn when a bookmaker's price moves sharply. It makes no extra requests to ESPN.
+
+The predictions don't use this history yet. Once a few months of prices and results are saved, it can be tested whether a
+sharp move makes a bet more or less likely to land, and only added if it clearly helps.
