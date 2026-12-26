@@ -79,8 +79,8 @@ export function missing(team, fixture, games, people, stories, teamNames, key = 
     if (compType(g.lg) !== type || out.has(id)) continue;
     const later = sq.slice(0, i), served = later.filter(x => compType(x.lg) === type).length;
     if (served >= len || later.some(x => compType(x.lg) === type && inSquad(x, id))) continue;
-    // after one match it can be a longer ban or something else, so it only says what is known
-    if (served) add(id, 'out', `sent off ${i + 1} matches ago, not back yet`, g.d);
+    // after one missed match the ban may be over (it can be one to three), so that only counts as a doubt
+    if (served) add(id, served > 1 ? 'out' : 'doubt', served > 1 ? `sent off ${i + 1} matches ago, not back yet` : `sent off ${i + 1} matches ago and missed the match since – may be back`, g.d);
     else add(id, 'ban', len === 1 ? 'sent off for a second yellow in the last match' : 'sent off in the last match', g.d);
   } });
   for (const id of ids) {
@@ -114,21 +114,29 @@ async function main() {
   fs.mkdirSync(dir, { recursive: true });
   const saved = read(file('squads.json'), {}), squads = saved.v === 2 ? saved : { v: 2, days: [], games: {}, people: {}, key: {} }, { games, people, key } = squads;
   const days = new Set(squads.days);
+  // yellow cards of the whole season, from the same daily lists: { match: { d, lg, y: [players] } }
+  const cards = read(file('cards.json'), { v: 1, days: [], m: {} }), cardDays = new Set(cards.days), Y = new Date(now), season = Date.UTC(Y.getUTCFullYear() - (Y.getUTCMonth() < 6 ? 1 : 0), 6, 20);
 
   // 1) which matches have been played (one list per day)
   const ymd = t => new Date(t).toISOString().slice(0, 10);
-  for (let t = now - KEEP; t <= now + 36e5; t += DAY) {
-    const d = ymd(t); if (days.has(d) && t < now - 2.5 * DAY) continue;
+  for (let t = Math.min(season, now - KEEP); t <= now + 36e5; t += DAY) {
+    const d = ymd(t); if (cardDays.has(d) && (days.has(d) || t < now - KEEP) && t < now - 2.5 * DAY) continue;
     const j = await get(`${BASE}/site/v2/sports/soccer/all/scoreboard?dates=${d.replace(/-/g, '')}&limit=900`);
     if (!j?.events) continue;
     for (const e of j.events) {
       const lg = NUM[(e.uid || '').match(/l:(\d+)/)?.[1]], c = e.competitions?.[0], st = (e.status || c?.status)?.type;
       if (!lg || !st?.completed || /postpon|cancel|abandon/i.test(st.name || '')) continue;
-      games[e.id] ??= { d: Date.parse(e.date), lg, ids: (c.competitors || []).map(x => x.team?.id) };
+      const y = [...new Set((c.details || []).filter(x => x.yellowCard && !x.redCard).map(x => x.athletesInvolved?.[0]?.id).filter(Boolean))];
+      const off = new Set((c.details || []).filter(x => x.redCard).map(x => x.athletesInvolved?.[0]?.id)); // a second yellow counts as a red, not as two bookings
+      if (t >= season) cards.m[e.id] = { d: Date.parse(e.date), lg, y: y.filter(id => !off.has(id)) };
+      if (t >= now - KEEP) games[e.id] ??= { d: Date.parse(e.date), lg, ids: (c.competitors || []).map(x => x.team?.id) };
     }
-    days.add(d);
+    days.add(d); cardDays.add(d);
   }
   for (const [id, g] of Object.entries(games)) if (g.d < now - KEEP) delete games[id];
+  for (const [id, m] of Object.entries(cards.m)) if (m.d < season) delete cards.m[id];
+  cards.days = [...cardDays].filter(d => d >= ymd(season)).sort();
+  fs.writeFileSync(file('cards.json'), JSON.stringify(cards));
   squads.days = [...days].filter(d => d >= ymd(now - KEEP)).sort();
 
   // 2) the last few squads of every team that plays soon, the nearest kick-offs first
