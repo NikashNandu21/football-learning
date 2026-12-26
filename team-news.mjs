@@ -72,23 +72,24 @@ export function missing(team, fixture, games, people, stories, teamNames, key = 
   const ids = new Set(sq.flatMap(g => [...g.xi, ...g.sub]));
   const seenIdx = id => sq.findIndex(g => inSquad(g, id)); // how many matches ago the player was last in a squad
   const regular = id => { const k = seenIdx(id), before = sq.slice(k); return before.length >= 3 && before.filter(g => g.xi.includes(id)).length / before.length >= 0.6; };
-  const add = (id, kind, txt) => { if (!out.has(id)) out.set(id, { id, kind, txt, reg: regular(id) ? 1 : 0, key: key[0] === id ? 'scorer' : key[1] === id ? 'creator' : '' }); };
+  const add = (id, kind, txt, at) => { if (!out.has(id)) out.set(id, { id, kind, txt, at, // at: when it became known
+     reg: regular(id) ? 1 : 0, key: key[0] === id ? 'scorer' : key[1] === id ? 'creator' : '' }); };
   const type = compType(fixture.lg);
   sq.forEach((g, i) => { for (const [id, len] of Object.entries(g.red)) {
     if (compType(g.lg) !== type || out.has(id)) continue;
     const later = sq.slice(0, i), served = later.filter(x => compType(x.lg) === type).length;
     if (served >= len || later.some(x => compType(x.lg) === type && inSquad(x, id))) continue;
     // after one match it can be a longer ban or something else, so it only says what is known
-    if (served) add(id, 'out', `sent off ${i + 1} matches ago, not back yet`);
-    else add(id, 'ban', len === 1 ? 'sent off for a second yellow in the last match' : 'sent off in the last match');
+    if (served) add(id, 'out', `sent off ${i + 1} matches ago, not back yet`, g.d);
+    else add(id, 'ban', len === 1 ? 'sent off for a second yellow in the last match' : 'sent off in the last match', g.d);
   } });
   for (const id of ids) {
     if (out.has(id)) continue;
     const k = seenIdx(id), [name, , last] = people[id] || [];
     if (!name) continue;
     const st = storyOf(name, last || '', teamNames, stories);
-    if (st && st.at > sq[k].d) { add(id, st.kind, st.txt); continue; }
-    if (k >= 2 && regular(id) && sq[0].d - sq[k].d < 40 * DAY) add(id, 'out', `not in the squad for the last ${k} matches`);
+    if (st && st.at > sq[k].d) { add(id, st.kind, st.txt, st.at); continue; }
+    if (k >= 2 && regular(id) && sq[0].d - sq[k].d < 40 * DAY) add(id, 'out', `not in the squad for the last ${k} matches`, sq[k - 1].d);
   }
   const rank = { ban: 0, inj: 1, out: 2, doubt: 3 };
   return [...out.values()].sort((a, b) => (b.key ? 1 : 0) - (a.key ? 1 : 0) || b.reg - a.reg || rank[a.kind] - rank[b.kind]);
@@ -164,7 +165,7 @@ async function main() {
       const known = (byTeam[t.id] || []).map(x => x[1]).filter(g => g.t?.[t.id] && g.d < f.ko).slice(0, PER_TEAM);
       const home = known.find(g => /\.\d$/.test(g.lg))?.lg, news = [...(stories[f.lg] || []), ...(home && home !== f.lg ? stories[home] || [] : [])].sort((a, b) => b.at - a.at);
       const names = [t.shortDisplayName, t.displayName, t.name].filter(n => n?.length > 3).map(n => n.toLowerCase());
-      return { n: known.length, out: missing(t.id, f, known, people, news, names, key[t.id]?.ids).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
+      return { n: known.length, out: missing(t.id, f, known, people, news, names, key[t.id]?.ids).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, at: new Date(x.at).toISOString(), reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
     };
     matches[f.id] = { h: side(f.t[0]), a: side(f.t[1]) };
   }
