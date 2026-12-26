@@ -75,8 +75,9 @@ export function storyOf(name, last, teamNames, stories) {
   return null;
 }
 
+// before: how many matches of the same kind the team still plays before this one (a ban can be served there)
 // games: that team's earlier matches with a known squad, newest first. Returns [{ id, kind, txt, reg, key }]
-export function missing(team, fixture, games, people, stories, teamNames, key = [], booked = {}) {
+export function missing(team, fixture, games, people, stories, teamNames, key = [], booked = {}, before = 0) {
   const sq = games.map(g => ({ ...g.t[team], d: g.d, lg: g.lg })), out = new Map();
   if (!sq.length) return [];
   const inSquad = (g, id) => g.xi.includes(id) || g.sub.includes(id);
@@ -89,13 +90,14 @@ export function missing(team, fixture, games, people, stories, teamNames, key = 
   sq.forEach((g, i) => { for (const [id, len] of Object.entries(g.red)) {
     if (compType(g.lg) !== type || out.has(id)) continue;
     const later = sq.slice(0, i), served = later.filter(x => compType(x.lg) === type).length;
-    if (served >= len || later.some(x => compType(x.lg) === type && inSquad(x, id))) continue;
+    if (served + before >= len || later.some(x => compType(x.lg) === type && inSquad(x, id))) continue;
     // after one missed match the ban may be over (it can be one to three), so that only counts as a doubt
-    if (served) add(id, served > 1 ? 'out' : 'doubt', served > 1 ? `sent off ${i + 1} matches ago, not back yet` : `sent off ${i + 1} matches ago and missed the match since – may be back`, g.d);
+    if (before && served + before < 3) add(id, 'doubt', 'sent off lately – may be back by then', g.d);
+    else if (served) add(id, served > 1 ? 'out' : 'doubt', served > 1 ? `sent off ${i + 1} matches ago, not back yet` : `sent off ${i + 1} matches ago and missed the match since – may be back`, g.d);
     else add(id, 'ban', len === 1 ? 'sent off for a second yellow in the last match' : 'sent off in the last match', g.d);
   } });
   // booked: { player: { at, len, nth, later (league matches played since) } }
-  for (const [id, b] of Object.entries(booked)) if (ids.has(id) && b.later < b.len) add(id, 'ban', `${b.nth} yellow cards this season – suspended`, b.at);
+  for (const [id, b] of Object.entries(booked)) if (ids.has(id) && b.later + before < b.len) add(id, 'ban', `${b.nth} yellow cards this season – suspended`, b.at);
   for (const id of ids) {
     if (out.has(id)) continue;
     const k = seenIdx(id), [name, , last] = people[id] || [];
@@ -196,7 +198,7 @@ async function main() {
       const known = (byTeam[t.id] || []).map(x => x[1]).filter(g => g.t?.[t.id] && g.d < f.ko).slice(0, PER_TEAM);
       const home = known.find(g => /\.\d$/.test(g.lg))?.lg, news = [...(stories[f.lg] || []), ...(home && home !== f.lg ? stories[home] || [] : [])].sort((a, b) => b.at - a.at);
       const names = [t.shortDisplayName, t.displayName, t.name].filter(n => n?.length > 3).map(n => n.toLowerCase());
-      return { n: known.length, out: missing(t.id, f, known, people, news, names, key[t.id]?.ids, bookedOf(t.id, f.lg)).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, at: new Date(x.at).toISOString(), reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
+      return { n: known.length, out: missing(t.id, f, known, people, news, names, key[t.id]?.ids, bookedOf(t.id, f.lg), fixtures.filter(x => x.ko < f.ko && compType(x.lg) === compType(f.lg) && x.t.some(y => y.id === t.id)).length).map(x => ({ p: people[x.id][0], pos: people[x.id][1], kind: x.kind, txt: x.txt, at: new Date(x.at).toISOString(), reg: x.reg, ...(x.key ? { key: x.key } : {}) })).slice(0, 12) };
     };
     matches[f.id] = { h: side(f.t[0]), a: side(f.t[1]) };
   }
