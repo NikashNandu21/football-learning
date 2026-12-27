@@ -5038,6 +5038,12 @@ function fitGoals(tH, tA, totals, priorTotal) {
   scan(bl[0] - 0.2, bl[0] + 0.2, bl[1] - 0.2, bl[1] + 0.2, 0.04);
   return bl;
 }
+// Bookmakers rate clear favourites slightly too low. Corrected from past matches, checked on seven seasons (2020-2026)
+// using only the seasons before each one. Goals bets are left alone: the same check found nothing to correct there.
+function sharpen(H, A) {
+  const f = (p, c, k) => 1 / (1 + Math.exp(-(c + k * logit(Math.min(0.97, Math.max(0.03, p)))))), h = f(H, 0.012, 1.065), a = f(A, 0.039, 1.071);
+  return [h, 1 - h - a, a];
+}
 function predictMatch(e, lg, str, b365) {
   const { home, away } = sides(e);
   const hn = home.team.shortDisplayName || home.team.displayName, an = away.team.shortDisplayName || away.team.displayName;
@@ -5061,6 +5067,7 @@ function predictMatch(e, lg, str, b365) {
   let H = blend(mkt?.[0], model?.H), D = blend(mkt?.[1], model?.D), A = blend(mkt?.[2], model?.A);
   const n = H + D + A; H /= n; D /= n; A /= n;
   const xg = fitGoals(H, A, totals, prior), g = goalMarkets(xg[0], xg[1]);
+  if (mkt) [H, D, A] = sharpen(H, A);
   const o25 = g.o25;
   const markets = [
     { fam: 'result', label: `${hn} to win`, p: H }, { fam: 'result', label: 'Draw', p: D }, { fam: 'result', label: `${an} to win`, p: A },
