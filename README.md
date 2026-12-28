@@ -63,3 +63,10 @@ next 5 days on Polymarket, a prediction market with open data that needs no key.
 branch: only which markets belong to which match. The site asks Polymarket for the price itself, so a price is never old.
 A match is linked only when the kick-off time and both team names agree; otherwise it's left out. If a club never links
 because of its name, add it to `ALIAS` in `prices.mjs`.
+
+## Team stats for the Bets page
+
+`team-stats.mjs` (workflow "Team stats for Bets", after every snapshot) saves the season numbers (corners, cards, fouls) and the results of
+every team with a match in the next 6 days, in `stats/stats.json` on the `stats` branch. The Bets page reads that one file instead of asking ESPN
+for each team. It holds plain facts only, so the picks don't depend on it: for a team that has played since the file was made, or if the
+file is missing or over a day old, the site asks ESPN itself.

@@ -1,0 +1,40 @@
+name: Team stats for Bets
+on:
+  workflow_run:
+    workflows: ["Fixtures and tables snapshot"]   # after every snapshot
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: team-stats, cancel-in-progress: false }
+jobs:
+  stats:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Write every team's numbers and results to the "stats" branch (one commit, replaced each time so the repo stays small)
+        run: |
+          set -e
+          job=$(mktemp -d)
+          cp team-stats.mjs "$job/"
+          git fetch -q --depth 1 origin data
+          git show FETCH_HEAD:snapshot.json > "$job/snapshot.json"
+          if git ls-remote --exit-code --heads origin stats > /dev/null; then
+            git fetch -q --depth 1 origin stats
+            git show FETCH_HEAD:stats/stats.json > "$job/prev.json"
+          fi
+          node "$job/team-stats.mjs" "$job/snapshot.json" "$job/prev.json" "$job/stats.json"
+          git config user.name "team-stats"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan stats-tmp
+          git rm -rfq .
+          mkdir stats
+          cp "$job/stats.json" stats/stats.json
+          git add stats
+          git commit -qm "Team stats $(date -u +%FT%TZ)"
+          git push -fq origin HEAD:stats
