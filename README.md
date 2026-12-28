@@ -56,3 +56,10 @@ Fantasy injury and ban lists, the "managerial changes" tables on Wikipedia, the 
 time, so old reasons disappear by themselves, and the site ignores a reason older than four days. A reason is always called "possible": the
 sources say what was known before the move, not why the bookmaker changed the price. Outside England there are no injury lists, only squad
 lists, manager changes and a few stories, and the reason then says that something may have been missed.
+## More prices: Polymarket
+
+`prices.mjs` (workflow "Find each match on Polymarket", after every snapshot and every three hours) finds each match of the
+next 5 days on Polymarket, a prediction market with open data that needs no key. It writes `prices/links.json` on the `prices`
+branch: only which markets belong to which match. The site asks Polymarket for the price itself, so a price is never old.
+A match is linked only when the kick-off time and both team names agree; otherwise it's left out. If a club never links
+because of its name, add it to `ALIAS` in `prices.mjs`.

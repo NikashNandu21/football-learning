@@ -1,0 +1,38 @@
+name: Find each match on Polymarket
+on:
+  workflow_run:   # straight after each fixtures snapshot, reading that file (no requests to ESPN)
+    workflows: ['Fixtures and tables snapshot']
+    types: [completed]
+  schedule:
+    - cron: '47 */3 * * *'   # and in between: markets for new matches open during the day
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: prices, cancel-in-progress: false }
+jobs:
+  prices:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Write the list to the "prices" branch (one commit, replaced each time)
+        run: |
+          set -e
+          D=$(mktemp -d)
+          cp prices.mjs "$D/"
+          git config user.name "prices"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch -q --depth 1 origin data
+          git show FETCH_HEAD:snapshot.json > "$D/snapshot.json"
+          node "$D/prices.mjs" "$D/snapshot.json" "$D/links.json"
+          git checkout -q --orphan prices-tmp
+          git rm -rfq .
+          mkdir -p prices
+          cp "$D/links.json" prices/links.json
+          git add prices/links.json
+          git commit -qm "Match list $(date -u +%FT%RZ)"
+          git push -fq origin HEAD:prices
